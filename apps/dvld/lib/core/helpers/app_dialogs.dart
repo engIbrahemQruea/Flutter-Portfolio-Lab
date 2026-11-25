@@ -1,26 +1,19 @@
+import 'package:dvld/core/theming/app_semantic_colors.dart';
+import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:flutter/material.dart';
 
-/// [AppDialogs] - Unified, Theme-Aware, and Production-Ready Dialog System.
-/// Designed for clean navigation control and async result handling.
-abstract class AppDialogs {
-  AppDialogs._(); // Private constructor to prevent instantiation
+abstract final class AppDialogs {
+  static AppSemanticColors _semanticOf(BuildContext context) =>
+      Theme.of(context).extension<AppSemanticColors>() ??
+      AppSemanticColors.light;
 
-  // ===========================================================================
-  // 1. UTILITY METHOD FOR SAFE DISMISSAL
-  // ===========================================================================
-
-  /// Closes the topmost dialog safely using rootNavigator to prevent breaking GoRouter stack.
   static void dismiss<T>(BuildContext context, [T? result]) {
-    if (Navigator.of(context, rootNavigator: true).canPop()) {
-      Navigator.of(context, rootNavigator: true).pop(result);
+    final navigator = Navigator.of(context, rootNavigator: true);
+    if (navigator.canPop()) {
+      navigator.pop(result);
     }
   }
 
-  // ===========================================================================
-  // 2. PUBLIC DIALOG VARIANTS
-  // ===========================================================================
-
-  /// Shows a Success Dialog
   static Future<void> showSuccess({
     required BuildContext context,
     required String message,
@@ -28,17 +21,15 @@ abstract class AppDialogs {
     String buttonText = 'موافق',
     VoidCallback? onPressed,
   }) {
+    final semantic = _semanticOf(context);
+
     return _showBaseDialog<void>(
       context: context,
       title: title,
       message: message,
-      icon: const Icon(
-        Icons.check_circle_rounded,
-        color: Colors.green,
-        size: 48,
-      ),
+      icon: Icon(Icons.check_circle_rounded, color: semantic.success, size: 48),
       primaryButtonText: buttonText,
-      primaryButtonColor: Colors.green,
+      primaryButtonColor: semantic.success,
       onPrimaryPressed: (dialogCtx) {
         dismiss(dialogCtx);
         onPressed?.call();
@@ -46,7 +37,6 @@ abstract class AppDialogs {
     );
   }
 
-  /// Shows an Error/Failure Dialog
   static Future<void> showFailure({
     required BuildContext context,
     required String message,
@@ -54,18 +44,15 @@ abstract class AppDialogs {
     String buttonText = 'حاول مجدداً',
     VoidCallback? onPressed,
   }) {
-    final theme = Theme.of(context);
+    final semantic = _semanticOf(context);
+
     return _showBaseDialog<void>(
       context: context,
       title: title,
       message: message,
-      icon: const Icon(
-        Icons.error_outline_rounded,
-        color: Colors.red,
-        size: 48,
-      ),
+      icon: Icon(Icons.error_outline_rounded, color: semantic.error, size: 48),
       primaryButtonText: buttonText,
-      primaryButtonColor: theme.colorScheme.error,
+      primaryButtonColor: semantic.error,
       onPrimaryPressed: (dialogCtx) {
         dismiss(dialogCtx);
         onPressed?.call();
@@ -73,7 +60,6 @@ abstract class AppDialogs {
     );
   }
 
-  /// Shows a Warning Dialog
   static Future<void> showWarning({
     required BuildContext context,
     required String message,
@@ -81,17 +67,19 @@ abstract class AppDialogs {
     String buttonText = 'فهمت',
     VoidCallback? onPressed,
   }) {
+    final semantic = _semanticOf(context);
+
     return _showBaseDialog<void>(
       context: context,
       title: title,
       message: message,
-      icon: const Icon(
+      icon: Icon(
         Icons.warning_amber_rounded,
-        color: Colors.amber,
+        color: semantic.warning,
         size: 48,
       ),
       primaryButtonText: buttonText,
-      primaryButtonColor: Colors.amber.shade800,
+      primaryButtonColor: semantic.warning,
       onPrimaryPressed: (dialogCtx) {
         dismiss(dialogCtx);
         onPressed?.call();
@@ -99,7 +87,6 @@ abstract class AppDialogs {
     );
   }
 
-  /// Shows a Confirmation Dialog (Returns `Future<bool?>` for elegant awaiting)
   static Future<bool?> showConfirmation({
     required BuildContext context,
     required String message,
@@ -110,10 +97,11 @@ abstract class AppDialogs {
     Widget? icon,
     bool isDestructive = false,
   }) {
-    final theme = Theme.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
+    final semantic = _semanticOf(context);
+
     final effectiveColor =
-        confirmColor ??
-        (isDestructive ? theme.colorScheme.error : theme.colorScheme.primary);
+        confirmColor ?? (isDestructive ? semantic.error : colorScheme.primary);
 
     return _showBaseDialog<bool>(
       context: context,
@@ -136,22 +124,25 @@ abstract class AppDialogs {
     );
   }
 
-  /// Shows a Non-Dismissible Loading Dialog
   static Future<void> showLoading({
     required BuildContext context,
     String message = 'جاري التحميل...',
   }) {
-    final theme = Theme.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
+    final semantic = _semanticOf(context);
+
     return showDialog<void>(
       context: context,
       barrierDismissible: false,
       useRootNavigator: true,
-      builder: (ctx) => PopScope(
+      builder: (_) => PopScope(
         canPop: false,
-
         child: AlertDialog(
+          backgroundColor: colorScheme.surface,
+          surfaceTintColor: Colors.transparent,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: semantic.border),
           ),
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 24,
@@ -160,15 +151,12 @@ abstract class AppDialogs {
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const CircularProgressIndicator.adaptive(),
+              CircularProgressIndicator(color: colorScheme.primary),
               const SizedBox(height: 16),
               Text(
                 message,
                 textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  height: 1.4,
-                  fontWeight: FontWeight.w500,
-                ),
+                style: AppTextStyles.bodyMedium(context).copyWith(height: 1.4),
               ),
             ],
           ),
@@ -177,10 +165,6 @@ abstract class AppDialogs {
     );
   }
 
-  // ===========================================================================
-  // 3. PRIVATE CORE BASE DIALOG BUILDER
-  // ===========================================================================
-
   static Future<T?> _showBaseDialog<T>({
     required BuildContext context,
     required String title,
@@ -188,21 +172,25 @@ abstract class AppDialogs {
     required Widget icon,
     required String primaryButtonText,
     required Color primaryButtonColor,
-    required Function(BuildContext dialogContext) onPrimaryPressed,
+    required void Function(BuildContext dialogContext) onPrimaryPressed,
     String? secondaryButtonText,
-    Function(BuildContext dialogContext)? onSecondaryPressed,
+    void Function(BuildContext dialogContext)? onSecondaryPressed,
     bool barrierDismissible = false,
   }) {
-    final theme = Theme.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
+    final semantic = _semanticOf(context);
 
     return showDialog<T>(
       context: context,
       barrierDismissible: barrierDismissible,
       useRootNavigator: true,
-      builder: (BuildContext ctx) {
+      builder: (dialogCtx) {
         return AlertDialog(
+          backgroundColor: colorScheme.surface,
+          surfaceTintColor: Colors.transparent,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: semantic.border),
           ),
           contentPadding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
           content: Column(
@@ -213,17 +201,16 @@ abstract class AppDialogs {
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 18,
-                ),
+                style: AppTextStyles.titleLarge(
+                  context,
+                ).copyWith(fontSize: 18, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 12),
               Text(
                 message,
                 textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.textTheme.bodyMedium?.color?.withOpacity(0.8),
+                style: AppTextStyles.bodyRegular(context).copyWith(
+                  color: colorScheme.onSurface.withValues(alpha: 0.8),
                   height: 1.4,
                 ),
               ),
@@ -246,20 +233,19 @@ abstract class AppDialogs {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        side: BorderSide(color: theme.dividerColor),
+                        side: BorderSide(color: semantic.border),
                       ),
-                      onPressed: () => onSecondaryPressed?.call(ctx),
+                      onPressed: () => onSecondaryPressed?.call(dialogCtx),
                       child: Text(
                         secondaryButtonText,
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: AppTextStyles.bodyMedium(
+                          context,
+                        ).copyWith(fontWeight: FontWeight.w700),
                       ),
                     ),
                   ),
                   const SizedBox(width: 12),
                 ],
-
                 Expanded(
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
@@ -271,11 +257,11 @@ abstract class AppDialogs {
                       ),
                       elevation: 0,
                     ),
-                    onPressed: () => onPrimaryPressed(ctx),
+                    onPressed: () => onPrimaryPressed(dialogCtx),
                     child: Text(
                       primaryButtonText,
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
+                      style: AppTextStyles.button(context).copyWith(
+                        fontWeight: FontWeight.w700,
                         color: Colors.white,
                       ),
                     ),
