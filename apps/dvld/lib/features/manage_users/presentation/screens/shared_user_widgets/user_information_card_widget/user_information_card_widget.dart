@@ -1,4 +1,3 @@
-// ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'package:dvld/core/helpers/app_dialogs.dart';
 import 'package:dvld/core/helpers/forms/forms.dart';
 import 'package:dvld/core/helpers/spacing.dart';
@@ -11,10 +10,51 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-class UserInformationCardWidget extends StatelessWidget {
+class UserInformationCardWidget extends StatefulWidget {
   const UserInformationCardWidget({super.key, this.onUserSelected});
 
   final ValueChanged<UserEntity?>? onUserSelected;
+
+  @override
+  State<UserInformationCardWidget> createState() =>
+      _UserInformationCardWidgetState();
+}
+
+class _UserInformationCardWidgetState extends State<UserInformationCardWidget> {
+  bool _isLoadingDialogOpen = false;
+
+  void _showLoadingIfNeeded() {
+    if (_isLoadingDialogOpen) return;
+    _isLoadingDialogOpen = true;
+    AppDialogs.showLoading(context: context);
+  }
+
+  void _dismissLoadingIfNeeded() {
+    if (!_isLoadingDialogOpen) return;
+    _isLoadingDialogOpen = false;
+    if (mounted) {
+      AppDialogs.dismiss(context);
+    }
+  }
+
+  Future<void> _handleEditPerson(int personId) async {
+    final result = await context.pushNamed<bool>(
+      DRoutes.addUpdatePeopleScreen,
+      queryParameters: {'personId': personId.toString()},
+    );
+
+    if (result == true && mounted) {
+      await context.read<UserInformationCardCubit>().refreshPersonInfo(
+        personID: personId,
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _dismissLoadingIfNeeded();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,59 +65,45 @@ class UserInformationCardWidget extends StatelessWidget {
       listenWhen: (previous, current) =>
           previous.userInformationCardStatus !=
               current.userInformationCardStatus ||
-          previous.peopleEntity != current.peopleEntity ||
-          previous.userEntity != current.userEntity,
+          previous.userEntity != current.userEntity ||
+          previous.errorMessage != current.errorMessage,
       listener: (context, state) {
-        onUserSelected?.call(state.userEntity);
+        widget.onUserSelected?.call(state.userEntity);
+
         switch (state.userInformationCardStatus) {
           case RequestStatus.loading:
-            AppDialogs.showLoading(context: context);
-            break;
-
+            _showLoadingIfNeeded();
           case RequestStatus.success:
-            // context.pop();
-            break;
-
+            _dismissLoadingIfNeeded();
           case RequestStatus.failure:
-            context.pop();
+            _dismissLoadingIfNeeded();
             AppDialogs.showFailure(
               context: context,
               title: 'Error Loading User',
               buttonText: 'OK',
               message: state.errorMessage ?? 'Something went wrong',
             );
-            break;
-
           case RequestStatus.initial:
-            break;
+            _dismissLoadingIfNeeded();
         }
       },
-
       buildWhen: (previous, current) =>
           previous.userInformationCardStatus !=
               current.userInformationCardStatus ||
           previous.peopleEntity != current.peopleEntity ||
           previous.countryName != current.countryName,
-
       builder: (context, state) {
         return switch (state.userInformationCardStatus) {
           RequestStatus.success => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               verticalSpace(5),
               PersonInformationCard(
                 person: state.peopleEntity,
                 countryName: state.countryName,
-                onEdit: (personId) async {
-                  final result = await context.pushNamed<bool>(
-                    DRoutes.addUpdatePeopleScreen,
-                    queryParameters: {'personId': personId.toString()},
-                  );
-                  if (result == true && context.mounted) {
-                    await context
-                        .read<UserInformationCardCubit>()
-                        .refreshPersonInfo(personID: personId);
-                  }
-                },
+                onEdit: state.peopleEntity?.personId == null
+                    ? null
+                    : (personId) => _handleEditPerson(personId),
               ),
               verticalSpace(20),
               const LoginInformationUserWidget(),
