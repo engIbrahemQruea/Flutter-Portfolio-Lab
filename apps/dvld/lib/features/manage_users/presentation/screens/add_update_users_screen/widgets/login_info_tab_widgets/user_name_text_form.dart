@@ -8,30 +8,32 @@ class UserNameTextFormField extends StatelessWidget {
 
   final TextEditingController controller;
 
+  static const double _fieldWidth = 250;
+
   @override
   Widget build(BuildContext context) {
+    final cubit = context.read<AddUpdateUserFormCubit>();
+
     return BlocBuilder<AddUpdateUserFormCubit, AddUpdateUserFormCubitState>(
-      buildWhen: (previous, current) => previous.userName != current.userName,
-      //  previous.userName.error != current.userName.error,
+      buildWhen: (previous, current) =>
+          previous.userName != current.userName ||
+          previous.isEditMode != current.isEditMode,
       builder: (context, state) {
         return SizedBox(
-          width: 250,
+          width: _fieldWidth,
           child: AppTextField(
             label: 'User Name',
             hintText: 'Enter User Name',
             controller: controller,
             textInputAction: TextInputAction.next,
             keyboardType: TextInputType.text,
+            autofillHints: const [AutofillHints.username],
             prefixIcon: Icons.person_outline_outlined,
             isReadOnly: state.isEditMode,
             isChecking: state.userName.isChecking,
             isValid: state.userName.isValid,
-            onChanged: (value) {
-              context.read<AddUpdateUserFormCubit>().onChangeUserName(
-                value.trim(),
-              );
-            },
-            validator: (value) => state.userName.error,
+            onChanged: cubit.onChangeUserName,
+            validator: (_) => state.userName.error,
           ),
         );
       },

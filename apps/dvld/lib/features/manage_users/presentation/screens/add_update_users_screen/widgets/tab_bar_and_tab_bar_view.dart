@@ -1,6 +1,6 @@
-import 'dart:developer';
-
 import 'package:dvld/core/helpers/forms/enums.dart';
+import 'package:dvld/core/theming/app_semantic_colors.dart';
+import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/features/manage_users/presentation/logic/add_update_user_screen_cubit/add_update_user_form_cubit.dart';
 import 'package:dvld/features/manage_users/presentation/screens/add_update_users_screen/helpers/add_update_user_screen_controllers.dart';
 import 'package:dvld/features/manage_users/presentation/screens/add_update_users_screen/widgets/login_info_tab.dart';
@@ -18,8 +18,8 @@ class TabBarAndTabBarView extends StatefulWidget {
 
 class _TabBarAndTabBarViewState extends State<TabBarAndTabBarView>
     with SingleTickerProviderStateMixin {
-  late TabController _tabController;
-  late AddUpdateUserScreenControllers _controllers;
+  late final TabController _tabController;
+  late final AddUpdateUserScreenControllers _controllers;
 
   @override
   void initState() {
@@ -28,7 +28,7 @@ class _TabBarAndTabBarViewState extends State<TabBarAndTabBarView>
     _tabController = TabController(length: 2, vsync: this);
 
     _tabController.addListener(() {
-      if (_tabController.indexIsChanging) {
+      if (_tabController.indexIsChanging && mounted) {
         context.read<AddUpdateUserFormCubit>().onChangeTabIndex(
           _tabController.index,
         );
@@ -36,7 +36,7 @@ class _TabBarAndTabBarViewState extends State<TabBarAndTabBarView>
     });
   }
 
-  void initControllers(AddUpdateUserFormCubitState state) {
+  void _syncControllersFromState(AddUpdateUserFormCubitState state) {
     _controllers.userIdController.text = state.userId?.toString() ?? '';
     _controllers.userNameController.text = state.userName.value ?? '';
     _controllers.passwordController.text = state.password.value ?? '';
@@ -47,72 +47,90 @@ class _TabBarAndTabBarViewState extends State<TabBarAndTabBarView>
   @override
   void dispose() {
     _tabController.dispose();
-    log(_controllers.toString());
     _controllers.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final semantic =
+        Theme.of(context).extension<AppSemanticColors>() ??
+        AppSemanticColors.light;
+
     return BlocListener<AddUpdateUserFormCubit, AddUpdateUserFormCubitState>(
       listenWhen: (previous, current) =>
           previous.selectedTabIndex != current.selectedTabIndex ||
-          current.loadUserStatus == RequestStatus.success ||
+          (previous.loadUserStatus != current.loadUserStatus &&
+              current.loadUserStatus == RequestStatus.success) ||
           (previous.saveButtonStatus != current.saveButtonStatus &&
               current.saveButtonStatus.isSuccess),
       listener: (context, state) {
-        _tabController.animateTo(state.selectedTabIndex);
-        if (state.loadUserStatus == RequestStatus.success ||
-            state.saveButtonStatus.isSuccess) {
-          initControllers(state);
+        if (_tabController.index != state.selectedTabIndex &&
+            !_tabController.indexIsChanging) {
+          _tabController.animateTo(state.selectedTabIndex);
         }
 
         if (state.loadUserStatus == RequestStatus.success) {
-          context.read<PersonSelectorCubit>().loadInfoPersonByPersonID(
-            personID: state.personId,
-          );
+          _syncControllersFromState(state);
+          if (state.personId != null) {
+            context.read<PersonSelectorCubit>().loadInfoPersonByPersonID(
+              personID: state.personId!,
+            );
+          }
+        } else if (state.saveButtonStatus.isSuccess) {
+          _controllers.userIdController.text = state.userId?.toString() ?? '';
         }
       },
-
       child: BlocBuilder<AddUpdateUserFormCubit, AddUpdateUserFormCubitState>(
         buildWhen: (previous, current) =>
             previous.loadUserStatus != current.loadUserStatus,
         builder: (context, state) {
-          if (state.loadUserStatus == RequestStatus.loading) {
-            return const Center(child: CircularProgressIndicator());
-          }
-
-          if (state.loadUserStatus == RequestStatus.failure) {
-            return const Center(child: Text('Failed to load user data'));
-          }
-
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(
-                width: 400,
-                child: TabBar(
-                  labelColor: Colors.blue,
-                  controller: _tabController,
-                  unselectedLabelColor: Colors.grey,
-                  mouseCursor: WidgetStateMouseCursor.clickable,
-                  tabs: const [
-                    Tab(text: 'Person Information'),
-                    Tab(text: 'Login Information'),
-                  ],
-                ),
+          return switch (state.loadUserStatus) {
+            RequestStatus.loading => Center(
+              child: CircularProgressIndicator(color: colorScheme.primary),
+            ),
+            RequestStatus.failure => Center(
+              child: Text(
+                'Failed to load user data',
+                style: AppTextStyles.bodyMedium(
+                  context,
+                ).copyWith(color: semantic.error),
               ),
-              Expanded(
-                child: TabBarView(
-                  controller: _tabController,
-                  children: [
-                    const PersonInfoTab(),
-                    LoginInfoTab(controllers: _controllers),
-                  ],
+            ),
+            _ => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: TabBar(
+                    controller: _tabController,
+                    labelColor: colorScheme.primary,
+                    unselectedLabelColor: colorScheme.onSurfaceVariant,
+                    indicatorColor: colorScheme.primary,
+                    labelStyle: AppTextStyles.bodyMedium(
+                      context,
+                    ).copyWith(fontWeight: FontWeight.w700),
+                    unselectedLabelStyle: AppTextStyles.bodyRegular(context),
+                    mouseCursor: WidgetStateMouseCursor.clickable,
+                    tabs: const [
+                      Tab(text: 'Person Information'),
+                      Tab(text: 'Login Information'),
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          );
+                Expanded(
+                  child: TabBarView(
+                    controller: _tabController,
+                    children: [
+                      const PersonInfoTab(),
+                      LoginInfoTab(controllers: _controllers),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          };
         },
       ),
     );

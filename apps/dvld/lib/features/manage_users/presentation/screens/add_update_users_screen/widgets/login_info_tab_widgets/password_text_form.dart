@@ -8,28 +8,30 @@ class PasswordTextFormField extends StatelessWidget {
 
   final TextEditingController controller;
 
+  static const double _fieldWidth = 250;
+
   @override
   Widget build(BuildContext context) {
+    final cubit = context.read<AddUpdateUserFormCubit>();
+
     return BlocBuilder<AddUpdateUserFormCubit, AddUpdateUserFormCubitState>(
+      buildWhen: (previous, current) => previous.password != current.password,
       builder: (context, state) {
         return SizedBox(
-          width: 250,
+          width: _fieldWidth,
           child: AppTextField(
             label: 'Password',
             hintText: 'Enter Password',
             controller: controller,
             textInputAction: TextInputAction.next,
-            keyboardType: TextInputType.text,
+            keyboardType: TextInputType.visiblePassword,
+            autofillHints: const [AutofillHints.password],
             prefixIcon: Icons.lock_outline,
             obscureText: true,
             isChecking: state.password.isChecking,
             isValid: state.password.isValid,
-            onChanged: (value) {
-              context.read<AddUpdateUserFormCubit>().onChangePassword(
-                value.trim(),
-              );
-            },
-            validator: (value) => state.password.error,
+            onChanged: cubit.onChangePassword,
+            validator: (_) => state.password.error,
           ),
         );
       },
