@@ -1,5 +1,6 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'package:dvld/core/helpers/spacing.dart';
+import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/features/people/domain/entities/people_entity.dart';
 import 'package:dvld/features/people/presentation/shared_widgets/person_information_card/helepers/type_def.dart';
 import 'package:dvld/features/people/presentation/shared_widgets/person_information_card/widgets/person_field_grid.dart';
@@ -28,12 +29,11 @@ class PersonInformationCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: .start,
           children: [
-            const Text(
+            Text(
               'Person Information',
-              style: TextStyle(
-                fontSize: 20,
-                textBaseline: TextBaseline.ideographic,
-              ),
+              style: AppTextStyles.titleLarge(
+                context,
+              ).copyWith(fontSize: 20, textBaseline: TextBaseline.ideographic),
             ),
 
             verticalSpace(10),

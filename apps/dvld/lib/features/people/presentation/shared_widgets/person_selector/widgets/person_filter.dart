@@ -1,4 +1,5 @@
 import 'package:dvld/core/helpers/spacing.dart';
+import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/features/people/presentation/shared_widgets/person_selector/widgets/add_person_button.dart';
 import 'package:dvld/features/people/presentation/shared_widgets/person_selector/widgets/filter_input.dart';
 import 'package:dvld/features/people/presentation/shared_widgets/person_selector/widgets/search_button.dart';
@@ -15,7 +16,7 @@ class PersonFilter extends StatelessWidget {
         padding: const .symmetric(horizontal: 15, vertical: 5),
         child: Row(
           children: [
-            Text('Find By :', style: Theme.of(context).textTheme.titleMedium),
+            Text('Find By :', style: AppTextStyles.titleMedium(context)),
             horizontalSpace(10),
             SelectedFilterDropdownButton(),
             horizontalSpace(10),

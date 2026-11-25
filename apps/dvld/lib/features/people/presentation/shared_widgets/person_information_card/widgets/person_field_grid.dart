@@ -1,15 +1,25 @@
-// ignore_for_file: public_member_api_docs, sort_constructors_first
+import 'package:dvld/core/theming/app_semantic_colors.dart';
+import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/features/people/domain/entities/people_entity.dart';
 import 'package:flutter/material.dart';
 
 class PersonFieldGrid extends StatelessWidget {
   const PersonFieldGrid({super.key, this.person, this.countryName});
+
   final PeopleEntity? person;
   final String? countryName;
 
   @override
   Widget build(BuildContext context) {
-    final columns = MediaQuery.of(context).size.width > 600 ? 3 : 2;
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    // In body text, use words instead of comparison symbols when needed.
+    final columns = screenWidth > 600 ? 3 : 2;
+    final genderText = switch (person?.gender) {
+      0 => 'Male',
+      1 => 'Female',
+      _ => '---',
+    };
+
     return GridView.count(
       crossAxisCount: columns,
       shrinkWrap: true,
@@ -18,41 +28,69 @@ class PersonFieldGrid extends StatelessWidget {
       crossAxisSpacing: 10,
       mainAxisSpacing: 10,
       children: [
-        _field(Icons.numbers, ' Notional No', person?.nationalNo ?? '???'),
-        _field(
-          Icons.wc_outlined,
-          'Gender',
-          person?.gender == 0 ? 'Male' : 'Female',
+        _PersonFieldTile(
+          icon: Icons.numbers,
+          label: 'National No',
+          value: person?.nationalNo ?? '???',
         ),
-        _field(
-          Icons.cake_outlined,
-          ' Date of Birth',
-          person?.dateOfBirth ?? '???',
+        _PersonFieldTile(
+          icon: Icons.wc_outlined,
+          label: 'Gender',
+          value: genderText,
         ),
-        _field(Icons.phone_outlined, 'Phone', person?.phone ?? '—'),
-        _field(
-          Icons.email_outlined,
-          'Email',
-          person?.email ?? ' Don\'t Have',
-          wide: true,
+        _PersonFieldTile(
+          icon: Icons.cake_outlined,
+          label: 'Date of Birth',
+          value: person?.dateOfBirth ?? '???',
         ),
-        _field(Icons.public, 'Country', countryName ?? 'N/A'),
-        _field(
-          Icons.location_on_outlined,
-          'Address',
-          person?.address ?? '???',
-          wide: true,
+        _PersonFieldTile(
+          icon: Icons.phone_outlined,
+          label: 'Phone',
+          value: person?.phone ?? '---',
+        ),
+        _PersonFieldTile(
+          icon: Icons.email_outlined,
+          label: 'Email',
+          value: person?.email ?? "Don't Have",
+        ),
+        _PersonFieldTile(
+          icon: Icons.public,
+          label: 'Country',
+          value: countryName ?? 'N/A',
+        ),
+        _PersonFieldTile(
+          icon: Icons.location_on_outlined,
+          label: 'Address',
+          value: person?.address ?? '???',
         ),
       ],
     );
   }
 }
 
-Widget _field(IconData icon, String key, String value, {bool wide = false}) =>
-    Container(
+class _PersonFieldTile extends StatelessWidget {
+  const _PersonFieldTile({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final semantic =
+        Theme.of(context).extension<AppSemanticColors>() ??
+        AppSemanticColors.light;
+
+    return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFF7F8FC),
+        color: semantic.surfaceAlt,
         borderRadius: BorderRadius.circular(11),
+        border: Border.all(color: semantic.border),
       ),
       child: Row(
         children: [
@@ -61,10 +99,10 @@ Widget _field(IconData icon, String key, String value, {bool wide = false}) =>
             height: 30,
             margin: const EdgeInsets.symmetric(horizontal: 10),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: colorScheme.surface,
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Icon(icon, size: 15, color: const Color(0xFF6A5AE0)),
+            child: Icon(icon, size: 15, color: colorScheme.primary),
           ),
           Expanded(
             child: Column(
@@ -72,18 +110,19 @@ Widget _field(IconData icon, String key, String value, {bool wide = false}) =>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  key,
-                  style: const TextStyle(
-                    fontSize: 10.5,
-                    color: Color(0xFF8A8FA3),
-                  ),
+                  label,
+                  style: AppTextStyles.caption(
+                    context,
+                  ).copyWith(fontSize: 10.5),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 Text(
                   value,
-                  style: const TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: AppTextStyles.bodyMedium(
+                    context,
+                  ).copyWith(fontSize: 13.5, fontWeight: FontWeight.w600),
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ],
@@ -92,3 +131,5 @@ Widget _field(IconData icon, String key, String value, {bool wide = false}) =>
         ],
       ),
     );
+  }
+}
