@@ -11,21 +11,37 @@ class PersonFilter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Card.outlined(
+      color: colorScheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: colorScheme.outlineVariant, width: 0.8),
+      ),
       child: Padding(
-        padding: const .symmetric(horizontal: 15, vertical: 5),
-        child: Row(
-          children: [
-            Text('Find By :', style: AppTextStyles.titleMedium(context)),
-            horizontalSpace(10),
-            SelectedFilterDropdownButton(),
-            horizontalSpace(10),
-            FilterInput(),
-            horizontalSpace(10),
-            SearchButton(),
-            horizontalSpace(10),
-            AddPersonButton(),
-          ],
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Find By :',
+                style: AppTextStyles.titleMedium(
+                  context,
+                ).copyWith(fontWeight: FontWeight.w600),
+              ),
+              horizontalSpace(10),
+              const SelectedFilterDropdownButton(),
+              horizontalSpace(10),
+              const SizedBox(width: 200, child: FilterInput()),
+              horizontalSpace(10),
+              const SearchButton(),
+              horizontalSpace(8),
+              const AddPersonButton(),
+            ],
+          ),
         ),
       ),
     );
