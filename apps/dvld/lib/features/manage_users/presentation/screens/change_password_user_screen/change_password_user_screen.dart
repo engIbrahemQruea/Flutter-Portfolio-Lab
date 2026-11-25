@@ -1,4 +1,5 @@
 import 'package:dvld/core/helpers/spacing.dart';
+import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/features/manage_users/presentation/logic/change_password_user_screen_cubit/cubit/change_password_user_cubit.dart';
 import 'package:dvld/features/manage_users/presentation/screens/change_password_user_screen/widgets/change_password_form_field_widget.dart';
 import 'package:dvld/features/manage_users/presentation/screens/change_password_user_screen/widgets/save_close_row_button_widget.dart';
@@ -13,27 +14,34 @@ class ChangePasswordUserScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Change Password Screen'),
+        title: Text(
+          'Change Password',
+          style: AppTextStyles.titleLarge(context),
+        ),
         centerTitle: true,
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            UserInformationCardWidget(
-              onUserSelected: (user) {
-                if (user != null) {
-                  context.read<ChangePasswordUserCubit>().onUserSelected(
-                    user: user,
-                  );
-                }
-              },
-            ),
-            verticalSpace(15),
-            ChangePasswordFormFieldWidget(),
-            verticalSpace(20),
-            SaveCloseRowButtonWidget(),
-            verticalSpace(20),
-          ],
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              UserInformationCardWidget(
+                onUserSelected: (user) {
+                  if (user != null && context.mounted) {
+                    context.read<ChangePasswordUserCubit>().onUserSelected(
+                      user: user,
+                    );
+                  }
+                },
+              ),
+              verticalSpace(15),
+              const ChangePasswordFormFieldWidget(),
+              verticalSpace(20),
+              const SaveCloseRowButtonWidget(),
+              verticalSpace(12),
+            ],
+          ),
         ),
       ),
     );

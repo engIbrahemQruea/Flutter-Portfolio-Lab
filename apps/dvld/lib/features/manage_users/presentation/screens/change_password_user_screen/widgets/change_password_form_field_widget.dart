@@ -6,11 +6,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 class ChangePasswordFormFieldWidget extends StatelessWidget {
   const ChangePasswordFormFieldWidget({super.key});
 
+  static const double _fieldWidth = 220;
+
   @override
   Widget build(BuildContext context) {
+    final cubit = context.read<ChangePasswordUserCubit>();
+
     return Wrap(
-      spacing: 10,
-      runSpacing: 10,
+      spacing: 12,
+      runSpacing: 12,
       alignment: WrapAlignment.center,
       children: [
         BlocBuilder<ChangePasswordUserCubit, ChangePasswordUserCubitState>(
@@ -18,66 +22,62 @@ class ChangePasswordFormFieldWidget extends StatelessWidget {
               previous.currentPassword != current.currentPassword,
           builder: (context, state) {
             return SizedBox(
-              width: 220,
+              width: _fieldWidth,
               child: AppTextField(
                 label: 'Current Password',
                 hintText: 'Enter Current Password',
                 obscureText: true,
                 autoFocus: true,
                 textInputAction: TextInputAction.next,
-                keyboardType: TextInputType.text,
+                keyboardType: TextInputType.visiblePassword,
+                autofillHints: const [AutofillHints.password],
                 prefixIcon: Icons.lock_outline,
                 isValid: state.currentPassword.isValid,
-                onChanged: (value) {
-                  context
-                      .read<ChangePasswordUserCubit>()
-                      .onChangedCurrentPassword(currentPassword: value.trim());
-                },
-                validator: (value) => state.currentPassword.error,
+                onChanged: (value) =>
+                    cubit.onChangedCurrentPassword(currentPassword: value),
+                validator: (_) => state.currentPassword.error,
               ),
             );
           },
         ),
         BlocBuilder<ChangePasswordUserCubit, ChangePasswordUserCubitState>(
+          buildWhen: (previous, current) =>
+              previous.newPassword != current.newPassword,
           builder: (context, state) {
             return SizedBox(
-              width: 220,
+              width: _fieldWidth,
               child: AppTextField(
                 label: 'New Password',
                 hintText: 'Enter New Password',
-                textInputAction: TextInputAction.next,
-                keyboardType: TextInputType.text,
-                prefixIcon: Icons.lock_outline,
                 obscureText: true,
+                textInputAction: TextInputAction.next,
+                keyboardType: TextInputType.visiblePassword,
+                autofillHints: const [AutofillHints.newPassword],
+                prefixIcon: Icons.lock_outline,
                 isValid: state.newPassword.isValid,
-                onChanged: (value) {
-                  context.read<ChangePasswordUserCubit>().onChangeNewPassword(
-                    value.trim(),
-                  );
-                },
-                validator: (value) => state.newPassword.error,
+                onChanged: cubit.onChangeNewPassword,
+                validator: (_) => state.newPassword.error,
               ),
             );
           },
         ),
         BlocBuilder<ChangePasswordUserCubit, ChangePasswordUserCubitState>(
+          buildWhen: (previous, current) =>
+              previous.confirmPassword != current.confirmPassword,
           builder: (context, state) {
             return SizedBox(
-              width: 220,
+              width: _fieldWidth,
               child: AppTextField(
                 label: 'Confirm Password',
                 hintText: 'Enter Confirm Password',
                 obscureText: true,
                 textInputAction: TextInputAction.done,
-                keyboardType: TextInputType.text,
+                keyboardType: TextInputType.visiblePassword,
+                autofillHints: const [AutofillHints.newPassword],
                 prefixIcon: Icons.lock_outline,
                 isValid: state.confirmPassword.isValid,
-                onChanged: (value) {
-                  context
-                      .read<ChangePasswordUserCubit>()
-                      .onChangeConfirmPassword(value.trim());
-                },
-                validator: (value) => state.confirmPassword.error,
+                onChanged: cubit.onChangeConfirmPassword,
+                validator: (_) => state.confirmPassword.error,
               ),
             );
           },
