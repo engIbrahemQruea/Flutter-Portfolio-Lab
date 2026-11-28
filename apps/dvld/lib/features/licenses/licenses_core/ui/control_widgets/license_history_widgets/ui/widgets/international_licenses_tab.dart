@@ -133,7 +133,7 @@ class InternationalLicensesTab extends StatelessWidget {
                         ),
                         const SizedBox(width: 10),
                         Text(
-                          'View International License Information',
+                          'View International License Info',
                           style: AppTextStyles.bodyMedium(context),
                         ),
                       ],
