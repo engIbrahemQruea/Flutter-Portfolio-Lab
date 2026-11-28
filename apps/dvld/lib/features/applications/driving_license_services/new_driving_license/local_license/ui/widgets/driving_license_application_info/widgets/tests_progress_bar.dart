@@ -35,7 +35,7 @@ class TestsProgressBar extends StatelessWidget {
           children: [
             Text(
               'Pass Tests Count',
-              style: AppTextStyles.bodySmall(
+              style: AppTextStyles.labelSmall(
                 context,
               ).copyWith(color: colorScheme.onSurfaceVariant),
             ),
@@ -63,9 +63,7 @@ class TestsProgressBar extends StatelessWidget {
                   height: 6,
                   margin: EdgeInsetsDirectional.only(end: isLast ? 0 : 6),
                   decoration: BoxDecoration(
-                    color: isDone
-                        ? semantic.success
-                        : colorScheme.surfaceContainerHighest,
+                    color: isDone ? semantic.success : colorScheme.onSurface,
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
