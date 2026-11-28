@@ -1,3 +1,6 @@
+import 'package:dvld/core/routing/routing.dart';
+import 'package:dvld/core/theming/app_semantic_colors.dart';
+import 'package:dvld/core/widgets/app_button.dart';
 import 'package:dvld/features/licenses/licenses_core/ui/control_widgets/license_history_widgets/driver_licenses_history_control.dart';
 import 'package:dvld/features/licenses/licenses_core/ui/control_widgets/license_history_widgets/ui/logic/driver_licenses_history_control_cubit/driver_licenses_history_control_cubit.dart';
 import 'package:dvld/features/licenses/licenses_core/ui/license_history_screen/ui/logic/cubit/person_license_history_screen_cubit.dart';
@@ -37,6 +40,9 @@ class _PersonLicenseHistoryContentState
 
   @override
   Widget build(BuildContext context) {
+    final semantic =
+        Theme.of(context).extension<AppSemanticColors>() ??
+        AppSemanticColors.light;
     final isFilterEnabled = widget.personID == null;
     final historyCubit = context.read<PersonLicenseHistoryScreenCubit>();
     final licensesCubit = context.read<DriverLicensesHistoryControlCubit>();
@@ -69,6 +75,17 @@ class _PersonLicenseHistoryContentState
           ),
           const SizedBox(height: 15),
           const DriverLicensesHistoryControl(),
+          const SizedBox(height: 15),
+
+          AppButton.icon(
+            label: 'Close',
+            icon: Icon(Icons.close, size: 20, color: semantic.error),
+            onPressed: () {
+              if (context.canPop()) {
+                context.pop();
+              }
+            },
+          ),
         ],
       ),
     );
