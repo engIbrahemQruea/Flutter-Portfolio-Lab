@@ -48,6 +48,16 @@ abstract final class AppTextStyles {
     );
   }
 
+  static TextStyle titleSmall(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return TextStyle(
+      fontFamily: fontFamily,
+      fontSize: 14,
+      fontWeight: FontWeight.w400,
+      color: scheme.onSurface,
+    );
+  }
+
   static TextStyle bodyMedium(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return TextStyle(
@@ -67,6 +77,36 @@ abstract final class AppTextStyles {
       color: isDark
           ? AppColors.darkTextSecondary
           : AppColors.lightTextSecondary,
+    );
+  }
+
+  static TextStyle bodySmall(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return TextStyle(
+      fontFamily: fontFamily,
+      fontSize: 14,
+      fontWeight: FontWeight.w400,
+      color: scheme.onSurface,
+    );
+  }
+
+  static TextStyle labelLarge(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return TextStyle(
+      fontFamily: fontFamily,
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+      color: scheme.onSurface,
+    );
+  }
+
+  static TextStyle labelSmall(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return TextStyle(
+      fontFamily: fontFamily,
+      fontSize: 14,
+      fontWeight: FontWeight.w400,
+      color: scheme.onSurface,
     );
   }
 
