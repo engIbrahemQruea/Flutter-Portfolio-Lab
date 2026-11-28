@@ -1,4 +1,5 @@
 import 'package:dvld/core/helpers/spacing.dart';
+import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/features/drivers/ui/logic/drivers_screen_cubit/drivers_screen_cubit.dart';
 import 'package:dvld/features/drivers/ui/screen/widgets/driver_filter_bar.dart';
 import 'package:dvld/features/drivers/ui/screen/widgets/driver_show_context_menu.dart';
@@ -10,140 +11,172 @@ import 'package:syncfusion_flutter_datagrid/datagrid.dart';
 class DriversTable extends StatelessWidget {
   const DriversTable({super.key});
 
+  static const Map<String, String> _columnMap = {
+    'driverID': 'Driver ID',
+    'personID': 'Person ID',
+    'nationalNo': 'National No',
+    'fullName': 'Full Name',
+    'createdDate': 'Created Date',
+    'activeLicenses': 'Active Licenses',
+  };
+
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final driversCubit = context.read<DriversScreenCubit>();
+
     return BlocBuilder<DriversScreenCubit, DriversScreenCubitState>(
       builder: (context, state) {
-        if (state is DriversScreenCubitLoading) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        if (state is DriversScreenCubitFailure) {
-          return Center(child: Text(state.errorMessage));
-        }
-        if (state is DriversScreenCubitLoaded) {
-          final driversLists = state.filtered;
-
-          return Column(
+        return switch (state) {
+          DriversScreenCubitLoading() => Center(
+            child: CircularProgressIndicator(color: colorScheme.primary),
+          ),
+          DriversScreenCubitFailure(:final errorMessage) => Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(
+                errorMessage,
+                textAlign: TextAlign.center,
+                style: AppTextStyles.bodyMedium(
+                  context,
+                ).copyWith(color: colorScheme.error),
+              ),
+            ),
+          ),
+          DriversScreenCubitLoaded(:final filtered) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               DriverFilterBar(
                 filterValue: state.filterValue,
                 selectedColumn: state.filterColumn,
-                onColumnChanged: (c) => context
-                    .read<DriversScreenCubit>()
-                    .onFilterChanged(column: c),
-                onValueChanged: (v) => context
-                    .read<DriversScreenCubit>()
-                    .onFilterChanged(value: v),
+                onColumnChanged: (column) =>
+                    driversCubit.onFilterChanged(column: column),
+                onValueChanged: (value) =>
+                    driversCubit.onFilterChanged(value: value),
               ),
-
-              verticalSpace(20),
-              if (driversLists.isEmpty)
-                const Center(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 16.0,
-                      vertical: 18.0,
-                    ),
-                    child: Text(
-                      'No drivers found matching your search criteria.',
-                      style: TextStyle(fontSize: 16),
-                      textAlign: TextAlign.center,
-                      softWrap: true,
-                    ),
+              verticalSpace(12),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  'Total Records: ${filtered.length}',
+                  style: AppTextStyles.bodyLarge(context).copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-              SfDataGrid(
-                source: DriversTableDataSource(listDrivers: state.filtered),
-                selectionMode: SelectionMode.single,
-                allowSorting: true,
-                allowFiltering: true,
-                showColumnHeaderIconOnHover: true,
-                columnWidthMode: ColumnWidthMode.auto,
-                columnWidthCalculationRange:
-                    ColumnWidthCalculationRange.allRows,
-                gridLinesVisibility: GridLinesVisibility.both,
-                headerGridLinesVisibility: GridLinesVisibility.both,
+              ),
+              verticalSpace(12),
+              Expanded(
+                child: filtered.isEmpty
+                    ? Center(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 18,
+                          ),
+                          child: Text(
+                            'No drivers found matching your search criteria.',
+                            style: AppTextStyles.bodyMedium(
+                              context,
+                            ).copyWith(color: colorScheme.onSurfaceVariant),
+                            textAlign: TextAlign.center,
+                            softWrap: true,
+                          ),
+                        ),
+                      )
+                    : SfDataGrid(
+                        source: DriversTableDataSource(listDrivers: filtered),
+                        selectionMode: SelectionMode.single,
+                        allowSorting: true,
+                        allowFiltering: true,
+                        showColumnHeaderIconOnHover: true,
+                        columnWidthMode: ColumnWidthMode.auto,
+                        columnWidthCalculationRange:
+                            ColumnWidthCalculationRange.allRows,
+                        gridLinesVisibility: GridLinesVisibility.both,
+                        headerGridLinesVisibility: GridLinesVisibility.both,
+                        footer: Container(
+                          alignment: Alignment.center,
+                          color: colorScheme.surfaceContainerLow,
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: Text(
+                            'Total Records: ${filtered.length}',
+                            style: AppTextStyles.titleSmall(
+                              context,
+                            ).copyWith(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                        onCellSecondaryTap: (details) async {
+                          final rowIndex = details.rowColumnIndex.rowIndex;
+                          if (rowIndex <= 0 || rowIndex > filtered.length) {
+                            return;
+                          }
 
-                footer: Center(
-                  child: Text(
-                    'Total Records: ${state.filtered.length}',
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                ),
+                          final selectedDriver = filtered[rowIndex - 1];
+                          final selectedPersonId = selectedDriver.personID;
 
-                onCellSecondaryTap: (details) async {
-                  final rowIndex = details.rowColumnIndex.rowIndex;
-                  if (rowIndex <= 0 || rowIndex > driversLists.length) return;
+                          final selectedAction = await context
+                              .showDriverContextMenu(details.globalPosition);
 
-                  final selectedDriver = driversLists[rowIndex - 1];
-                  final selectedPersonId = selectedDriver.personID;
+                          if (selectedAction == null || !context.mounted) {
+                            return;
+                          }
 
-                  // final cubit = context
-                  //     .read<
-                  //       LocalDrivingLicenseApplicationsListScreenCubit
-                  //     >();
+                          final isSuccess = await handleDriverMenuAction(
+                            context,
+                            selectedAction,
+                            selectedPersonId,
+                          );
 
-                  // await cubit.getLocalApplicationMenuPermissions(
-                  //   localDLAppItemEntity: selectedApp,
-                  // );
-
-                  if (!context.mounted) return;
-
-                  // final permissions = cubit.state.permissionsMenu;
-                  // if (permissions == null) return;
-
-                  final selectedAction = await context.showDriverContextMenu(
-                    details.globalPosition,
-                  );
-
-                  if (selectedAction == null || !context.mounted) return;
-
-                  final isSuccess = await handleDriverMenuAction(
-                    context,
-                    selectedAction,
-                    selectedPersonId,
-                  );
-
-                  if (isSuccess && context.mounted) {
-                    //   context
-                    //       .read<
-                    //         LocalDrivingLicenseApplicationsListScreenCubit
-                    //       >()
-                    //       .getAllLocalDrivingLicenseApplications();
-                  }
-                },
-                columns: _buildGridColumns(),
+                          if (isSuccess && context.mounted) {
+                            driversCubit.onFilterChanged(
+                              value: state.filterValue,
+                            );
+                          }
+                        },
+                        columns: _buildGridColumns(context),
+                      ),
               ),
             ],
-          );
-        }
-        return const Center(
-          child: Text('No drivers found matching your search criteria.'),
-        );
+          ),
+          _ => Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(
+                'No drivers found matching your search criteria.',
+                textAlign: TextAlign.center,
+                style: AppTextStyles.bodyMedium(
+                  context,
+                ).copyWith(color: colorScheme.onSurfaceVariant),
+              ),
+            ),
+          ),
+        };
       },
     );
   }
 
-  List<GridColumn> _buildGridColumns() {
-    const columnMap = {
-      'driverID': 'Driver ID',
-      'personID': 'Person ID',
-      'nationalNo': 'National No',
-      'fullName': 'FullName',
-      'createdDate': 'Created Date',
-      'activeLicenses': 'Active Licenses',
-    };
+  List<GridColumn> _buildGridColumns(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final headerStyle = AppTextStyles.titleSmall(
+      context,
+    ).copyWith(fontWeight: FontWeight.w700, color: colorScheme.onSurface);
 
     return [
-      for (final MapEntry(:key, :value) in columnMap.entries)
+      for (final MapEntry(:key, :value) in _columnMap.entries)
         GridColumn(
           columnName: key,
           label: Container(
-            padding: const EdgeInsets.all(8.0),
+            color: colorScheme.surfaceContainerLow,
+            padding: const EdgeInsets.all(8),
             alignment: Alignment.center,
-            child: Text(value, overflow: TextOverflow.ellipsis),
+            child: Text(
+              value,
+              style: headerStyle,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
         ),
-    ];
-  }
+      ];
+    }
 }

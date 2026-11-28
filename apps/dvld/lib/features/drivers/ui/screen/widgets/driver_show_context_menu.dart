@@ -1,31 +1,50 @@
 import 'package:dvld/core/routing/routing.dart';
+import 'package:dvld/core/theming/app_semantic_colors.dart';
+import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/features/drivers/ui/screen/widgets/driver_actions_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_context_menu/flutter_context_menu.dart';
 
 extension DriverContextMenuX on BuildContext {
   Future<DriverMenuAction?> showDriverContextMenu(Offset position) async {
+    final colorScheme = Theme.of(this).colorScheme;
+    final semantic =
+        Theme.of(this).extension<AppSemanticColors>() ??
+        AppSemanticColors.light;
+
+    final itemTextStyle = AppTextStyles.bodyMedium(
+      this,
+    ).copyWith(color: colorScheme.onSurface);
+
     final entries = <ContextMenuEntry<DriverMenuAction>>[
-      const MenuHeader(text: "Driver Menu"),
+      const MenuHeader(text: 'Driver Menu'),
       MenuItem(
-        //  enabled: permissions.canShowAppDetails,
-        label: Text(DriverMenuAction.showPersonInfo.label),
+        label: Text(
+          DriverMenuAction.showPersonInfo.label,
+          style: itemTextStyle,
+        ),
         value: DriverMenuAction.showPersonInfo,
-        icon: const Icon(Icons.person_search_outlined, color: Colors.blue),
+        icon: Icon(
+          Icons.person_search_outlined,
+          size: 20,
+          color: colorScheme.primary,
+        ),
       ),
       const MenuDivider(),
       MenuItem(
-        label: Text(DriverMenuAction.showPersonLicensesHistory.label),
-        // enabled: permissions.canEdit,
+        label: Text(
+          DriverMenuAction.showPersonLicensesHistory.label,
+          style: itemTextStyle,
+        ),
         value: DriverMenuAction.showPersonLicensesHistory,
-        icon: const Icon(Icons.edit, color: Colors.green),
+        icon: Icon(Icons.history, size: 20, color: semantic.success),
       ),
     ];
 
-    final contextMenu = ContextMenu(
+    final contextMenu = ContextMenu<DriverMenuAction>(
       entries: entries,
       position: position,
-      padding: const EdgeInsets.all(8.0),
+      padding: const EdgeInsets.all(8),
     );
 
     return showContextMenu<DriverMenuAction>(this, contextMenu: contextMenu);
@@ -37,22 +56,18 @@ Future<bool> handleDriverMenuAction(
   DriverMenuAction action,
   int personId,
 ) async {
-  bool isOperationSuccess = false;
-  switch (action) {
-    case DriverMenuAction.showPersonInfo:
-      final result = await context.pushNamed<bool>(
-        DRoutes.personDetailsScreen,
-        queryParameters: {'personId': personId.toString()},
-      );
-      isOperationSuccess = result ?? false;
-      break;
-    case DriverMenuAction.showPersonLicensesHistory:
-      final result = await context.pushNamed<bool>(
-        DRoutes.showPersonLicenseHistoryScreen,
-        queryParameters: {'personId': personId.toString()},
-      );
-      isOperationSuccess = result ?? false;
-      break;
-  }
-  return isOperationSuccess;
+  final personIdParam = personId.toString();
+
+  final result = switch (action) {
+    DriverMenuAction.showPersonInfo => await context.pushNamed<bool>(
+      DRoutes.personDetailsScreen,
+      queryParameters: {'personId': personIdParam},
+    ),
+    DriverMenuAction.showPersonLicensesHistory => await context.pushNamed<bool>(
+      DRoutes.showPersonLicenseHistoryScreen,
+      queryParameters: {'personId': personIdParam},
+    ),
+  };
+
+  return result ?? false;
 }

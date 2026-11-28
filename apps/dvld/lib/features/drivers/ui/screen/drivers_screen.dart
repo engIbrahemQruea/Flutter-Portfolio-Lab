@@ -1,3 +1,4 @@
+import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/features/drivers/ui/screen/widgets/drivers_table.dart';
 import 'package:flutter/material.dart';
 
@@ -7,10 +8,15 @@ class DriversScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Manage Drivers'), centerTitle: true),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        child: SafeArea(child: SingleChildScrollView(child: DriversTable())),
+      appBar: AppBar(
+        title: Text('Manage Drivers', style: AppTextStyles.titleLarge(context)),
+        centerTitle: true,
+      ),
+      body: const SafeArea(
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          child: DriversTable(),
+        ),
       ),
     );
   }
