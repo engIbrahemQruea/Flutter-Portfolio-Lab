@@ -11,32 +11,29 @@ class RetakeTestInfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final currentInfo = info;
     final isRetake =
-        (info!.scheduleTestCreationMode == ScheduleTestCreationMode.retake);
+        currentInfo?.scheduleTestCreationMode ==
+        ScheduleTestCreationMode.retake;
+
+    final retakeAppIdText =
+        currentInfo?.testAppointment?.retakeTestApplicationID?.toString() ??
+        'N/A';
+    final totalFeesText = currentInfo?.totalFees?.toStringAsFixed(2) ?? 'N/A';
+    final retakeFeesText = currentInfo?.retakeFees?.toStringAsFixed(2) ?? 'N/A';
+
     return IgnorePointer(
-      ignoring: isRetake,
+      ignoring: !isRetake,
       child: AnimatedOpacity(
         duration: const Duration(milliseconds: 300),
-        opacity: isRetake ? 1 : 0.5,
+        opacity: isRetake ? 1.0 : 0.5,
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 10,
           children: [
-            InfoItem(
-              label: 'R Test App ID',
-              value:
-                  info?.testAppointment?.retakeTestApplicationID.toString() ??
-                  'N/A',
-            ),
-            InfoItem(
-              label: 'Total Fees ',
-              value: info?.totalFees.toString() ?? 'N/A',
-            ),
-            InfoItem(
-              label: 'R App Fees',
-              value: info?.retakeFees.toString() ?? '',
-            ),
+            InfoItem(label: 'R Test App ID', value: retakeAppIdText),
+            InfoItem(label: 'Total Fees', value: totalFeesText),
+            InfoItem(label: 'R App Fees', value: retakeFeesText),
           ],
         ),
       ),

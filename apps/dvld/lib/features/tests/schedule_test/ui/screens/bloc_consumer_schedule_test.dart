@@ -1,5 +1,7 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'package:dvld/core/routing/routing.dart';
+import 'package:dvld/core/theming/app_semantic_colors.dart';
+import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/features/tests/schedule_test/domain/entities/schedule_constraints.dart';
 import 'package:dvld/features/tests/schedule_test/domain/entities/schedule_test_info_entity.dart';
 import 'package:dvld/features/tests/schedule_test/ui/logic/schedule_test/schedule_test_cubit.dart';
@@ -12,63 +14,118 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 class BlocConsumerScheduleTest extends StatelessWidget {
   const BlocConsumerScheduleTest({super.key});
 
+  Future<void> _onSuccess(BuildContext context, String message) async {
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.clearSnackBars();
+    await messenger
+        .showSnackBar(
+          SnackBar(
+            content: Text(message),
+            duration: const Duration(milliseconds: 900),
+          ),
+        )
+        .closed;
+
+    if (!context.mounted) return;
+    context.pop(true);
+  }
+
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<ScheduleTestCubit, ScheduleTestCubitState>(
-      listener: (context, state) async {
-        if (state is ScheduleTestSuccess) {
-          final messenger = ScaffoldMessenger.of(context);
-          messenger.clearSnackBars();
-          await messenger
-              .showSnackBar(
-                SnackBar(
-                  content: Text(state.message),
-                  duration: const Duration(milliseconds: 900),
-                ),
-              )
-              .closed;
+    final colorScheme = Theme.of(context).colorScheme;
+    final semantic =
+        Theme.of(context).extension<AppSemanticColors>() ??
+        AppSemanticColors.light;
 
-          if (!context.mounted) return;
-          context.pop(true);
+    return BlocConsumer<ScheduleTestCubit, ScheduleTestCubitState>(
+      listenWhen: (previous, current) =>
+          previous is! ScheduleTestSuccess && current is ScheduleTestSuccess,
+      listener: (context, state) {
+        if (state case ScheduleTestSuccess(:final message)) {
+          _onSuccess(context, message);
         }
       },
       builder: (context, state) {
         return switch (state) {
-          ScheduleTestInitial() || ScheduleTestLoading() => const Center(
-            child: CircularProgressIndicator(),
+          ScheduleTestInitial() ||
+          ScheduleTestLoading() ||
+          ScheduleTestSubmitting() => const Padding(
+            padding: EdgeInsets.symmetric(vertical: 48),
+            child: Center(child: CircularProgressIndicator()),
           ),
-          ScheduleTestFailure(:final errorMessage) => Center(
-            child: Text(
-              errorMessage,
-              style: const TextStyle(color: Colors.red),
+          ScheduleTestFailure(:final errorMessage) => Padding(
+            padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 16),
+            child: Center(
+              child: Text(
+                errorMessage,
+                textAlign: TextAlign.center,
+                style: AppTextStyles.bodyLarge(
+                  context,
+                ).copyWith(color: semantic.error),
+              ),
             ),
           ),
-          ScheduleTestSubmitting() => const Center(
-            child: CircularProgressIndicator(),
+          ScheduleTestSuccess(:final message) => Padding(
+            padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 16),
+            child: Center(
+              child: Text(
+                message,
+                textAlign: TextAlign.center,
+                style: AppTextStyles.bodyLarge(context).copyWith(
+                  color: semantic.success,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
           ),
-          ScheduleTestSuccess(:final message) => Center(child: Text(message)),
-          ScheduleTestLoaded(:final info) => _buildForm(context, info),
+          ScheduleTestLoaded(:final info) => _buildForm(
+            context,
+            info,
+            colorScheme,
+            semantic,
+          ),
         };
       },
     );
   }
 }
 
-Widget _buildForm(BuildContext context, ScheduleTestInfoEntity info) {
+Widget _buildForm(
+  BuildContext context,
+  ScheduleTestInfoEntity info,
+  ColorScheme colorScheme,
+  AppSemanticColors semantic,
+) {
   return Column(
-    spacing: 10,
-    crossAxisAlignment: CrossAxisAlignment.center,
+    spacing: 12,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       if (info.constraint.blockingMessage case final message?)
         Container(
-          padding: const EdgeInsets.all(8),
-          color: Colors.red.shade100,
-          child: Text(
-            message,
-            style: const TextStyle(
-              color: Colors.red,
-              fontWeight: FontWeight.bold,
-            ),
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: semantic.error.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: semantic.error.withValues(alpha: 0.4)),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                Icons.warning_amber_rounded,
+                size: 20,
+                color: semantic.error,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  message,
+                  style: AppTextStyles.bodyMedium(context).copyWith(
+                    color: semantic.error,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ScheduleTestInfo(info: info),
