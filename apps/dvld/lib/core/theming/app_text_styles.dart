@@ -58,6 +58,16 @@ abstract final class AppTextStyles {
     );
   }
 
+ static TextStyle bodyLarge(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return TextStyle(
+      fontFamily: fontFamily,
+      fontSize: 18,
+      fontWeight: FontWeight.w600,
+      color: scheme.onSurface,
+    );
+  }
+
   static TextStyle bodyMedium(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return TextStyle(
