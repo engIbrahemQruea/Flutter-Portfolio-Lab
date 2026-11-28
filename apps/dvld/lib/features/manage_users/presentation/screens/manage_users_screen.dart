@@ -1,6 +1,8 @@
 import 'package:dvld/core/helpers/app_dialogs.dart';
 import 'package:dvld/core/helpers/spacing.dart';
 import 'package:dvld/core/routing/routes.dart';
+import 'package:dvld/core/theming/app_semantic_colors.dart';
+import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/features/manage_users/presentation/helpers/user_data_source.dart';
 import 'package:dvld/features/manage_users/presentation/logic/cubit/manage_users_cubit.dart';
 import 'package:dvld/features/manage_users/presentation/screens/add_update_users_screen/helpers/enum_user_menu_action.dart';
@@ -15,80 +17,108 @@ class ManageUsersScreen extends StatelessWidget {
 
   Future<EnUserMenuAction?> _showContextMenu(
     BuildContext context,
-    DataGridCellTapDetails details,
+    Offset globalPosition,
     int selectedUserId,
   ) async {
-    final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
+    final colorScheme = Theme.of(context).colorScheme;
+    final semantic =
+        Theme.of(context).extension<AppSemanticColors>() ??
+        AppSemanticColors.light;
+
+    final overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox?;
+    if (overlay == null) return null;
 
     final position = RelativeRect.fromRect(
-      Rect.fromLTWH(details.globalPosition.dx, details.globalPosition.dy, 1, 1),
+      Rect.fromLTWH(globalPosition.dx, globalPosition.dy, 1, 1),
       Offset.zero & overlay.size,
     );
 
     final selectedAction = await showMenu<EnUserMenuAction>(
       context: context,
       position: position,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      elevation: 14,
+      color: colorScheme.surfaceContainer,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+        side: BorderSide(color: colorScheme.outlineVariant),
+      ),
+      elevation: 10,
       menuPadding: const EdgeInsets.all(8),
       items: [
         _buildMenuItem(
+          context,
           EnUserMenuAction.showDetails,
           Icons.person_search_outlined,
-          Colors.blue,
+          colorScheme.primary,
         ),
         const PopupMenuDivider(height: 2),
         _buildMenuItem(
+          context,
           EnUserMenuAction.add,
           Icons.person_add_alt_1_outlined,
-          Colors.green,
+          semantic.success,
         ),
         _buildMenuItem(
+          context,
           EnUserMenuAction.edit,
           Icons.edit_outlined,
-          Colors.orange,
+          semantic.warning,
         ),
         _buildMenuItem(
+          context,
           EnUserMenuAction.delete,
           Icons.delete_outline_rounded,
-          Colors.red,
+          semantic.error,
         ),
         _buildMenuItem(
+          context,
           EnUserMenuAction.changePassword,
           Icons.lock_outline_rounded,
-          Colors.purple,
+          colorScheme.secondary,
         ),
         const PopupMenuDivider(height: 2),
         _buildMenuItem(
+          context,
           EnUserMenuAction.sendEmail,
           Icons.mail_outline_rounded,
-          Colors.indigo,
+          colorScheme.onSurfaceVariant,
         ),
         _buildMenuItem(
+          context,
           EnUserMenuAction.phoneCall,
           Icons.phone_enabled_outlined,
-          Colors.teal,
+          colorScheme.onSurfaceVariant,
         ),
       ],
     );
 
     if (selectedAction == null || !context.mounted) return null;
 
-    return _handleMenuAction(context, selectedAction, selectedUserId);
+    return _handleMenuAction(context, selectedAction, selectedUserId, semantic);
   }
 
   PopupMenuItem<EnUserMenuAction> _buildMenuItem(
+    BuildContext context,
     EnUserMenuAction action,
     IconData icon,
     Color color,
   ) {
-    return PopupMenuItem(
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return PopupMenuItem<EnUserMenuAction>(
       value: action,
       child: Row(
         children: [
           Icon(icon, size: 20, color: color),
           const SizedBox(width: 12),
-          Text(action.label),
+          Expanded(
+            child: Text(
+              action.label,
+              style: AppTextStyles.bodyMedium(
+                context,
+              ).copyWith(color: colorScheme.onSurface),
+            ),
+          ),
         ],
       ),
     );
@@ -98,6 +128,7 @@ class ManageUsersScreen extends StatelessWidget {
     BuildContext context,
     EnUserMenuAction action,
     int userId,
+    AppSemanticColors semantic,
   ) async {
     bool isOperationSuccess = false;
 
@@ -119,23 +150,35 @@ class ManageUsersScreen extends StatelessWidget {
         final confirmAction = await AppDialogs.showConfirmation(
           context: context,
           title: 'Delete User',
-          confirmColor: Colors.red,
-          icon: const Icon(Icons.delete_forever_rounded, color: Colors.red),
+          confirmColor: semantic.error,
+          icon: Icon(Icons.delete_forever_rounded, color: semantic.error),
           confirmText: 'Delete',
           cancelText: 'Cancel',
           message: 'Are you sure you want to delete this user?',
         );
 
         if (confirmAction == true && context.mounted) {
-          await context.read<ManageUsersCubit>().deleteUser(userID: userId);
+          final cubit = context.read<ManageUsersCubit>();
+          await cubit.deleteUser(userID: userId);
           if (!context.mounted) return null;
-          await AppDialogs.showSuccess(
-            context: context,
-            title: "Success",
-            buttonText: "OK",
-            message: 'Deleted User Successfully',
-          );
-          isOperationSuccess = true;
+
+          final afterDeleteState = cubit.state;
+          if (afterDeleteState.isFailure) {
+            await AppDialogs.showFailure(
+              context: context,
+              title: 'Error',
+              buttonText: 'OK',
+              message: afterDeleteState.errorMessage ?? 'Failed to delete user',
+            );
+          } else {
+            await AppDialogs.showSuccess(
+              context: context,
+              title: 'Success',
+              buttonText: 'OK',
+              message: 'Deleted User Successfully',
+            );
+            isOperationSuccess = true;
+          }
         }
 
       case EnUserMenuAction.showDetails:
@@ -162,9 +205,17 @@ class ManageUsersScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final semantic =
+        Theme.of(context).extension<AppSemanticColors>() ??
+        AppSemanticColors.light;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Manage Users Screen'),
+        title: Text(
+          'Manage Users Screen',
+          style: AppTextStyles.titleLarge(context),
+        ),
         centerTitle: true,
       ),
       body: SafeArea(
@@ -191,7 +242,9 @@ class ManageUsersScreen extends StatelessWidget {
                     return Center(
                       child: Text(
                         state.errorMessage ?? 'Something went wrong',
-                        style: const TextStyle(color: Colors.red),
+                        style: AppTextStyles.bodyLarge(
+                          context,
+                        ).copyWith(color: semantic.error),
                       ),
                     );
                   }
@@ -203,12 +256,12 @@ class ManageUsersScreen extends StatelessWidget {
                         : state.users;
 
                     if (users.isEmpty) {
-                      return const Center(
+                      return Center(
                         child: Text(
                           'No Users Found 😔',
-                          style: TextStyle(
-                            fontSize: 18,
+                          style: AppTextStyles.titleMedium(context).copyWith(
                             fontWeight: FontWeight.bold,
+                            color: colorScheme.onSurface,
                           ),
                         ),
                       );
@@ -225,10 +278,15 @@ class ManageUsersScreen extends StatelessWidget {
                           ColumnWidthCalculationRange.allRows,
                       gridLinesVisibility: GridLinesVisibility.both,
                       headerGridLinesVisibility: GridLinesVisibility.both,
-                      footer: Center(
+                      footer: Container(
+                        alignment: Alignment.center,
+                        color: colorScheme.surfaceContainerLow,
                         child: Text(
                           'Total Users: ${users.length}',
-                          style: const TextStyle(fontWeight: FontWeight.bold),
+                          style: AppTextStyles.labelLarge(context).copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: colorScheme.onSurface,
+                          ),
                         ),
                       ),
                       onCellSecondaryTap: (details) async {
@@ -236,22 +294,30 @@ class ManageUsersScreen extends StatelessWidget {
                         if (rowIndex <= 0 || rowIndex > users.length) return;
 
                         final selectedUserId = users[rowIndex - 1].userID;
+                        if (selectedUserId == null) return;
 
                         final action = await _showContextMenu(
                           context,
-                          details,
-                          selectedUserId!,
+                          details.globalPosition,
+                          selectedUserId,
                         );
 
                         if (context.mounted && action != null) {
                           context.read<ManageUsersCubit>().getAllUsers();
                         }
                       },
-                      columns: _buildGridColumns(),
+                      columns: _buildGridColumns(context),
                     );
                   }
 
-                  return const Center(child: Text('No Data Found'));
+                  return Center(
+                    child: Text(
+                      'No Data Found',
+                      style: AppTextStyles.bodyLarge(
+                        context,
+                      ).copyWith(color: colorScheme.onSurfaceVariant),
+                    ),
+                  );
                 },
               ),
             ),
@@ -261,7 +327,9 @@ class ManageUsersScreen extends StatelessWidget {
     );
   }
 
-  List<GridColumn> _buildGridColumns() {
+  List<GridColumn> _buildGridColumns(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     const columnMap = {
       'user_id': 'User ID',
       'person_id': 'Person ID',
@@ -276,8 +344,17 @@ class ManageUsersScreen extends StatelessWidget {
           columnName: key,
           label: Container(
             padding: const EdgeInsets.all(8.0),
+            color: colorScheme.surfaceContainerLow,
             alignment: Alignment.center,
-            child: Text(value, overflow: TextOverflow.ellipsis),
+            child: Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.labelLarge(context).copyWith(
+                fontWeight: FontWeight.w600,
+                color: colorScheme.onSurface,
+              ),
+            ),
           ),
         ),
     ];
