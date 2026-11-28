@@ -10,10 +10,20 @@ class PasswordTextFormField extends StatelessWidget {
 
   final LoginScreenControllers _loginControllers;
 
+  static const int _maxPasswordLength = 30;
+  static const double _maxFieldWidth = 350;
+
+  String? _validatePassword(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Password is required';
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 350,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: _maxFieldWidth),
       child: AppTextField(
         label: 'Password',
         controller: _loginControllers.passwordController,
@@ -21,11 +31,8 @@ class PasswordTextFormField extends StatelessWidget {
         prefixIcon: Icons.lock,
         textInputAction: TextInputAction.done,
         obscureText: true,
-        maxLength: 30,
-        validator: (p0) {
-          if (p0 == null || p0.isEmpty) return 'Password is required';
-          return null;
-        },
+        maxLength: _maxPasswordLength,
+        validator: _validatePassword,
       ),
     );
   }

@@ -10,10 +10,20 @@ class UserNameTextFormField extends StatelessWidget {
 
   final LoginScreenControllers _loginControllers;
 
+  static const int _maxUsernameLength = 20;
+  static const double _maxFieldWidth = 350;
+
+  String? _validateUsername(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Username is required';
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 350,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: _maxFieldWidth),
       child: AppTextField(
         label: 'Username',
         controller: _loginControllers.userNameController,
@@ -21,11 +31,8 @@ class UserNameTextFormField extends StatelessWidget {
         autoFocus: true,
         textInputAction: TextInputAction.next,
         prefixIcon: Icons.person,
-        maxLength: 20,
-        validator: (p0) {
-          if (p0 == null || p0.isEmpty) return 'Username is required';
-          return null;
-        },
+        maxLength: _maxUsernameLength,
+        validator: _validateUsername,
       ),
     );
   }
