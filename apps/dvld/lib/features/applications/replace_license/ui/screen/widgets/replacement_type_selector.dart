@@ -1,101 +1,146 @@
 import 'package:dvld/core/helpers/spacing.dart';
+import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/features/licenses/licenses_core/domain/entities/issue_reason.dart';
 import 'package:flutter/material.dart';
 
 class ReplacementTypeSelector extends StatelessWidget {
-  final IssueReason selected;
-  final ValueChanged<IssueReason> onChanged;
-
   const ReplacementTypeSelector({
     super.key,
     required this.selected,
     required this.onChanged,
   });
 
+  final IssueReason selected;
+  final ValueChanged<IssueReason> onChanged;
+
   @override
   Widget build(BuildContext context) {
-    return Card(
-      elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      color: Colors.transparent,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 5,
-        children: [
-          Text(
-            'Choose Because of Replacement ',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-          ),
-          Row(
-            children: [
-              Expanded(
-                child: _typeCard(
-                  reason: IssueReason.replacementForDamaged,
-                  icon: Icons.broken_image_outlined,
-                  label: 'Replacement For Damaged',
-                  desc: 'License is damaged or broken',
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Replacement Reason',
+          style: AppTextStyles.titleMedium(
+            context,
+          ).copyWith(fontWeight: FontWeight.w700, color: colorScheme.onSurface),
+        ),
+        verticalSpace(8),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            const double spacing = 10;
+            final bool useTwoColumns = constraints.maxWidth >= 460;
+            final double cardWidth = useTwoColumns
+                ? (constraints.maxWidth - spacing) / 2
+                : constraints.maxWidth;
+
+            return Wrap(
+              spacing: spacing,
+              runSpacing: spacing,
+              children: [
+                SizedBox(
+                  width: cardWidth,
+                  child: _ReplacementReasonCard(
+                    reason: IssueReason.replacementForDamaged,
+                    isSelected: selected == IssueReason.replacementForDamaged,
+                    icon: Icons.broken_image_outlined,
+                    label: 'Replacement For Damaged',
+                    description: 'License is damaged or broken',
+                    onTap: () => onChanged(IssueReason.replacementForDamaged),
+                  ),
                 ),
-              ),
-              horizontalSpace(10),
-              Expanded(
-                child: _typeCard(
-                  reason: IssueReason.replacementForLost,
-                  icon: Icons.search_off,
-                  label: 'Replacement For Lost',
-                  desc: ' License is lost or stolen',
+                SizedBox(
+                  width: cardWidth,
+                  child: _ReplacementReasonCard(
+                    reason: IssueReason.replacementForLost,
+                    isSelected: selected == IssueReason.replacementForLost,
+                    icon: Icons.search_off,
+                    label: 'Replacement For Lost',
+                    description: 'License is lost or stolen',
+                    onTap: () => onChanged(IssueReason.replacementForLost),
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ],
-      ),
+              ],
+            );
+          },
+        ),
+      ],
     );
   }
+}
 
-  Widget _typeCard({
-    required IssueReason reason,
-    required IconData icon,
-    required String label,
-    required String desc,
-  }) {
-    final isSelected = selected == reason;
+class _ReplacementReasonCard extends StatelessWidget {
+  const _ReplacementReasonCard({
+    required this.reason,
+    required this.isSelected,
+    required this.icon,
+    required this.label,
+    required this.description,
+    required this.onTap,
+  });
+
+  final IssueReason reason;
+  final bool isSelected;
+  final IconData icon;
+  final String label;
+  final String description;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    final backgroundColor = isSelected
+        ? colorScheme.primaryContainer.withValues(alpha: 0.45)
+        : colorScheme.surfaceContainerLow;
+    final borderColor = isSelected
+        ? colorScheme.primary
+        : colorScheme.outlineVariant;
+    final accentColor = isSelected
+        ? colorScheme.primary
+        : colorScheme.onSurfaceVariant;
+
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
+      curve: Curves.easeOutCubic,
       decoration: BoxDecoration(
-        color: isSelected ? const Color(0xFFEEEBFF) : Colors.white,
+        color: backgroundColor,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: isSelected ? const Color(0xFF6A5AE0) : Colors.grey[300]!,
-          width: isSelected ? 2 : 1,
-        ),
+        border: Border.all(color: borderColor, width: isSelected ? 2 : 1),
       ),
-      child: InkWell(
-        onTap: () => onChanged(reason),
-        borderRadius: BorderRadius.circular(14),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            children: [
-              Icon(
-                icon,
-                size: 32,
-                color: isSelected ? const Color(0xFF6A5AE0) : Colors.grey,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                label,
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: isSelected ? const Color(0xFF6A5AE0) : Colors.black87,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(14),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 30, color: accentColor),
+                const SizedBox(height: 8),
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.titleSmall(context).copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: isSelected
+                        ? colorScheme.primary
+                        : colorScheme.onSurface,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                desc,
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 11, color: Colors.grey),
-              ),
-            ],
+                const SizedBox(height: 4),
+                Text(
+                  description,
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.bodySmall(
+                    context,
+                  ).copyWith(color: colorScheme.onSurfaceVariant),
+                ),
+              ],
+            ),
           ),
         ),
       ),
