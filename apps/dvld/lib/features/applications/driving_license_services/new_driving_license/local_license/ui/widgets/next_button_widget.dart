@@ -8,14 +8,25 @@ class NextButtonWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final appCubit = context.read<AddUpdateLocalDrLiApplicationScreenCubit>();
+
+    final canProceed = context.select(
+      (AddUpdateLocalDrLiApplicationScreenCubit cubit) =>
+          cubit.state.hasPersonSelectedId &&
+          !cubit.state.loadLocalDrLiAppInfoStatus.isLoading,
+    );
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 15),
       child: AppButton.custom(
-        icon: const Icon(Icons.arrow_circle_right, size: 24),
         label: 'Next',
-        onPressed: () => context
-            .read<AddUpdateLocalDrLiApplicationScreenCubit>()
-            .onPressNextButton(),
+        icon: Icon(
+          Icons.arrow_circle_right,
+          size: 24,
+          color: colorScheme.onPrimary,
+        ),
+        onPressed: canProceed ? appCubit.onPressNextButton : null,
       ),
     );
   }

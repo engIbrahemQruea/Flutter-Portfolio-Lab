@@ -1,10 +1,11 @@
 import 'package:dvld/core/helpers/extensions_x/date_time_extensions_x.dart';
+import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/features/applications/driving_license_services/new_driving_license/local_license/ui/helepers/add_update_local_driving_license_application_screen_controllers.dart';
 import 'package:dvld/features/applications/driving_license_services/new_driving_license/local_license/ui/logic/add_update_local_driving_license_application_screen/add_update_local_dr_li_application_screen_cubit.dart';
 import 'package:dvld/features/applications/driving_license_services/new_driving_license/local_license/ui/widgets/application_info_tab_widget.dart';
 import 'package:dvld/features/applications/driving_license_services/new_driving_license/local_license/ui/widgets/person_info_tab_widget.dart';
-import 'package:dvld/features/login/presentation/screens/widgets/login_widgets.dart';
 import 'package:dvld/features/people/presentation/shared_widgets/person_selector/cubit/person_selector_cubit.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class TabBarAndTabBarViewWidget extends StatefulWidget {
@@ -17,9 +18,11 @@ class TabBarAndTabBarViewWidget extends StatefulWidget {
 
 class _TabBarAndTabBarViewWidgetState extends State<TabBarAndTabBarViewWidget>
     with TickerProviderStateMixin {
-  late TabController _tabController;
+  late final TabController _tabController;
+  late final AddUpdateLocalDrivingLicenseApplicationScreenControllers
+  _controllers;
 
-  late AddUpdateLocalDrivingLicenseApplicationScreenControllers _controllers;
+  static const String _missingValue = 'N/A';
 
   @override
   void initState() {
@@ -27,21 +30,28 @@ class _TabBarAndTabBarViewWidgetState extends State<TabBarAndTabBarViewWidget>
     _tabController = TabController(length: 2, vsync: this);
     _controllers = AddUpdateLocalDrivingLicenseApplicationScreenControllers();
 
-    _tabController.addListener(() {
-      if (_tabController.indexIsChanging) {
-        context
-            .read<AddUpdateLocalDrLiApplicationScreenCubit>()
-            .onChangeTabIndex(valueIndex: _tabController.index);
-      }
-    });
+    _tabController.addListener(_handleTabChange);
+  }
+
+  void _handleTabChange() {
+    if (_tabController.indexIsChanging && mounted) {
+      context.read<AddUpdateLocalDrLiApplicationScreenCubit>().onChangeTabIndex(
+        valueIndex: _tabController.index,
+      );
+    }
   }
 
   void _initControllers(AddUpdateLocalDrLiApplicationScreenCubitState state) {
-    _controllers.dLApplicationIdController.text =
-        state.localDriLiceApplicationId.toString() ?? '[ ??? ]';
-    _controllers.createdByUserIdController.text = state.isAddMode
-        ? state.createdByUser?.userName ?? '[ ??? ]'
-        : state.userEntity?.userName ?? '[ ??? ]';
+    final int? appId = state.localDriLiceApplicationId;
+    final String? userName = state.isAddMode
+        ? state.createdByUser?.userName
+        : state.userEntity?.userName;
+
+    _controllers.dLApplicationIdController.text = appId != null
+        ? appId.toString()
+        : _missingValue;
+    _controllers.createdByUserIdController.text =
+        (userName != null && userName.isNotEmpty) ? userName : _missingValue;
     _controllers.applicationDateController.text =
         state.applicationDate.toFormattedDate;
     _controllers.applicationFeesController.text = state.applicationFee
@@ -50,6 +60,7 @@ class _TabBarAndTabBarViewWidgetState extends State<TabBarAndTabBarViewWidget>
 
   @override
   void dispose() {
+    _tabController.removeListener(_handleTabChange);
     _tabController.dispose();
     _controllers.dispose();
     super.dispose();
@@ -57,6 +68,9 @@ class _TabBarAndTabBarViewWidgetState extends State<TabBarAndTabBarViewWidget>
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final personSelectorCubit = context.read<PersonSelectorCubit>();
+
     return BlocConsumer<
       AddUpdateLocalDrLiApplicationScreenCubit,
       AddUpdateLocalDrLiApplicationScreenCubitState
@@ -64,47 +78,66 @@ class _TabBarAndTabBarViewWidgetState extends State<TabBarAndTabBarViewWidget>
       listenWhen: (previous, current) =>
           previous.selectedTabIndex != current.selectedTabIndex ||
           previous.loadLocalDrLiAppInfoStatus !=
-              current.loadLocalDrLiAppInfoStatus,
+              current.loadLocalDrLiAppInfoStatus ||
+          previous.saveButtonStatus.saveStatus !=
+              current.saveButtonStatus.saveStatus,
       buildWhen: (previous, current) =>
           previous.loadLocalDrLiAppInfoStatus !=
           current.loadLocalDrLiAppInfoStatus,
       listener: (context, state) {
-        _tabController.animateTo(state.selectedTabIndex);
+        if (_tabController.index != state.selectedTabIndex) {
+          _tabController.animateTo(state.selectedTabIndex);
+        }
+
         if (state.loadLocalDrLiAppInfoStatus.isSuccess ||
             state.saveButtonStatus.saveStatus.isSuccess) {
           _initControllers(state);
         }
 
         if (state.loadLocalDrLiAppInfoStatus.isSuccess) {
-          context.read<PersonSelectorCubit>().loadInfoPersonByPersonID(
+          personSelectorCubit.loadInfoPersonByPersonID(
             personID: state.personSelectedId,
           );
         }
-        // if (!state.hasPersonSelectedId) {
-        //   AppDialogs.showFailure(
-        //     context: context,
-        //     title: 'Error Person Not Selected',
-        //     buttonText: 'Try Again,select a person',
-        //     message: 'Select a person from Search Filter to continue',
-        //   );
-        // }
       },
       builder: (context, state) {
         if (state.loadLocalDrLiAppInfoStatus.isLoading) {
-          return const Center(child: CircularProgressIndicator());
+          return Center(
+            child: CircularProgressIndicator(color: colorScheme.primary),
+          );
         }
+
         if (state.loadLocalDrLiAppInfoStatus.isFailure) {
-          return Center(child: Text('${state.errorMessage}'));
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(
+                state.errorMessage ?? 'Failed to load application details.',
+                textAlign: TextAlign.center,
+                style: AppTextStyles.bodyMedium(
+                  context,
+                ).copyWith(color: colorScheme.error),
+              ),
+            ),
+          );
         }
+
+        final tabLabelStyle = AppTextStyles.titleSmall(
+          context,
+        ).copyWith(fontWeight: FontWeight.w600);
+
         return Column(
-          crossAxisAlignment: .start,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(
-              width: 400,
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 460),
               child: TabBar(
-                labelColor: Colors.blue,
                 controller: _tabController,
-                unselectedLabelColor: Colors.grey,
+                labelColor: colorScheme.primary,
+                unselectedLabelColor: colorScheme.onSurfaceVariant,
+                indicatorColor: colorScheme.primary,
+                labelStyle: tabLabelStyle,
+                unselectedLabelStyle: tabLabelStyle,
                 mouseCursor: WidgetStateMouseCursor.clickable,
                 tabs: const [
                   Tab(text: 'Person Information'),
