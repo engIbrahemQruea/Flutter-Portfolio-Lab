@@ -1,8 +1,9 @@
-// ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'dart:io';
 
 import 'package:dvld/core/helpers/extensions_x/extensions_x.dart';
 import 'package:dvld/core/helpers/spacing.dart';
+import 'package:dvld/core/theming/app_semantic_colors.dart';
+import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/core/widgets/info_tile_widget.dart';
 import 'package:dvld/features/licenses/licenses_core/domain/entities/issue_reason.dart';
 import 'package:dvld/features/licenses/licenses_core/domain/entities/license_details_entity.dart';
@@ -16,39 +17,61 @@ class DriverLicenseInfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final semantic =
+        Theme.of(context).extension<AppSemanticColors>() ??
+        AppSemanticColors.light;
+
+    final headerColors = licenseDetails.isExpired
+        ? [semantic.error, semantic.error.withValues(alpha: 0.78)]
+        : [colorScheme.primary, colorScheme.primary.withValues(alpha: 0.8)];
+
+    final rawImagePath = licenseDetails.imagePath;
+    final hasImage = rawImagePath != null && rawImagePath.trim().isNotEmpty;
+    final notesText = (licenseDetails.notes?.trim().isNotEmpty ?? false)
+        ? licenseDetails.notes!.trim()
+        : 'None';
+
     return Card(
+      elevation: 2,
+      clipBehavior: Clip.antiAlias,
+      color: colorScheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: colorScheme.outlineVariant, width: 0.8),
+      ),
       child: Column(
         children: [
           Container(
-            padding: EdgeInsets.all(16),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: licenseDetails.isExpired
-                    ? [Colors.red, Colors.redAccent]
-                    : [Color(0xFF4C3FB5), Color(0xFF6A5AE0)],
+                begin: AlignmentDirectional.topStart,
+                end: AlignmentDirectional.bottomEnd,
+                colors: headerColors,
               ),
             ),
             child: Row(
               children: [
-                Icon(Icons.badge, color: Colors.white),
-                horizontalSpace(6),
+                Icon(Icons.badge, color: colorScheme.onPrimary),
+                horizontalSpace(8),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 5,
+                    spacing: 4,
                     children: [
                       Text(
                         'Driver License Information',
-                        style: TextStyle(
-                          color: Colors.white,
+                        style: AppTextStyles.titleMedium(context).copyWith(
+                          color: colorScheme.onPrimary,
                           fontWeight: FontWeight.w700,
-                          fontSize: 16,
                         ),
                       ),
-
                       Text(
-                        ' License ID: ${licenseDetails.licenseID}',
-                        style: TextStyle(color: Colors.white70, fontSize: 11.5),
+                        'License ID: ${licenseDetails.licenseID ?? 'N/A'}',
+                        style: AppTextStyles.bodySmall(context).copyWith(
+                          color: colorScheme.onPrimary.withValues(alpha: 0.82),
+                        ),
                       ),
                     ],
                   ),
@@ -57,7 +80,7 @@ class DriverLicenseInfo extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: EdgeInsets.all(18),
+            padding: const EdgeInsets.all(18),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -67,33 +90,36 @@ class DriverLicenseInfo extends StatelessWidget {
                       width: 96,
                       height: 112,
                       decoration: BoxDecoration(
-                        color: Color(0xFFE9E6FF),
+                        color: colorScheme.primaryContainer,
                         borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: colorScheme.outlineVariant,
+                          width: 0.8,
+                        ),
                       ),
-                      child: licenseDetails.imagePath != null
+                      child: hasImage
                           ? ClipRRect(
                               borderRadius: BorderRadius.circular(14),
                               child: Image.file(
-                                File(licenseDetails.imagePath!),
-                                fit: BoxFit.fill,
-                                errorBuilder: (context, error, stackTrace) =>
-                                    const Icon(
-                                      Icons.broken_image,
-                                      size: 50,
-                                      color: Colors.grey,
-                                    ),
+                                File(rawImagePath),
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, _, _) => Icon(
+                                  Icons.broken_image,
+                                  size: 42,
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
                               ),
                             )
                           : Icon(
                               Icons.person,
                               size: 40,
-                              color: Color(0xFF6A5AE0),
+                              color: colorScheme.onPrimaryContainer,
                             ),
                     ),
-                    verticalSpace(16),
+                    verticalSpace(14),
                     StatusPillWidget(
                       text: licenseDetails.isActive
-                          ? 'Is Active ✓ '
+                          ? 'Is Active'
                           : 'Not Active',
                       ok: licenseDetails.isActive,
                     ),
@@ -136,7 +162,7 @@ class DriverLicenseInfo extends StatelessWidget {
                         value: licenseDetails.gender == 0 ? 'Male' : 'Female',
                       ),
                       InfoTileWidget(
-                        label: 'Place Of Birth',
+                        label: 'Date Of Birth',
                         value: licenseDetails.dateOfBirth.toFormattedDate,
                       ),
                       InfoTileWidget(
@@ -145,10 +171,7 @@ class DriverLicenseInfo extends StatelessWidget {
                           licenseDetails.issueReason,
                         ).name,
                       ),
-                      InfoTileWidget(
-                        label: 'Note',
-                        value: licenseDetails.notes ?? '',
-                      ),
+                      InfoTileWidget(label: 'Note', value: notesText),
                       InfoTileWidget(
                         label: 'Is Detained',
                         value: licenseDetails.isDetained == true ? 'Yes' : 'No',
