@@ -1,3 +1,4 @@
+import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/core/widgets/app_text_field.dart';
 import 'package:dvld/features/applications/driving_license_services/new_driving_license/local_license/ui/issue_first_license/logic/issue_first_license_cubit/issue_first_license_cubit.dart';
 import 'package:flutter/material.dart';
@@ -6,33 +7,43 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 class CardNoteWidget extends StatelessWidget {
   const CardNoteWidget({super.key});
 
+  static const int _maxNoteLength = 500;
+  static const int _noteLines = 3;
+
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final cubit = context.read<IssueFirstLicenseCubit>();
+
     return Card(
+      elevation: 0,
+      color: colorScheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: colorScheme.outlineVariant, width: 0.8),
+      ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 10,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
         children: [
           Padding(
-            padding: const EdgeInsets.only(left: 20, top: 10),
-            child: const Text(
+            padding: const EdgeInsetsDirectional.only(start: 16, top: 14),
+            child: Text(
               'Notes',
-              style: TextStyle(fontWeight: FontWeight.bold),
+              style: AppTextStyles.titleSmall(context).copyWith(
+                fontWeight: FontWeight.w700,
+                color: colorScheme.onSurface,
+              ),
             ),
           ),
-          SizedBox(
-            // width: 300,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-              child: AppTextField(
-                label: 'Notes',
-                autoFocus: true,
-                hintText: 'Enter Notes here ...',
-                maxLines: 3,
-                maxLength: 500,
-                onChanged: (note) =>
-                    context.read<IssueFirstLicenseCubit>().changeNote(note),
-              ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(15, 2, 15, 14),
+            child: AppTextField(
+              label: 'Notes',
+              hintText: 'Enter Notes here ...',
+              maxLines: _noteLines,
+              maxLength: _maxNoteLength,
+              onChanged: cubit.changeNote,
             ),
           ),
         ],
