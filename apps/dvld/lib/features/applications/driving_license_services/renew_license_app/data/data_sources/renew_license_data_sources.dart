@@ -6,7 +6,7 @@ import 'package:dvld/features/applications/applications_core/data/models/applica
 import 'package:dvld/features/applications/applications_core/domain/entities/application_status.dart';
 import 'package:dvld/features/applications/driving_license_services/new_driving_license/local_license/data/data_sources/license_class_table.dart';
 import 'package:dvld/features/applications/driving_license_services/new_driving_license/local_license/data/models/license_class_model.dart';
-import 'package:dvld/features/applications/driving_license_services/renew_license_app/domain/entitiy/params/type_def.dart';
+import 'package:dvld/features/applications/driving_license_services/renew_license_app/domain/entities/params/type_def.dart';
 import 'package:dvld/features/drivers/data/data_sources/drivers_table.dart';
 import 'package:dvld/features/licenses/licenses_core/data/data_sources/license_table.dart';
 import 'package:dvld/features/licenses/licenses_core/data/models/license_model.dart';

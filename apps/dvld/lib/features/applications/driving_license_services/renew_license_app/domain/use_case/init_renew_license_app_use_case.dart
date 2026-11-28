@@ -4,7 +4,7 @@ import 'package:dvld/core/helpers/constance.dart';
 import 'package:dvld/features/applications/application_types/application_types_helper/enum_application_types.dart';
 import 'package:dvld/features/applications/application_types/domain/use_cases/get_application_types_info_by_id_use_case.dart';
 import 'package:dvld/features/applications/driving_license_services/new_driving_license/local_license/domain/usecases/index_local_license_use_case.dart';
-import 'package:dvld/features/applications/driving_license_services/renew_license_app/domain/entitiy/renew_license_entity.dart';
+import 'package:dvld/features/applications/driving_license_services/renew_license_app/domain/entities/renew_license_entity.dart';
 import 'package:dvld/features/licenses/licenses_core/domain/repositories/license_repository.dart';
 import 'package:dvld/features/login/domain/login_use_cases/get_data_shared_pref_use_case.dart';
 
