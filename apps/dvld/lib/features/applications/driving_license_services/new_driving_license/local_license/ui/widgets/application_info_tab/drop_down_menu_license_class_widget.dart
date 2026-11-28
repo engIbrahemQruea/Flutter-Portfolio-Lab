@@ -1,4 +1,5 @@
 import 'package:dvld/core/helpers/app_dialogs.dart';
+import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/features/applications/driving_license_services/new_driving_license/local_license/ui/logic/add_update_local_driving_license_application_screen/add_update_local_dr_li_application_screen_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -8,56 +9,124 @@ class DropdownMenuLicenseClassWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<
+    final colorScheme = Theme.of(context).colorScheme;
+    final appCubit = context.read<AddUpdateLocalDrLiApplicationScreenCubit>();
+
+    return BlocConsumer<
       AddUpdateLocalDrLiApplicationScreenCubit,
       AddUpdateLocalDrLiApplicationScreenCubitState
     >(
-      builder: (context, state) {
-        if (state.licenseClassStatus.isLoading) {
-          return Center(child: const CircularProgressIndicator());
-        }
+      listenWhen: (previous, current) =>
+          previous.licenseClassStatus != current.licenseClassStatus ||
+          previous.errorMessageLicenseClass != current.errorMessageLicenseClass,
+      buildWhen: (previous, current) =>
+          previous.licenseClassStatus != current.licenseClassStatus ||
+          previous.licenseClasses != current.licenseClasses ||
+          previous.selectedLicenseClassId != current.selectedLicenseClassId,
+      listener: (context, state) {
         if (state.licenseClassStatus.isFailure) {
           AppDialogs.dismiss(context);
           AppDialogs.showFailure(
             context: context,
             title: 'Error',
-            buttonText: 'Tray Again',
-            message: '${state.errorMessageLicenseClass}',
+            buttonText: 'Try Again',
+            message:
+                state.errorMessageLicenseClass ??
+                'Failed to load license classes.',
           );
         }
-        if (state.licenseClassStatus.isSuccess &&
-            state.licenseClasses.isEmpty) {
-          AppDialogs.dismiss(context);
-          AppDialogs.showFailure(
-            context: context,
-            title: 'Error',
-            buttonText: 'Tray Again',
-            message: '${state.errorMessageLicenseClass}',
-          );
-        }
-        if (state.licenseClassStatus.isSuccess) {
-          return DropdownMenuFormField(
-            label: Text('License Class'),
-            hintText: 'Select License Class',
-            width: 300,
-            initialSelection: state.selectedLicenseClassId,
-            dropdownMenuEntries: state.licenseClasses
-                .map(
-                  (e) => DropdownMenuEntry(
-                    label: e.className,
-                    value: e.licenseClassId,
-                  ),
-                )
-                .toList(),
+      },
+      builder: (context, state) {
+        final status = state.licenseClassStatus;
 
-            onSelected: (value) => value != null
-                ? context
-                      .read<AddUpdateLocalDrLiApplicationScreenCubit>()
-                      .onSelectedLicenseClassId(valueIndex: value)
-                : null,
+        if (status.isLoading) {
+          return Center(
+            child: CircularProgressIndicator(color: colorScheme.primary),
           );
         }
-        return const Center(child: Text('No Data Loaded'));
+
+        if (status.isFailure) {
+          return Text(
+            state.errorMessageLicenseClass ?? 'Failed to load license classes.',
+            style: AppTextStyles.bodyMedium(
+              context,
+            ).copyWith(color: colorScheme.error),
+          );
+        }
+
+        if (status.isSuccess && state.licenseClasses.isEmpty) {
+          return Text(
+            'No license classes available.',
+            style: AppTextStyles.bodyMedium(
+              context,
+            ).copyWith(color: colorScheme.onSurfaceVariant),
+          );
+        }
+
+        if (status.isSuccess) {
+          final entries = state.licenseClasses
+              .map(
+                (licenseClass) => DropdownMenuEntry<int>(
+                  value: licenseClass.licenseClassId!,
+                  label: licenseClass.className,
+                ),
+              )
+              .toList();
+
+          return LayoutBuilder(
+            builder: (context, constraints) {
+              return DropdownMenuFormField<int>(
+                width: constraints.maxWidth,
+                initialSelection: state.selectedLicenseClassId,
+                label: Text(
+                  'License Class',
+                  style: AppTextStyles.bodyMedium(
+                    context,
+                  ).copyWith(color: colorScheme.onSurfaceVariant),
+                ),
+                hintText: 'Select License Class',
+                textStyle: AppTextStyles.bodyLarge(
+                  context,
+                ).copyWith(color: colorScheme.onSurface),
+                dropdownMenuEntries: entries,
+                inputDecorationTheme: InputDecorationTheme(
+                  filled: true,
+                  fillColor: colorScheme.surfaceContainerLow,
+                  hintStyle: AppTextStyles.bodyMedium(
+                    context,
+                  ).copyWith(color: colorScheme.onSurfaceVariant),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: colorScheme.outline),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: colorScheme.outlineVariant),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(
+                      color: colorScheme.primary,
+                      width: 1.5,
+                    ),
+                  ),
+                ),
+                onSelected: (value) {
+                  if (value != null) {
+                    appCubit.onSelectedLicenseClassId(valueIndex: value);
+                  }
+                },
+              );
+            },
+          );
+        }
+
+        return Text(
+          'No Data Loaded',
+          style: AppTextStyles.bodyMedium(
+            context,
+          ).copyWith(color: colorScheme.onSurfaceVariant),
+        );
       },
     );
   }

@@ -1,4 +1,3 @@
-// ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'package:dvld/core/helpers/spacing.dart';
 import 'package:dvld/core/routing/routing.dart';
 import 'package:dvld/core/widgets/info_card_widget.dart';
@@ -21,47 +20,60 @@ class DrivingLicenseApplicationInfoSection extends StatelessWidget {
   final LicenseClassEntity? licenseClassEntity;
   final int passedTestCount;
 
+  static const String _missingValue = 'N/A';
+  static const int _totalRequiredTests = 3;
+
   @override
   Widget build(BuildContext context) {
+    final int? localAppId = localDrLiAppEntity?.localDrLiAppId;
+    final String appIdText = localAppId?.toString() ?? _missingValue;
+    final String classNameText = licenseClassEntity?.className ?? _missingValue;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      // spacing: 5,
       children: [
         InfoCardWidget(
           icon: '📝',
           title: 'Driving License Application Info',
           child: Column(
-            crossAxisAlignment: .stretch,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              GridView.count(
-                crossAxisCount: 2,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                childAspectRatio: 5.4,
-                crossAxisSpacing: 10,
-                mainAxisSpacing: 10,
-                children: [
-                  InfoTile(
-                    label: 'D.L.App ID ',
-                    value: '${localDrLiAppEntity?.localDrLiAppId}' ?? ' ??? ',
-                  ),
-                  InfoTile(
-                    label: 'Applied For License ',
-                    value: licenseClassEntity?.className ?? ' ??? ',
-                  ),
-                ],
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final bool isNarrow = constraints.maxWidth < 480;
+                  final int crossAxisCount = isNarrow ? 1 : 2;
+                  final double aspectRatio = isNarrow ? 6.5 : 5.2;
+
+                  return GridView.count(
+                    crossAxisCount: crossAxisCount,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    childAspectRatio: aspectRatio,
+                    crossAxisSpacing: 10,
+                    mainAxisSpacing: 10,
+                    children: [
+                      InfoTile(label: 'D.L.App ID', value: appIdText),
+                      InfoTile(
+                        label: 'Applied For License',
+                        value: classNameText,
+                      ),
+                    ],
+                  );
+                },
               ),
               verticalSpace(14),
-              TestsProgressBar(passed: passedTestCount, total: 3),
+              TestsProgressBar(
+                passed: passedTestCount,
+                total: _totalRequiredTests,
+              ),
               verticalSpace(12),
               InfoLinkButton(
                 label: 'Show License Info',
                 onTap: () => context.pushNamed(
                   DRoutes.showLicenseInfoScreen,
                   queryParameters: {
-                    'localDrLiApplicationId': localDrLiAppEntity?.localDrLiAppId
-                        .toString(),
-                    'licenseId': 0.toString(),
+                    'localDrLiApplicationId': localAppId.toString(),
+                    'licenseId': '0',
                   },
                 ),
               ),

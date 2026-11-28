@@ -3,21 +3,21 @@ import 'package:dvld/features/applications/driving_license_services/new_driving_
 import 'package:flutter/material.dart';
 
 class LocalDLApplicationIDTextForm extends StatelessWidget {
-  const LocalDLApplicationIDTextForm({super.key, required this.controllers});
+  const LocalDLApplicationIDTextForm({
+    super.key,
+    required this.controllers,
+  });
 
   final AddUpdateLocalDrivingLicenseApplicationScreenControllers controllers;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 300,
-      child: AppTextField(
-        label: 'D.L.Application ID',
-        hintText: 'Automatically Generated',
-        isReadOnly: true,
-        prefixIcon: Icons.lock_clock_outlined,
-        controller: controllers.dLApplicationIdController,
-      ),
+    return AppTextField(
+      label: 'D.L.Application ID',
+      hintText: 'Automatically Generated',
+      isReadOnly: true,
+      prefixIcon: Icons.lock_clock_outlined,
+      controller: controllers.dLApplicationIdController,
     );
   }
 }

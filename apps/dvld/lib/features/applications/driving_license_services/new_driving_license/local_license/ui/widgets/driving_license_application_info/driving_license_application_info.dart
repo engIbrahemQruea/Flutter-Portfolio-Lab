@@ -18,15 +18,25 @@ class DrivingLicenseApplicationInfo extends StatelessWidget {
       listenWhen: (previous, current) =>
           previous.drivingLicenseAppInfoStatus !=
           current.drivingLicenseAppInfoStatus,
+      buildWhen: (previous, current) =>
+          previous.drivingLicenseAppInfoStatus !=
+              current.drivingLicenseAppInfoStatus ||
+          previous.localDrLiApplicationDetailsReadEntity !=
+              current.localDrLiApplicationDetailsReadEntity,
       listener: (context, state) {
-        if (state.drivingLicenseAppInfoStatus.isLoading) {
+        final status = state.drivingLicenseAppInfoStatus;
+
+        if (status.isLoading) {
           AppDialogs.showLoading(
             context: context,
             message: 'Loading, please wait...',
           );
+          return;
         }
-        if (state.drivingLicenseAppInfoStatus.isFailure) {
-          AppDialogs.dismiss(context);
+
+        AppDialogs.dismiss(context);
+
+        if (status.isFailure) {
           AppDialogs.showFailure(
             context: context,
             title: 'Error',
@@ -34,48 +44,38 @@ class DrivingLicenseApplicationInfo extends StatelessWidget {
             message:
                 state.errorMessage ?? 'Something went wrong, please try again',
           );
+          return;
         }
-        if (state.localDrLiApplicationDetailsReadEntity == null ||
-            state
-                    .localDrLiApplicationDetailsReadEntity
-                    ?.localApplicationEntity ==
-                null) {
-          AppDialogs.dismiss(context);
-          AppDialogs.showFailure(
-            context: context,
-            title: 'Error',
-            buttonText: 'Try Again',
-            message: 'No Application Found with this ID, please try again',
-          );
+
+        if (status.isSuccess) {
+          final details = state.localDrLiApplicationDetailsReadEntity;
+          if (details == null || details.localApplicationEntity == null) {
+            AppDialogs.showFailure(
+              context: context,
+              title: 'Error',
+              buttonText: 'Try Again',
+              message: 'No application found with this ID, please try again',
+            );
+          }
         }
       },
       builder: (context, state) {
+        final details = state.localDrLiApplicationDetailsReadEntity;
+
         return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             DrivingLicenseApplicationInfoSection(
-              licenseClassEntity: state
-                  .localDrLiApplicationDetailsReadEntity
-                  ?.licenseClassEntity,
-              localDrLiAppEntity: state
-                  .localDrLiApplicationDetailsReadEntity
-                  ?.localApplicationEntity,
-              passedTestCount:
-                  state
-                      .localDrLiApplicationDetailsReadEntity
-                      ?.passedTestsCount ??
-                  0,
+              licenseClassEntity: details?.licenseClassEntity,
+              localDrLiAppEntity: details?.localApplicationEntity,
+              passedTestCount: details?.passedTestsCount ?? 0,
             ),
             verticalSpace(10),
             ApplicationBasicInfo(
-              applicationType: state
-                  .localDrLiApplicationDetailsReadEntity
-                  ?.applicationTypeEntity,
-              application: state
-                  .localDrLiApplicationDetailsReadEntity
-                  ?.applicationEntity,
-              person: state.localDrLiApplicationDetailsReadEntity?.personEntity,
-              createdByUser:
-                  state.localDrLiApplicationDetailsReadEntity?.userEntity,
+              applicationType: details?.applicationTypeEntity,
+              application: details?.applicationEntity,
+              person: details?.personEntity,
+              createdByUser: details?.userEntity,
             ),
           ],
         );
