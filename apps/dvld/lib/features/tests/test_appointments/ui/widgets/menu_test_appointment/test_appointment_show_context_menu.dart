@@ -1,4 +1,6 @@
 import 'package:dvld/core/routing/routing.dart';
+import 'package:dvld/core/theming/app_semantic_colors.dart';
+import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/features/tests/schedule_test/domain/entities/schedule_test_type.dart';
 import 'package:dvld/features/tests/test_appointments/ui/widgets/menu_test_appointment/test_appointment_menu_action.dart';
 import 'package:flutter/material.dart';
@@ -6,29 +8,59 @@ import 'package:flutter_context_menu/flutter_context_menu.dart';
 
 extension TestAppointmentContextMenuX on BuildContext {
   Future<TestAppointmentMenuAction?> showTestAppointmentContextMenu(
-    Offset position,
-  ) async {
+    Offset position, {
+    bool isLocked = false,
+  }) async {
+    final colorScheme = Theme.of(this).colorScheme;
+    final semantic =
+        Theme.of(this).extension<AppSemanticColors>() ??
+        AppSemanticColors.light;
+
     final entries = <ContextMenuEntry<TestAppointmentMenuAction>>[
-      const MenuHeader(text: "Test Appointment Menu"),
-      MenuItem(
-        //  enabled: permissions.canShowAppDetails,
-        label: Text(TestAppointmentMenuAction.editApp.label),
+      MenuHeader(text: 'Test Appointment Menu'),
+      MenuItem<TestAppointmentMenuAction>(
+        label: Text(
+          TestAppointmentMenuAction.editApp.label,
+          style: AppTextStyles.bodyMedium(
+            this,
+          ).copyWith(color: colorScheme.onSurface),
+        ),
         value: TestAppointmentMenuAction.editApp,
-        icon: const Icon(Icons.person_search_outlined, color: Colors.blue),
+        icon: Icon(
+          Icons.edit_calendar_outlined,
+          size: 20,
+          color: colorScheme.primary,
+        ),
       ),
       const MenuDivider(),
-      MenuItem(
-        label: Text(TestAppointmentMenuAction.takeTest.label),
-        // enabled: permissions.canEdit,
+      MenuItem<TestAppointmentMenuAction>(
+        enabled: !isLocked,
+        label: Text(
+          TestAppointmentMenuAction.takeTest.label,
+          style: AppTextStyles.bodyMedium(this).copyWith(
+            color: isLocked
+                ? colorScheme.onSurface.withValues(alpha: 0.38)
+                : colorScheme.onSurface,
+          ),
+        ),
         value: TestAppointmentMenuAction.takeTest,
-        icon: const Icon(Icons.edit, color: Colors.green),
+        icon: Icon(
+          Icons.assignment_turned_in_outlined,
+          size: 20,
+          color: semantic.success,
+        ),
       ),
     ];
 
-    final contextMenu = ContextMenu(
+    final contextMenu = ContextMenu<TestAppointmentMenuAction>(
       entries: entries,
       position: position,
-      padding: const EdgeInsets.all(8.0),
+      padding: const EdgeInsets.all(8),
+      boxDecoration: BoxDecoration(
+        color: colorScheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: colorScheme.outlineVariant),
+      ),
     );
 
     return showContextMenu<TestAppointmentMenuAction>(
@@ -45,26 +77,24 @@ Future<bool> handleTestAppointmentMenuAction(
   int? localDrLiApplicationId,
   ScheduleTestType testType,
 ) async {
-  bool isOperationSuccess = false;
   switch (action) {
     case TestAppointmentMenuAction.editApp:
+      if (localDrLiApplicationId == null) return false;
       final result = await context.pushNamed<bool>(
         DRoutes.scheduleTestWidgetScreen,
         extra: testType,
         queryParameters: {
-          'localDrLiApplicationId': (localDrLiApplicationId ?? 0).toString(),
+          'localDrLiApplicationId': localDrLiApplicationId.toString(),
           'testAppointmentId': testAppointmentId.toString(),
         },
       );
-      isOperationSuccess = result ?? false;
-      break;
+      return result ?? false;
+
     case TestAppointmentMenuAction.takeTest:
       final result = await context.pushNamed<bool>(
         DRoutes.takeTestScreen,
         queryParameters: {'testAppointmentId': testAppointmentId.toString()},
       );
-      isOperationSuccess = result ?? false;
-      break;
+      return result ?? false;
   }
-  return isOperationSuccess;
 }

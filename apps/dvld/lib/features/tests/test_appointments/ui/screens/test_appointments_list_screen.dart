@@ -1,5 +1,6 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'package:dvld/core/routing/routing.dart';
+import 'package:dvld/core/theming/app_semantic_colors.dart';
 import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/core/widgets/app_button.dart';
 import 'package:dvld/features/applications/driving_license_services/new_driving_license/local_license/ui/widgets/driving_license_application_info/driving_license_application_info.dart';
@@ -18,134 +19,170 @@ class TestAppointmentsListScreen extends StatelessWidget {
 
   final ScheduleTestType testType;
 
+  static const double _minGridHeight = 260;
+  static const double _maxGridHeight = 420;
+
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final semantic =
+        Theme.of(context).extension<AppSemanticColors>() ??
+        AppSemanticColors.light;
+    final listCubit = context.read<TestAppointmentsListCubit>();
+
     return Scaffold(
       appBar: AppBar(
-        title: Text(testType.title, style: AppTextStyles.titleLarge(context)),
+        title: Text(
+          testType.title,
+          style: AppTextStyles.titleLarge(
+            context,
+          ).copyWith(color: colorScheme.onSurface),
+        ),
         centerTitle: true,
       ),
       body: SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          child: SingleChildScrollView(
-            child: Column(
-              spacing: 10,
-              children: [
-                const DrivingLicenseApplicationInfo(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 10,
+            children: [
+              const DrivingLicenseApplicationInfo(),
+              TestAppointmentTitleTableAndAddButton(testType: testType),
+              BlocBuilder<
+                TestAppointmentsListCubit,
+                TestAppointmentsListCubitState
+              >(
+                buildWhen: (previous, current) =>
+                    previous.testAppointments != current.testAppointments ||
+                    previous.testAppointmentState !=
+                        current.testAppointmentState ||
+                    previous.errorMessage != current.errorMessage,
+                builder: (context, state) {
+                  if (state.testAppointmentState.isLoading) {
+                    return const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 48),
+                      child: Center(child: CircularProgressIndicator()),
+                    );
+                  }
 
-                TestAppointmentTitleTableAndAddButton(testType: testType),
-
-                BlocBuilder<
-                  TestAppointmentsListCubit,
-                  TestAppointmentsListCubitState
-                >(
-                  buildWhen: (previous, current) =>
-                      previous.testAppointments != current.testAppointments ||
-                      previous.testAppointmentState !=
-                          current.testAppointmentState,
-                  builder: (context, state) {
-                    if (state.testAppointmentState.isLoading) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-                    if (state.testAppointmentState.isFailure) {
-                      return Center(
+                  if (state.testAppointmentState.isFailure) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 32),
+                      child: Center(
                         child: Text(
                           state.errorMessage ?? 'Something went wrong',
+                          textAlign: TextAlign.center,
+                          style: AppTextStyles.bodyLarge(
+                            context,
+                          ).copyWith(color: semantic.error),
                         ),
-                      );
-                    }
-                    final testAppointments = state.testAppointments;
-                    if (testAppointments == null) {
-                      return const Center(
-                        child: Text(
-                          'No test appointments for this application',
-                        ),
-                      );
-                    }
-                    return SizedBox(
-                      width: double.infinity,
-                      height: 400,
-                      child: SfDataGrid(
-                        source: ListTestAppointmentsDataSource(
-                          listTestAppointments: testAppointments,
-                        ),
-                        selectionMode: SelectionMode.single,
-                        allowSorting: true,
-                        allowFiltering: true,
-                        showColumnHeaderIconOnHover: true,
-                        columnWidthMode: ColumnWidthMode.auto,
-                        columnWidthCalculationRange:
-                            ColumnWidthCalculationRange.allRows,
-                        gridLinesVisibility: GridLinesVisibility.both,
-                        headerGridLinesVisibility: GridLinesVisibility.both,
-
-                        footer: Center(
-                          child: Text(
-                            'Total Records: ${state.testAppointments!.length}',
-                            style: const TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                        ),
-
-                        onCellSecondaryTap: (details) async {
-                          final rowIndex = details.rowColumnIndex.rowIndex;
-                          if (rowIndex <= 0 ||
-                              rowIndex > testAppointments.length)
-                            return;
-
-                          final selectedApp = testAppointments[rowIndex - 1];
-                          final selectedTestId = selectedApp.testAppointmentID;
-
-                          if (!context.mounted) return;
-
-                          // final permissions = cubit.state.permissionsMenu;
-                          // if (permissions == null) return;
-
-                          final selectedAction = await context
-                              .showTestAppointmentContextMenu(
-                                details.globalPosition,
-                              );
-
-                          if (selectedAction == null || !context.mounted)
-                            return;
-
-                          final isSuccess =
-                              await handleTestAppointmentMenuAction(
-                                context,
-                                selectedAction,
-                                selectedTestId!,
-                                selectedApp.localDrLiApplicationID,
-                                testType,
-                              );
-
-                          if (isSuccess && context.mounted) {
-                            context.read<TestAppointmentsListCubit>().refresh();
-                          }
-                        },
-                        columns: _buildGridColumns(),
                       ),
                     );
-                  },
-                ),
-                AppButton.icon(
+                  }
+
+                  final testAppointments = state.testAppointments;
+                  if (testAppointments == null || testAppointments.isEmpty) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 32),
+                      child: Center(
+                        child: Text(
+                          'No test appointments for this application',
+                          style: AppTextStyles.titleMedium(
+                            context,
+                          ).copyWith(color: colorScheme.onSurfaceVariant),
+                        ),
+                      ),
+                    );
+                  }
+
+                  return ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minHeight: _minGridHeight,
+                      maxHeight: _maxGridHeight,
+                    ),
+                    child: SfDataGrid(
+                      source: ListTestAppointmentsDataSource(
+                        listTestAppointments: testAppointments,
+                      ),
+                      selectionMode: SelectionMode.single,
+                      allowSorting: true,
+                      allowFiltering: true,
+                      showColumnHeaderIconOnHover: true,
+                      columnWidthMode: ColumnWidthMode.auto,
+                      columnWidthCalculationRange:
+                          ColumnWidthCalculationRange.allRows,
+                      gridLinesVisibility: GridLinesVisibility.both,
+                      headerGridLinesVisibility: GridLinesVisibility.both,
+                      footer: Container(
+                        alignment: Alignment.center,
+                        color: colorScheme.surfaceContainerLow,
+                        child: Text(
+                          'Total Records: ${testAppointments.length}',
+                          style: AppTextStyles.labelLarge(context).copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: colorScheme.onSurface,
+                          ),
+                        ),
+                      ),
+                      onCellSecondaryTap: (details) async {
+                        final rowIndex = details.rowColumnIndex.rowIndex;
+                        if (rowIndex <= 0 ||
+                            rowIndex > testAppointments.length) {
+                          return;
+                        }
+
+                        final selectedApp = testAppointments[rowIndex - 1];
+                        final selectedTestId = selectedApp.testAppointmentID;
+                        if (selectedTestId == null) return;
+
+                        final selectedAction = await context
+                            .showTestAppointmentContextMenu(
+                              details.globalPosition,
+                            );
+
+                        if (selectedAction == null || !context.mounted) return;
+
+                        final isSuccess = await handleTestAppointmentMenuAction(
+                          context,
+                          selectedAction,
+                          selectedTestId,
+                          selectedApp.localDrLiApplicationID,
+                          testType,
+                        );
+
+                        if (isSuccess && context.mounted) {
+                          await listCubit.refresh();
+                        }
+                      },
+                      columns: _buildGridColumns(context),
+                    ),
+                  );
+                },
+              ),
+              Align(
+                alignment: Alignment.center,
+                child: AppButton.icon(
                   label: 'Close',
-                  icon: Icon(Icons.close),
+                  icon: Icon(Icons.close, size: 20, color: semantic.error),
                   onPressed: () => context.pop(true),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
 
-  List<GridColumn> _buildGridColumns() {
+  List<GridColumn> _buildGridColumns(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     const columnMap = {
-      'testAppointmentID': 'testAppointmentID',
-      'appointmentDate': 'appointmentDate',
-      'paidFees': 'paidFees',
-      'isLocked': 'isLocked',
+      'testAppointmentID': 'Appointment ID',
+      'appointmentDate': 'Appointment Date',
+      'paidFees': 'Paid Fees',
+      'isLocked': 'Is Locked',
     };
 
     return [
@@ -153,9 +190,17 @@ class TestAppointmentsListScreen extends StatelessWidget {
         GridColumn(
           columnName: key,
           label: Container(
+            color: colorScheme.surfaceContainerLow,
             padding: const EdgeInsets.all(8.0),
             alignment: Alignment.center,
-            child: Text(value, overflow: TextOverflow.ellipsis),
+            child: Text(
+              value,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.labelLarge(context).copyWith(
+                fontWeight: FontWeight.w700,
+                color: colorScheme.onSurface,
+              ),
+            ),
           ),
         ),
     ];
