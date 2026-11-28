@@ -12,6 +12,8 @@ class TestTypeIdTextFieldWidget extends StatelessWidget {
 
   final TextEditingController appTypeIdController;
 
+  static const double _maxFieldWidth = 350;
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<
@@ -21,8 +23,8 @@ class TestTypeIdTextFieldWidget extends StatelessWidget {
       buildWhen: (previous, current) =>
           previous.testTypeId != current.testTypeId,
       builder: (context, state) {
-        return SizedBox(
-          width: 300,
+        return ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: _maxFieldWidth),
           child: AppTextField(
             controller: appTypeIdController,
             label: 'Test Type ID',

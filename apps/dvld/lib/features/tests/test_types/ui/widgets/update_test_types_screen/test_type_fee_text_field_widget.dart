@@ -13,8 +13,12 @@ class TestTypeFeeTextFieldWidget extends StatelessWidget {
 
   final TextEditingController testTypeFeeController;
 
+  static const double _maxFieldWidth = 350;
+
   @override
   Widget build(BuildContext context) {
+    final cubit = context.read<UpdateTestTypesScreenCubit>();
+
     return BlocBuilder<
       UpdateTestTypesScreenCubit,
       UpdateTestTypesScreenCubitState
@@ -23,20 +27,19 @@ class TestTypeFeeTextFieldWidget extends StatelessWidget {
           previous.testTypeFee != current.testTypeFee,
       builder: (context, state) {
         final testTypeFee = state.testTypeFee;
-        return SizedBox(
-          width: 300,
+
+        return ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: _maxFieldWidth),
           child: AppTextField(
             controller: testTypeFeeController,
-            label: 'test Type Fee',
-            hintText: 'Enter test Type Fee Here...',
-            keyboardType: TextInputType.numberWithOptions(decimal: true),
+            label: 'Test Type Fee',
+            hintText: 'Enter Test Type Fee Here...',
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
             textInputAction: TextInputAction.done,
             prefixIcon: Icons.price_change_outlined,
             isValid: testTypeFee.isValid,
-            validator: (value) => testTypeFee.displayError?.message,
-            onChanged: (value) => context
-                .read<UpdateTestTypesScreenCubit>()
-                .onChangeTestTypeFee(testTypeFee: value),
+            validator: (_) => testTypeFee.displayError?.message,
+            onChanged: (value) => cubit.onChangeTestTypeFee(testTypeFee: value),
           ),
         );
       },
