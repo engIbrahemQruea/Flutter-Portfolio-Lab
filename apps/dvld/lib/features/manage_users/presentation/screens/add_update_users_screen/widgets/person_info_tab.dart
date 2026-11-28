@@ -22,7 +22,7 @@ class PersonInfoTab extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           PersonSelector(
-            isFilterEnabled: isEditMode,
+            isFilterDisabled: isEditMode,
             onPersonSelected: (person) {
               final personId = person?.personId;
               if (personId != null && context.mounted) {

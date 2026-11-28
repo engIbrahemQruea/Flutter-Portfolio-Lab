@@ -59,7 +59,7 @@ class _PersonLicenseHistoryContentState
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PersonSelector(
-            isFilterEnabled: isFilterEnabled,
+            isFilterDisabled: isFilterEnabled,
             onPersonSelected: (value) {
               final selectedPersonId = value?.personId;
               if (selectedPersonId != null) {
