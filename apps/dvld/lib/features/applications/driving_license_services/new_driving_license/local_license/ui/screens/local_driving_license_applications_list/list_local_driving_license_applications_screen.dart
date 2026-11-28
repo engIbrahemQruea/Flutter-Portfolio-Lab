@@ -1,3 +1,4 @@
+import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/features/applications/driving_license_services/new_driving_license/local_license/domain/entities/local_driving_license_application_item_entity.dart';
 import 'package:dvld/features/applications/driving_license_services/new_driving_license/local_license/ui/screens/local_driving_license_applications_list/helper_list_local_dr_li_app/list_local_d_l_app_data_source.dart';
 import 'package:dvld/features/applications/driving_license_services/new_driving_license/local_license/ui/screens/local_driving_license_applications_list/logic/local_driving_license_applications_list_screen_cubit/local_driving_license_applications_list_screen_cubit.dart';
@@ -7,20 +8,67 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:syncfusion_flutter_datagrid/datagrid.dart';
 
-class ListLocalDrivingLicenseApplicationsScreen extends StatelessWidget {
+class ListLocalDrivingLicenseApplicationsScreen extends StatefulWidget {
   const ListLocalDrivingLicenseApplicationsScreen({super.key});
 
   @override
+  State<ListLocalDrivingLicenseApplicationsScreen> createState() =>
+      _ListLocalDrivingLicenseApplicationsScreenState();
+}
+
+class _ListLocalDrivingLicenseApplicationsScreenState
+    extends State<ListLocalDrivingLicenseApplicationsScreen> {
+  static const Map<String, String> _columnMap = {
+    'L.D.L.ApplicationID': 'L.D.L.Application ID',
+    'DrivingClass': 'Driving Class',
+    'NationalNo': 'National No',
+    'FullName': 'Full Name',
+    'ApplicationDate': 'Application Date',
+    'PassedTests': 'Passed Tests',
+    'Status': 'Status',
+  };
+
+  ListLocalDLAppDataSource? _dataSource;
+  List<LocalDrivingLicenseApplicationListItemEntity> _currentItems = const [];
+
+  ListLocalDLAppDataSource _resolveDataSource(
+    List<LocalDrivingLicenseApplicationListItemEntity> items,
+  ) {
+    _currentItems = items;
+    final currentSource = _dataSource;
+    if (currentSource == null) {
+      final created = ListLocalDLAppDataSource(localDLAppList: items);
+      _dataSource = created;
+      return created;
+    }
+
+    // currentSource.updateData(items);
+    return currentSource;
+  }
+
+  @override
+  void dispose() {
+    _dataSource?.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Local Driving License Applications'),
+        title: Text(
+          'Local Driving License Applications',
+          style: AppTextStyles.titleLarge(context),
+        ),
         centerTitle: true,
       ),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(10),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 10,
             children: [
               const LocalDrivingLicenseApplicationFilter(),
@@ -38,20 +86,29 @@ class ListLocalDrivingLicenseApplicationsScreen extends StatelessWidget {
                           previous.filteredApplicationsList !=
                               current.filteredApplicationsList ||
                           previous.localAppFilterType !=
-                              current.localAppFilterType,
+                              current.localAppFilterType ||
+                          previous.filterValue != current.filterValue,
                       builder: (context, state) {
                         if (state.loadLocalAppStatus.isLoading) {
-                          return const Center(
-                            child: CircularProgressIndicator(),
+                          return Center(
+                            child: CircularProgressIndicator(
+                              color: colorScheme.primary,
+                            ),
                           );
                         }
 
                         if (state.loadLocalAppStatus.isFailure) {
                           return Center(
-                            child: Text(
-                              state.errorMessage ?? 'Something went wrong',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
+                            child: Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: Text(
+                                state.errorMessage ?? 'Something went wrong',
+                                textAlign: TextAlign.center,
+                                style: AppTextStyles.bodyLarge(context)
+                                    .copyWith(
+                                      fontWeight: FontWeight.w700,
+                                      color: colorScheme.error,
+                                    ),
                               ),
                             ),
                           );
@@ -62,29 +119,32 @@ class ListLocalDrivingLicenseApplicationsScreen extends StatelessWidget {
                             : state.filteredApplicationsList;
 
                         if (lDLAppList.isEmpty) {
+                          final emptyMessage = state.filterValue.isEmpty
+                              ? 'No Local Driving License Applications Found.'
+                              : 'No Applications Found For "${state.filterValue}"';
+
                           return Center(
                             child: Padding(
                               padding: const EdgeInsets.all(20),
                               child: Text(
-                                state.filterValue.isEmpty
-                                    ? 'No Local Driving License Applications Found.'
-                                    : 'No Applications Found For "${state.filterValue}" 😔',
+                                emptyMessage,
                                 textAlign: TextAlign.center,
                                 maxLines: 3,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                ),
+                                style: AppTextStyles.titleMedium(context)
+                                    .copyWith(
+                                      fontWeight: FontWeight.w700,
+                                      color: colorScheme.onSurfaceVariant,
+                                    ),
                               ),
                             ),
                           );
                         }
 
+                        final dataSource = _resolveDataSource(lDLAppList);
+
                         return SfDataGrid(
-                          source: ListLocalDLAppDataSource(
-                            localDLAppList: lDLAppList,
-                          ),
+                          source: dataSource,
                           selectionMode: SelectionMode.single,
                           allowSorting: true,
                           allowFiltering: true,
@@ -94,17 +154,24 @@ class ListLocalDrivingLicenseApplicationsScreen extends StatelessWidget {
                               ColumnWidthCalculationRange.allRows,
                           gridLinesVisibility: GridLinesVisibility.both,
                           headerGridLinesVisibility: GridLinesVisibility.both,
-                          footer: Center(
+                          footer: Container(
+                            alignment: Alignment.center,
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 8,
+                              horizontal: 12,
+                            ),
+                            color: colorScheme.surfaceContainerLow,
                             child: Text(
                               'Showing ${lDLAppList.length} of ${state.applicationsList.length} Records',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
+                              style: AppTextStyles.labelLarge(context).copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: colorScheme.onSurface,
                               ),
                             ),
                           ),
                           onCellSecondaryTap: (details) =>
-                              _handleSecondaryTap(context, details, lDLAppList),
-                          columns: _buildGridColumns(),
+                              _handleSecondaryTap(context, details),
+                          columns: _buildGridColumns(context),
                         );
                       },
                     ),
@@ -119,12 +186,11 @@ class ListLocalDrivingLicenseApplicationsScreen extends StatelessWidget {
   Future<void> _handleSecondaryTap(
     BuildContext context,
     DataGridCellTapDetails details,
-    List<LocalDrivingLicenseApplicationListItemEntity> currentList,
   ) async {
     final rowIndex = details.rowColumnIndex.rowIndex;
-    if (rowIndex <= 0 || rowIndex > currentList.length) return;
+    if (rowIndex <= 0 || rowIndex > _currentItems.length) return;
 
-    final selectedApp = currentList[rowIndex - 1];
+    final selectedApp = _currentItems[rowIndex - 1];
     final cubit = context
         .read<LocalDrivingLicenseApplicationsListScreenCubit>();
 
@@ -156,25 +222,25 @@ class ListLocalDrivingLicenseApplicationsScreen extends StatelessWidget {
     }
   }
 
-  List<GridColumn> _buildGridColumns() {
-    const columnMap = {
-      'L.D.L.ApplicationID': 'L.D.L.Application ID',
-      'DrivingClass': 'Driving Class',
-      'NationalNo': 'National No',
-      'FullName': 'Full Name',
-      'ApplicationDate': 'Application Date',
-      'PassedTests': 'Passed Tests',
-      'Status': 'Status',
-    };
+  List<GridColumn> _buildGridColumns(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final headerStyle = AppTextStyles.labelLarge(
+      context,
+    ).copyWith(fontWeight: FontWeight.w700, color: colorScheme.onSurface);
 
     return [
-      for (final MapEntry(:key, :value) in columnMap.entries)
+      for (final MapEntry(:key, :value) in _columnMap.entries)
         GridColumn(
           columnName: key,
           label: Container(
             padding: const EdgeInsets.all(8.0),
             alignment: Alignment.center,
-            child: Text(value, overflow: TextOverflow.ellipsis),
+            child: Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: headerStyle,
+            ),
           ),
         ),
     ];
