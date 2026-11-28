@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:dvld/core/helpers/app_dialogs.dart';
 import 'package:dvld/core/widgets/app_button.dart';
 import 'package:dvld/features/people/presentation/shared_widgets/person_selector/cubit/person_selector_cubit.dart';
@@ -12,6 +10,7 @@ class SearchButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<PersonSelectorCubit>();
+
     return BlocListener<PersonSelectorCubit, PersonSelectorCubitState>(
       listenWhen: (previous, current) =>
           previous.searchStatus != current.searchStatus,
@@ -19,19 +18,27 @@ class SearchButton extends StatelessWidget {
         if (state.searchStatus == EnRequestStatus.failure) {
           AppDialogs.showFailure(
             context: context,
-            message: state.errorMessage!,
+            title: 'Search Error',
+            buttonText: 'OK',
+            message: state.errorMessage ?? 'Unable to find person.',
           );
         }
       },
-      child: AppButton.custom(
-        label: 'Search',
-        icon: const Icon(Icons.search),
-        onPressed: cubit.state.filterInputValue == null
-            ? null
-            : () {
-                cubit.onPressedSearchButton();
-                log('onPressedSearchButton');
-              },
+      child: BlocBuilder<PersonSelectorCubit, PersonSelectorCubitState>(
+        buildWhen: (previous, current) =>
+            previous.filterInputValue != current.filterInputValue ||
+            previous.searchStatus != current.searchStatus,
+        builder: (context, state) {
+          final hasInput = state.filterInputValue?.trim().isNotEmpty ?? false;
+          final isLoading = state.searchStatus == EnRequestStatus.loading;
+          final canSearch = hasInput && !isLoading;
+
+          return AppButton.custom(
+            label: 'Search',
+            icon: const Icon(Icons.search),
+            onPressed: canSearch ? cubit.onPressedSearchButton : null,
+          );
+        },
       ),
     );
   }

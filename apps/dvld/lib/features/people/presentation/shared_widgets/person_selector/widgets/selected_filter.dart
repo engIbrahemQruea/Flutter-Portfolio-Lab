@@ -7,21 +7,70 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 class SelectedFilterDropdownButton extends StatelessWidget {
   const SelectedFilterDropdownButton({super.key});
 
+  static const double _maxDropdownWidth = 185;
+
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 170,
-      child: DropdownMenuFormField(
-        label: Text('Filter Type', style: AppTextStyles.titleLarge(context)),
-        textStyle: AppTextStyles.titleMedium(context),
-        onSelected: (value) {
-          context.read<PersonSelectorCubit>().onSelectedFilterType(value!);
+    final colorScheme = Theme.of(context).colorScheme;
+    final cubit = context.read<PersonSelectorCubit>();
+
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: _maxDropdownWidth),
+      child: DropdownMenuFormField<EnFilterTypeOption>(
+        expandedInsets: EdgeInsets.zero,
+        label: Text(
+          'Filter Type',
+          style: AppTextStyles.labelLarge(
+            context,
+          ).copyWith(color: colorScheme.onSurfaceVariant),
+        ),
+        textStyle: AppTextStyles.bodyMedium(
+          context,
+        ).copyWith(color: colorScheme.onSurface),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: colorScheme.surfaceContainerLow,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 10,
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: BorderSide(color: colorScheme.outlineVariant),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: BorderSide(color: colorScheme.outlineVariant),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
+          ),
+        ),
+        menuStyle: MenuStyle(
+          backgroundColor: WidgetStatePropertyAll(colorScheme.surfaceContainer),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+              side: BorderSide(color: colorScheme.outlineVariant),
+            ),
+          ),
+        ),
+        onSelected: (EnFilterTypeOption? value) {
+          if (value == null) return;
+          cubit.onSelectedFilterType(value);
         },
-        dropdownMenuEntries: EnFilterTypeOption.values
-            .map(
-              (option) => DropdownMenuEntry(value: option, label: option.label),
-            )
-            .toList(),
+        dropdownMenuEntries: [
+          for (final option in EnFilterTypeOption.values)
+            DropdownMenuEntry<EnFilterTypeOption>(
+              value: option,
+              label: option.label,
+              style: MenuItemButton.styleFrom(
+                foregroundColor: colorScheme.onSurface,
+                textStyle: AppTextStyles.bodyMedium(context),
+              ),
+            ),
+        ],
       ),
     );
   }
