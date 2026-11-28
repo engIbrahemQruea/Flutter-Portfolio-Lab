@@ -1,10 +1,7 @@
+import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:flutter/material.dart';
 
 class InfoTile extends StatelessWidget {
-  final String label;
-  final String value;
-  final Color? valueColor;
-
   const InfoTile({
     super.key,
     required this.label,
@@ -12,28 +9,44 @@ class InfoTile extends StatelessWidget {
     this.valueColor,
   });
 
+  final String label;
+  final String value;
+  final Color? valueColor;
+
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFFF7F8FC),
+        color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.55),
         borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: colorScheme.outlineVariant.withValues(alpha: 0.7),
+          width: 0.7,
+        ),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             label,
-            style: const TextStyle(fontSize: 10.5, color: Color(0xFF8A8FA3)),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.labelSmall(
+              context,
+            ).copyWith(color: colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 2),
           Text(
             value,
-            style: TextStyle(
-              fontSize: 13,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.bodyMedium(context).copyWith(
               fontWeight: FontWeight.w600,
-              color: valueColor ?? const Color(0xFF23203F),
+              color: valueColor ?? colorScheme.onSurface,
             ),
           ),
         ],

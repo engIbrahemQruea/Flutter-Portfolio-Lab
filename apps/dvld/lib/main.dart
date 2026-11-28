@@ -14,6 +14,10 @@ void main() async {
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
   }
+  // await deleteDatabase(
+  //   r'D:\FlutterProject\junior\flutter-portfolio-lab\apps\dvld\.dart_tool\sqflite_common_ffi\databases\dvld_database.db',
+  // );
+  //PHRV-KNZH
   await setupGetIt();
   Bloc.observer = SimpleBlocObserver();
   runApp(const DvldApp());

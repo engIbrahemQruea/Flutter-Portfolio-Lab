@@ -1,11 +1,7 @@
+import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:flutter/material.dart';
 
 class InfoCardWidget extends StatelessWidget {
-  final String icon;
-  final String title;
-  final Widget child;
-  final Widget? trailing;
-
   const InfoCardWidget({
     super.key,
     required this.icon,
@@ -14,11 +10,22 @@ class InfoCardWidget extends StatelessWidget {
     this.trailing,
   });
 
+  final String icon;
+  final String title;
+  final Widget child;
+  final Widget? trailing;
+
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Card(
       elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      color: colorScheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: colorScheme.outlineVariant, width: 0.8),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -27,26 +34,31 @@ class InfoCardWidget extends StatelessWidget {
             Row(
               children: [
                 Container(
-                  width: 30,
-                  height: 30,
+                  width: 32,
+                  height: 32,
+                  alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEEEBFF),
+                    color: colorScheme.primaryContainer,
                     borderRadius: BorderRadius.circular(9),
                   ),
-                  child: Center(
-                    child: Text(icon, style: const TextStyle(fontSize: 15)),
+                  child: Text(icon, style: AppTextStyles.titleMedium(context)),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.titleSmall(context).copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: colorScheme.onSurface,
+                    ),
                   ),
                 ),
-                const SizedBox(width: 8),
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF23203F),
-                  ),
-                ),
-                if (trailing != null) ...[const Spacer(), trailing!],
+                if (trailing case final trailingWidget?) ...[
+                  const SizedBox(width: 8),
+                  trailingWidget,
+                ],
               ],
             ),
             const SizedBox(height: 14),
