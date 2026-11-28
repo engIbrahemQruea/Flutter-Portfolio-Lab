@@ -1,6 +1,9 @@
 import 'package:dvld/core/helpers/app_dialogs.dart';
+import 'package:dvld/core/helpers/extensions_x/date_time_extensions_x.dart';
 import 'package:dvld/core/helpers/spacing.dart';
 import 'package:dvld/core/routing/routes.dart';
+import 'package:dvld/core/theming/app_semantic_colors.dart';
+import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/core/widgets/app_button.dart';
 import 'package:dvld/core/widgets/info_tile_widget.dart';
 import 'package:dvld/features/licenses/detain_licenses/ui/screens/detain_license_screen/logic/detain_license_cubit/detain_license_cubit.dart';
@@ -22,6 +25,8 @@ class _DetainInfoState extends State<DetainLicenseInfo> {
   final _feesController = TextEditingController();
   final _feesFocus = FocusNode();
 
+  static const String _missingValue = 'N/A';
+
   @override
   void dispose() {
     _feesController.dispose();
@@ -31,191 +36,209 @@ class _DetainInfoState extends State<DetainLicenseInfo> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final semantic =
+        Theme.of(context).extension<AppSemanticColors>() ??
+        AppSemanticColors.light;
+
     return BlocBuilder<DetainLicenseCubit, DetainLicenseCubitState>(
       buildWhen: (previous, current) => previous != current,
       builder: (context, state) {
-        final bool isSuccess = state is DetainLicenseCubitSuccess;
-        final bool isProcessing = state is DetainLicenseCubitProcessing;
-        final bool isLoaded = state is DetainLicenseCubitLoaded;
-        final bool isNoLicense = state is DetainNoLicenseCubit;
+        final isSuccess = state is DetainLicenseCubitSuccess;
+        final isProcessing = state is DetainLicenseCubitProcessing;
 
-        dynamic currentState;
-        if (isProcessing) {
-          currentState =
-              (state as DetainLicenseCubitProcessing).detainLicensePrevious;
-        } else if (isLoaded) {
-          currentState = state;
-        } else if (isSuccess) {
-          currentState = state.detainLicensePrevious;
-        }
+        final DetainLicenseCubitLoaded? loadedState = switch (state) {
+          DetainLicenseCubitLoaded() => state,
+          DetainLicenseCubitProcessing(:final detainLicensePrevious) =>
+            detainLicensePrevious,
+          DetainLicenseCubitSuccess(:final detainLicensePrevious) =>
+            detainLicensePrevious,
+          _ => null,
+        };
 
-        final bool canDetain = isLoaded
-            ? (state as DetainLicenseCubitLoaded).canDetain
-            : false;
+        final bool canDetain = switch (state) {
+          DetainLicenseCubitLoaded(:final canDetain) => canDetain,
+          _ => false,
+        };
 
-        final detainId = isSuccess
-            ? (state as DetainLicenseCubitSuccess).newDetainLicenseID
-            : null;
+        final int? detainId = switch (state) {
+          DetainLicenseCubitSuccess(:final newDetainLicenseID) =>
+            newDetainLicenseID,
+          _ => null,
+        };
+
+        final int? licenseId = loadedState?.licenseID;
+        final DateTime? detainDate =
+            loadedState?.detainNoLicenseCubit?.detainDate;
+        final String? createdByUser =
+            loadedState?.detainNoLicenseCubit?.loginEntity.userName;
+
+        final bool isFormEnabled = canDetain && !isProcessing && !isSuccess;
 
         return Form(
           key: _formKey,
           child: Column(
-            spacing: 12,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 14,
             children: [
-              SizedBox(
-                width: double.infinity,
-                child: Card(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+              Card(
+                elevation: 2,
+                color: colorScheme.surfaceContainerLow,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  side: BorderSide(
+                    color: colorScheme.outlineVariant,
+                    width: 0.8,
                   ),
-                  elevation: 3,
-                  child: Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Detain License Info',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Detain License Info',
+                        style: AppTextStyles.titleMedium(
+                          context,
+                        ).copyWith(fontWeight: FontWeight.w700),
+                      ),
+                      const SizedBox(height: 16),
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          const double spacing = 15;
+                          final double itemWidth = constraints.maxWidth < 520
+                              ? constraints.maxWidth
+                              : (constraints.maxWidth - spacing) / 2;
 
-                        LayoutBuilder(
-                          builder: (context, constraints) {
-                            final double itemWidth =
-                                (constraints.maxWidth - 15) / 2;
-
-                            return Wrap(
-                              spacing: 15,
-                              runSpacing: 16,
-                              children: [
-                                SizedBox(
-                                  width: itemWidth,
-                                  child: InfoTileWidget(
-                                    label: 'Detain ID',
-                                    valueColor: Colors.green,
-                                    value: detainId?.toString() ?? ' ??? ',
-                                  ),
+                          return Wrap(
+                            spacing: spacing,
+                            runSpacing: 16,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              SizedBox(
+                                width: itemWidth,
+                                child: InfoTileWidget(
+                                  label: 'Detain ID',
+                                  valueColor: detainId != null
+                                      ? semantic.success
+                                      : null,
+                                  value: detainId?.toString() ?? _missingValue,
                                 ),
-                                SizedBox(
-                                  width: itemWidth,
-                                  child: InfoTileWidget(
-                                    label: 'License ID',
-                                    value:
-                                        currentState?.licenseID.toString() ??
-                                        '???',
-                                  ),
+                              ),
+                              SizedBox(
+                                width: itemWidth,
+                                child: InfoTileWidget(
+                                  label: 'License ID',
+                                  value: licenseId?.toString() ?? _missingValue,
                                 ),
-                                SizedBox(
-                                  width: itemWidth,
-                                  child: InfoTileWidget(
-                                    label: 'Detain Date',
-                                    value:
-                                        currentState
-                                            ?.detainNoLicenseCubit
-                                            ?.detainDate
-                                            .toString() ??
-                                        '???',
-                                  ),
+                              ),
+                              SizedBox(
+                                width: itemWidth,
+                                child: InfoTileWidget(
+                                  label: 'Detain Date',
+                                  value:
+                                      detainDate?.toFormattedDate ??
+                                      _missingValue,
                                 ),
-                                SizedBox(
-                                  width: itemWidth,
-                                  child: InfoTileWidget(
-                                    label: 'Created By User',
-                                    value:
-                                        currentState
-                                            ?.detainNoLicenseCubit
-                                            ?.loginEntity
-                                            .userName ??
-                                        '???',
-                                  ),
+                              ),
+                              SizedBox(
+                                width: itemWidth,
+                                child: InfoTileWidget(
+                                  label: 'Created By User',
+                                  value: createdByUser ?? _missingValue,
                                 ),
-                                SizedBox(
-                                  width: itemWidth,
-                                  child: FineFeesField(
-                                    controller: _feesController,
-                                    focusNode: _feesFocus,
-                                  ),
+                              ),
+                              SizedBox(
+                                width: itemWidth,
+                                child: FineFeesField(
+                                  width: null,
+                                  controller: _feesController,
+                                  focusNode: _feesFocus,
+                                  isEnabled: isFormEnabled,
                                 ),
-                              ],
-                            );
-                          },
-                        ),
-                        verticalSpace(14),
-                      ],
-                    ),
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                    ],
                   ),
                 ),
               ),
-              Row(
-                mainAxisAlignment: .spaceBetween,
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                runSpacing: 12,
+                spacing: 12,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Row(
+                  Wrap(
                     spacing: 10,
+                    runSpacing: 8,
                     children: [
                       TextButton(
-                        onPressed: isSuccess
+                        onPressed: isSuccess && licenseId != null
                             ? () {
                                 context.pushNamed<bool>(
                                   DRoutes.showLicenseInfoScreen,
                                   queryParameters: {
-                                    'localDrLiApplicationId': 0.toString(),
-                                    'licenseId': currentState.licenseID
-                                        .toString(),
+                                    'localDrLiApplicationId': '0',
+                                    'licenseId': licenseId.toString(),
                                   },
                                 );
                               }
                             : null,
-                        child: Text('Show New License Info'),
+                        child: const Text('Show New License Info'),
                       ),
                       TextButton(
                         onPressed: () {
-                          // context.pushNamed<bool>(
-                          //   DRoutes.showPersonLicenseHistoryScreen,
-                          //   queryParameters: {
-                          //     'personId': currentState.
-                          //         .toString(),
-                          //   },
-                          // );
-
                           AppDialogs.showWarning(
                             context: context,
                             title: 'Note',
                             message: 'Under Development',
-                            buttonText: 'Ok',
+                            buttonText: 'OK',
                           );
                         },
                         child: const Text('Show License History'),
                       ),
                     ],
                   ),
-                  horizontalSpace(10),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    spacing: 14,
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       AppButton.icon(
                         label: 'Close',
-                        icon: const Icon(Icons.close),
-                        onPressed: () => context.pop(),
+                        icon: Icon(
+                          Icons.close,
+                          size: 20,
+                          color: semantic.error,
+                        ),
+                        onPressed: () {
+                          if (context.canPop()) {
+                            context.pop();
+                          }
+                        },
                       ),
+                      horizontalSpace(4),
                       AppButton.custom(
-                        label: 'Can Detain',
+                        label: 'Detain',
+                        loading: isProcessing,
                         icon: isProcessing
-                            ? const SizedBox(
+                            ? SizedBox(
                                 width: 16,
                                 height: 16,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: Colors.white,
+                                  color: colorScheme.onPrimary,
                                 ),
                               )
-                            : const Icon(Icons.save),
-                        loading: isProcessing,
-                        onPressed: (canDetain && !isProcessing && !isSuccess)
+                            : Icon(
+                                Icons.save,
+                                size: 20,
+                                color: colorScheme.onPrimary,
+                              ),
+                        onPressed: isFormEnabled
                             ? () async {
                                 if (!(_formKey.currentState?.validate() ??
                                     false)) {
@@ -223,29 +246,29 @@ class _DetainInfoState extends State<DetainLicenseInfo> {
                                 }
                                 final confirm = await AppDialogs.showConfirmation(
                                   context: context,
-                                  title: 'Ok',
+                                  title: 'Confirm',
                                   cancelText: 'Cancel',
                                   confirmText: 'Confirm Detain License',
                                   message:
                                       'Are you sure you want to detain this license?',
                                 );
-                                if (confirm != true || !mounted) return;
+                                if (confirm != true || !context.mounted) return;
+
                                 final fees = ValidationFineFeesField.parse(
                                   _feesController.text.trim(),
                                 );
                                 if (fees == null) return;
+
                                 context
                                     .read<DetainLicenseCubit>()
                                     .detainLicense(fees.value);
                               }
                             : null,
                       ),
-                      horizontalSpace(8),
                     ],
                   ),
                 ],
               ),
-              verticalSpace(4),
             ],
           ),
         );
