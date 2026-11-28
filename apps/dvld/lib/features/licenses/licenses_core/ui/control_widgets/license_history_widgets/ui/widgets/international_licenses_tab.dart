@@ -1,87 +1,149 @@
 import 'package:dvld/core/helpers/extensions_x/date_time_extensions_x.dart';
+import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/features/licenses/international_license/domain/entities/international_license_entity.dart';
+import 'package:dvld/features/licenses/licenses_core/ui/control_widgets/license_history_widgets/ui/widgets/license_status_badge.dart';
 import 'package:flutter/material.dart';
 
-import 'license_status_badge.dart';
+enum _InternationalLicenseMenuAction { viewInfo }
 
 class InternationalLicensesTab extends StatelessWidget {
-  final List<InternationalLicenseEntity> licenses;
-  final void Function(int internationalLicenseId) onShowInternationalInfo;
-
   const InternationalLicensesTab({
     super.key,
     required this.licenses,
     required this.onShowInternationalInfo,
   });
 
+  final List<InternationalLicenseEntity> licenses;
+  final void Function(int internationalLicenseId) onShowInternationalInfo;
+
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final detailStyle = AppTextStyles.bodySmall(
+      context,
+    ).copyWith(color: colorScheme.onSurfaceVariant);
+
     if (licenses.isEmpty) {
-      return const Center(child: Text('No international licenses found.'));
+      return Center(
+        child: Text(
+          'No international licenses found.',
+          style: AppTextStyles.bodyMedium(
+            context,
+          ).copyWith(color: colorScheme.onSurfaceVariant),
+        ),
+      );
     }
+
     return ListView.separated(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.symmetric(vertical: 6),
       itemCount: licenses.length,
-      separatorBuilder: (_, _) => const Divider(height: 1),
-      itemBuilder: (_, i) {
-        final l = licenses[i];
+      separatorBuilder: (_, _) =>
+          Divider(height: 1, thickness: 0.8, color: colorScheme.outlineVariant),
+      itemBuilder: (context, index) {
+        final item = licenses[index];
+        final intlId = item.internationalLicenseId;
+
         return ListTile(
-          leading: const Icon(Icons.public),
-          title: Text(
-            'International License ID : ${l.internationalLicenseId}',
-            style: const TextStyle(
-              fontWeight: FontWeight.w600,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 6,
+          ),
+          leading: CircleAvatar(
+            backgroundColor: colorScheme.primaryContainer,
+            foregroundColor: colorScheme.onPrimaryContainer,
+            child: const Icon(Icons.public, size: 20),
+          ),
+          title: Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Text(
+              'International License ID: ${intlId ?? 'N/A'}',
+              maxLines: 1,
               overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.titleSmall(
+                context,
+              ).copyWith(fontWeight: FontWeight.w600),
             ),
           ),
           subtitle: Wrap(
-            runSpacing: 5,
-            spacing: 24,
+            runSpacing: 4,
+            spacing: 20,
             children: [
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 5,
+                spacing: 3,
                 children: [
-                  Text('License ID : ${l.issuedUsingLocalLicenseId}  '),
-                  Text('Application ID : ${l.applicationId}  '),
+                  Text(
+                    'Local License ID: ${item.issuedUsingLocalLicenseId}',
+                    style: detailStyle,
+                  ),
+                  Text(
+                    'Application ID: ${item.applicationId}',
+                    style: detailStyle,
+                  ),
                 ],
               ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 5,
+                spacing: 3,
                 children: [
-                  Text('Issue Date : ${l.issueDate.toFormattedDate}  '),
-                  Text('Expiration Date : ${l.expirationDate.toFormattedDate}'),
+                  Text(
+                    'Issue Date: ${item.issueDate.toFormattedDate}',
+                    style: detailStyle,
+                  ),
+                  Text(
+                    'Expiration Date: ${item.expirationDate.toFormattedDate}',
+                    style: detailStyle,
+                  ),
                 ],
               ),
             ],
           ),
           trailing: Wrap(
-          runSpacing: 5,
-            spacing: 24,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            runSpacing: 6,
+            spacing: 8,
             children: [
               LicenseStatusBadge(
-                isActive: l.isActive,
-                isExpired: l.isExpiredDate,
+                isActive: item.isActive,
+                isExpired: item.isExpiredDate,
               ),
-              PopupMenuButton<String>(
-                icon: const Icon(Icons.more_vert),
-                onSelected: (_) =>
-                    onShowInternationalInfo(l.internationalLicenseId!),
-                itemBuilder: (_) => const [
+              PopupMenuButton<_InternationalLicenseMenuAction>(
+                tooltip: 'More actions',
+                icon: Icon(
+                  Icons.more_vert,
+                  color: colorScheme.onSurfaceVariant,
+                ),
+                enabled: intlId != null,
+                onSelected: (action) {
+                  if (intlId == null) return;
+                  switch (action) {
+                    case _InternationalLicenseMenuAction.viewInfo:
+                      onShowInternationalInfo(intlId);
+                  }
+                },
+                itemBuilder: (context) => [
                   PopupMenuItem(
-                    value: 'info',
-                    child: ListTile(
-                      leading: Icon(Icons.info_outline),
-                      title: Text('View International License Information'),
-                      contentPadding: EdgeInsets.zero,
+                    value: _InternationalLicenseMenuAction.viewInfo,
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.info_outline,
+                          size: 20,
+                          color: colorScheme.primary,
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          'View International License Information',
+                          style: AppTextStyles.bodyMedium(context),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
             ],
           ),
+          onTap: intlId != null ? () => onShowInternationalInfo(intlId) : null,
         );
       },
     );
