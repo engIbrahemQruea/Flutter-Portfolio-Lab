@@ -22,14 +22,6 @@ enum InternationalLicenseListFilterColumn {
   ),
   driverId('Driver ID', 'driverId', FilterInputType.text, isNumeric: true),
   licenseId('License ID', 'licenseId', FilterInputType.text, isNumeric: true),
-  // nationalNo('National No.', 'nationalNo', FilterInputType.text),
-  // fullName('Full Name', 'fullName', FilterInputType.text),
-  // releaseAppId(
-  //   'Release App.ID',
-  //   'releaseApplicationId',
-  //   FilterInputType.text,
-  //   isNumeric: true,
-  // ),
   isActive('Is Active', 'isActive', FilterInputType.booleanDropdown);
 
   final String label;

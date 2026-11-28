@@ -1,112 +1,157 @@
 import 'package:dvld/core/helpers/extensions_x/extensions_x.dart';
+import 'package:dvld/core/theming/app_semantic_colors.dart';
+import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/features/licenses/international_license/domain/entities/international_license_entity.dart';
 import 'package:dvld/features/licenses/international_license/ui/screens/international_license_list_screen/widgets/international_license_list_enums.dart';
 import 'package:flutter/material.dart';
 
 class InternationalLicenseListTable extends StatelessWidget {
-  final List<InternationalLicenseEntity> entries;
-  final void Function(InternationalLicenseEntity, InternationalLicenseRowAction)
-  onAction;
-
   const InternationalLicenseListTable({
     super.key,
     required this.entries,
     required this.onAction,
   });
 
+  final List<InternationalLicenseEntity> entries;
+  final void Function(InternationalLicenseEntity, InternationalLicenseRowAction)
+  onAction;
+
   @override
   Widget build(BuildContext context) {
-    return ListView.separated(
-      itemCount: entries.length,
-      separatorBuilder: (_, _) => const Divider(height: 1),
-      itemBuilder: (_, i) {
-        final e = entries[i];
-        return ListTile(
-          leading: StatusIcon(isActive: e.isActive),
-          title: Text(
-            ' e.fullName',
-            style: const TextStyle(fontWeight: FontWeight.w600),
-          ),
-          subtitle: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 4),
-              Row(
-                children: [
-                  const Icon(Icons.badge, size: 14, color: Colors.grey),
-                  const SizedBox(width: 4),
-                  Text(
-                    ' Internal ID : ${e.internationalLicenseId}',
-                    style: const TextStyle(fontSize: 14, color: Colors.grey),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 2),
-              Text(
-                'License ID : ${e.issuedUsingLocalLicenseId}  |  Application ID : ${e.applicationId}  |  Driver ID : ${e.driverId}',
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.grey[700],
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                'Issue Date : ${e.issueDate.toFormattedDateTime}  |  Expiration Date : ${e.expirationDate.toFormattedDateTime}  ',
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.grey[700],
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ReleaseBadge(isActive: e.isActive),
-              PopupMenuButton<InternationalLicenseRowAction>(
-                icon: const Icon(Icons.more_vert),
-                onSelected: (a) => onAction(e, a),
-                itemBuilder: (_) => [
-                  const PopupMenuItem(
-                    value: InternationalLicenseRowAction.personDetails,
-                    child: ListTile(
-                      leading: Icon(Icons.person_outline),
-                      title: Text('Show Person Details'),
-                      contentPadding: EdgeInsets.zero,
-                    ),
-                  ),
-                  const PopupMenuItem(
-                    value: InternationalLicenseRowAction.licenseDetails,
-                    child: ListTile(
-                      leading: Icon(Icons.badge_outlined),
-                      title: Text('Show License Details'),
-                      contentPadding: EdgeInsets.zero,
-                    ),
-                  ),
-                  const PopupMenuItem(
-                    value: InternationalLicenseRowAction.licenseHistory,
-                    child: ListTile(
-                      leading: Icon(Icons.history),
-                      title: Text('Show License History '),
-                      contentPadding: EdgeInsets.zero,
-                    ),
-                  ),
+    final colorScheme = Theme.of(context).colorScheme;
+    final metaStyle = AppTextStyles.bodySmall(
+      context,
+    ).copyWith(color: colorScheme.onSurfaceVariant);
 
-                  // PopupMenuItem(
-                  //   value: InternationalLicenseRowAction.release,
-                  //   enabled: e.isReleased == false,
-                  //   child: const ListTile(
-                  //     leading: Icon(Icons.lock_open),
-                  //     title: Text('Release Detained License'),
-                  //     contentPadding: EdgeInsets.zero,
-                  //   ),
-                  //),
+    return ListView.separated(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      itemCount: entries.length,
+      separatorBuilder: (_, _) =>
+          Divider(height: 1, thickness: 0.8, color: colorScheme.outlineVariant),
+      itemBuilder: (context, index) {
+        final entry = entries[index];
+        final applicantName = 'Under Devlopment';
+        // (entry.fullName?.trim().isNotEmpty ?? false)
+        //     ? entry.fullName!.trim()
+        //     : 'N/A';
+
+        return ListTile(
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 8,
+          ),
+          leading: StatusIcon(isActive: entry.isActive),
+          title: Text(
+            applicantName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.titleSmall(
+              context,
+            ).copyWith(fontWeight: FontWeight.w600),
+          ),
+          subtitle: Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 4,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.badge_outlined,
+                      size: 15,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      'Internal ID: ${entry.internationalLicenseId ?? 'N/A'}',
+                      style: metaStyle,
+                    ),
+                  ],
+                ),
+                Text(
+                  'License ID: ${entry.issuedUsingLocalLicenseId}  •  Application ID: ${entry.applicationId}  •  Driver ID: ${entry.driverId}',
+                  style: metaStyle,
+                ),
+                Text(
+                  'Issue Date: ${entry.issueDate.toFormattedDateTime}  •  Expiration Date: ${entry.expirationDate.toFormattedDateTime}',
+                  style: metaStyle,
+                ),
+              ],
+            ),
+          ),
+          trailing: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              ReleaseBadge(isActive: entry.isActive),
+              PopupMenuButton<InternationalLicenseRowAction>(
+                tooltip: 'Actions',
+                icon: Icon(
+                  Icons.more_vert,
+                  color: colorScheme.onSurfaceVariant,
+                ),
+                onSelected: (action) => onAction(entry, action),
+                itemBuilder: (context) => [
+                  PopupMenuItem(
+                    value: InternationalLicenseRowAction.personDetails,
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.person_outline,
+                          size: 20,
+                          color: colorScheme.primary,
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          'Show Person Details',
+                          style: AppTextStyles.bodyMedium(context),
+                        ),
+                      ],
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: InternationalLicenseRowAction.licenseDetails,
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.badge_outlined,
+                          size: 20,
+                          color: colorScheme.primary,
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          'Show License Details',
+                          style: AppTextStyles.bodyMedium(context),
+                        ),
+                      ],
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: InternationalLicenseRowAction.licenseHistory,
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.history,
+                          size: 20,
+                          color: colorScheme.primary,
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          'Show License History',
+                          style: AppTextStyles.bodyMedium(context),
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ],
           ),
+          onTap: () =>
+              onAction(entry, InternationalLicenseRowAction.licenseDetails),
         );
       },
     );
@@ -120,37 +165,25 @@ class ReleaseBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final semantic =
+        Theme.of(context).extension<AppSemanticColors>() ??
+        AppSemanticColors.light;
+    final color = isActive ? semantic.success : semantic.error;
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: const Color(0xFFFDECEE),
+        color: color.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color.withValues(alpha: 0.35), width: 0.8),
       ),
       child: Text(
         isActive ? 'Active' : 'Not Active',
-        style: TextStyle(
-          color: isActive ? Color(0xFF1E9E5A) : Color(0xFFD33F49),
-          fontWeight: FontWeight.w700,
-          fontSize: 12,
-        ),
+        style: AppTextStyles.labelSmall(
+          context,
+        ).copyWith(color: color, fontWeight: FontWeight.w700),
       ),
     );
-
-    // return Container(
-    //   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-    //   decoration: BoxDecoration(
-    //     color: const Color(0xFFE7F8EE),
-    //     borderRadius: BorderRadius.circular(20),
-    //   ),
-    //   child: Text(
-    //     'Active ${releaseDate != null ? releaseDate.toFormattedDate : ''}',
-    //     style: const TextStyle(
-    //       color: Color(0xFF1E9E5A),
-    //       fontWeight: FontWeight.w700,
-    //       fontSize: 12,
-    //     ),
-    //   ),
-    // );
   }
 }
 
@@ -160,14 +193,19 @@ class StatusIcon extends StatelessWidget {
   final bool isActive;
 
   @override
-  Widget build(BuildContext context) => CircleAvatar(
-    backgroundColor: isActive
-        ? const Color(0xFFE7F8EE)
-        : const Color(0xFFFDECEE),
-    child: Icon(
-      isActive ? Icons.lock_open : Icons.lock_outline,
-      size: 20,
-      color: isActive ? const Color(0xFF1E9E5A) : const Color(0xFFD33F49),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final semantic =
+        Theme.of(context).extension<AppSemanticColors>() ??
+        AppSemanticColors.light;
+    final color = isActive ? semantic.success : semantic.error;
+
+    return CircleAvatar(
+      backgroundColor: color.withValues(alpha: 0.14),
+      child: Icon(
+        isActive ? Icons.public : Icons.public_off,
+        size: 20,
+        color: color,
+      ),
+    );
+  }
 }
