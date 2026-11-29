@@ -1,156 +1,236 @@
 import 'package:dvld/core/database/app_database.dart';
+import 'package:dvld/core/error/database_error_mapper.dart';
 import 'package:dvld/features/people/data/data_sources/local_data_sources/people_table.dart';
 import 'package:dvld/features/people/data/models/country_model.dart';
 import 'package:dvld/features/people/data/models/people_models.dart';
-import 'package:dvld/features/people/domain/entities/people_entity.dart';
 
 class PeopleLocalDataSource {
-  final AppDatabase appDatabase;
   PeopleLocalDataSource(this.appDatabase);
 
+  final AppDatabase appDatabase;
+
   Future<List<PeopleModels>> getListPeople() async {
-    final db = await appDatabase.database;
-    final List<Map<String, dynamic>> maps = await db.query(
-      PersonTable.tableName,
-    );
-    return maps.map((e) => PeopleModels.fromJson(e)).toList();
+    try {
+      final db = await appDatabase.database;
+      final maps = await db.query(PersonTable.tableName);
+      return maps.map(PeopleModels.fromJson).toList();
+    } catch (error) {
+      throw DatabaseErrorMapper.map(
+        error,
+        fallbackMessage: 'Failed to load people list.',
+      );
+    }
   }
 
-  Future<List<PeopleModels?>> getPeopleById({required int personID}) async {
-    final db = await appDatabase.database;
-    final List<Map<String, dynamic>> maps = await db.query(
-      PersonTable.tableName,
-      where: '${PersonTable.colId} Like ?',
-      whereArgs: ['%$personID%'],
-    );
-    return maps.isNotEmpty
-        ? maps.map((e) => PeopleModels.fromJson(e)).toList()
-        : [null];
+  Future<List<PeopleModels>> getPeopleById({required int personID}) async {
+    try {
+      final db = await appDatabase.database;
+      final maps = await db.query(
+        PersonTable.tableName,
+        where: 'CAST(${PersonTable.colId} AS TEXT) LIKE ?',
+        whereArgs: ['%$personID%'],
+      );
+      return maps.map(PeopleModels.fromJson).toList();
+    } catch (error) {
+      throw DatabaseErrorMapper.map(
+        error,
+        fallbackMessage: 'Failed to search people by ID.',
+      );
+    }
   }
 
-  Future<List<PeopleModels?>> getPeopleByNationalNo({
+  Future<List<PeopleModels>> getPeopleByNationalNo({
     required String nationalNo,
   }) async {
     try {
       final db = await appDatabase.database;
-      final List<Map<String, dynamic>> maps = await db.query(
+      final maps = await db.query(
         PersonTable.tableName,
         where: '${PersonTable.colNationalNo} LIKE ?',
         whereArgs: ['%$nationalNo%'],
       );
-      return maps.isNotEmpty
-          ? maps.map((e) => PeopleModels.fromJson(e)).toList()
-          : [null];
-    } on Exception catch (e) {
-      return [null];
+      return maps.map(PeopleModels.fromJson).toList();
+    } catch (error) {
+      throw DatabaseErrorMapper.map(
+        error,
+        fallbackMessage: 'Failed to search people by national number.',
+      );
     }
   }
 
-  Future<List<PeopleModels?>> getPeopleByFirstName({
+  Future<List<PeopleModels>> getPeopleByFirstName({
     required String firstName,
   }) async {
-    final db = await appDatabase.database;
-    final List<Map<String, dynamic>> maps = await db.query(
-      PersonTable.tableName,
-      where: '${PersonTable.colFirstName} Like ?',
-      whereArgs: ['%$firstName%'],
-    );
-    return maps.isNotEmpty
-        ? maps.map((e) => PeopleModels.fromJson(e)).toList()
-        : [null];
+    try {
+      final db = await appDatabase.database;
+      final maps = await db.query(
+        PersonTable.tableName,
+        where: '${PersonTable.colFirstName} LIKE ?',
+        whereArgs: ['%$firstName%'],
+      );
+      return maps.map(PeopleModels.fromJson).toList();
+    } catch (error) {
+      throw DatabaseErrorMapper.map(
+        error,
+        fallbackMessage: 'Failed to search people by first name.',
+      );
+    }
   }
 
   Future<bool> deletePeople({required int personID}) async {
-    final db = await appDatabase.database;
-    return await db.delete(
-          PersonTable.tableName,
-          where: '${PersonTable.colId} = ?',
-          whereArgs: [personID],
-        ) >
-        0;
+    try {
+      final db = await appDatabase.database;
+      final deletedRows = await db.delete(
+        PersonTable.tableName,
+        where: '${PersonTable.colId} = ?',
+        whereArgs: [personID],
+      );
+      return deletedRows > 0;
+    } catch (error) {
+      throw DatabaseErrorMapper.map(
+        error,
+        fallbackMessage: 'Failed to delete person.',
+      );
+    }
   }
 
-  /// Add Update Screen
+  /// Add / Update People
   Future<int> addNewPeople(PeopleModels peopleModels) async {
-    final db = await appDatabase.database;
-    return await db.insert(PersonTable.tableName, peopleModels.toJson());
+    try {
+      final db = await appDatabase.database;
+      return await db.insert(PersonTable.tableName, peopleModels.toJson());
+    } catch (error) {
+      throw DatabaseErrorMapper.map(
+        error,
+        fallbackMessage: 'Failed to add new person.',
+      );
+    }
   }
 
   Future<int> updatePeople(PeopleModels peopleModels) async {
-    final db = await appDatabase.database;
-    return await db.update(
-      PersonTable.tableName,
-      peopleModels.toJson(),
-      where: '${PersonTable.colId} = ?',
-      whereArgs: [peopleModels.personId],
-    );
+    try {
+      final db = await appDatabase.database;
+      return await db.update(
+        PersonTable.tableName,
+        peopleModels.toJson(),
+        where: '${PersonTable.colId} = ?',
+        whereArgs: [peopleModels.personId],
+      );
+    } catch (error) {
+      throw DatabaseErrorMapper.map(
+        error,
+        fallbackMessage: 'Failed to update person.',
+      );
+    }
   }
 
-  Future<PeopleEntity?> getInfoById({required int personID}) async {
-    final db = await appDatabase.database;
-    final List<Map<String, dynamic>> maps = await db.query(
-      PersonTable.tableName,
-      where: '${PersonTable.colId} = ?',
-      whereArgs: [personID],
-      limit: 1,
-    );
-    return maps.isNotEmpty
-        ? PeopleModels.fromJson(maps.first).mapToEntity()
-        : null;
+  Future<PeopleModels?> getInfoById({required int personID}) async {
+    try {
+      final db = await appDatabase.database;
+      final maps = await db.query(
+        PersonTable.tableName,
+        where: '${PersonTable.colId} = ?',
+        whereArgs: [personID],
+        limit: 1,
+      );
+      if (maps.isEmpty) return null;
+      return PeopleModels.fromJson(maps.first);
+    } catch (error) {
+      throw DatabaseErrorMapper.map(
+        error,
+        fallbackMessage: 'Failed to fetch person details by ID.',
+      );
+    }
   }
 
-  Future<PeopleEntity?> getInfoByNationalNo({
+  Future<PeopleModels?> getInfoByNationalNo({
     required String nationalNo,
   }) async {
-    final db = await appDatabase.database;
-    final List<Map<String, dynamic>> maps = await db.query(
-      PersonTable.tableName,
-      where: '${PersonTable.colNationalNo} = ?',
-      whereArgs: [nationalNo],
-      limit: 1,
-    );
-    return maps.isNotEmpty
-        ? PeopleModels.fromJson(maps.first).mapToEntity()
-        : null;
+    try {
+      final db = await appDatabase.database;
+      final maps = await db.query(
+        PersonTable.tableName,
+        where: '${PersonTable.colNationalNo} = ?',
+        whereArgs: [nationalNo],
+        limit: 1,
+      );
+      if (maps.isEmpty) return null;
+      return PeopleModels.fromJson(maps.first);
+    } catch (error) {
+      throw DatabaseErrorMapper.map(
+        error,
+        fallbackMessage: 'Failed to fetch person details by national number.',
+      );
+    }
   }
 
   Future<bool> isNationalNoExists({required String nationalNo}) async {
-    final db = await appDatabase.database;
-    final List<Map<String, dynamic>> maps = await db.query(
-      PersonTable.tableName,
-      where: '${PersonTable.colNationalNo} = ?',
-      whereArgs: [nationalNo],
-      limit: 1,
-    );
-    return maps.isNotEmpty;
+    try {
+      final db = await appDatabase.database;
+      final maps = await db.query(
+        PersonTable.tableName,
+        where: '${PersonTable.colNationalNo} = ?',
+        whereArgs: [nationalNo],
+        limit: 1,
+      );
+      return maps.isNotEmpty;
+    } catch (error) {
+      throw DatabaseErrorMapper.map(
+        error,
+        fallbackMessage: 'Failed to check national number existence.',
+      );
+    }
   }
 
-  /// Country Query
+  /// Country Queries
   Future<List<CountryModel>> getAllCountries() async {
-    final db = await appDatabase.database;
-    final List<Map<String, dynamic>> maps = await db.query(
-      CountryTable.tableName,
-    );
-    return maps.map((e) => CountryModel.fromJson(e)).toList();
+    try {
+      final db = await appDatabase.database;
+      final maps = await db.query(CountryTable.tableName);
+      return maps.map(CountryModel.fromJson).toList();
+    } catch (error) {
+      throw DatabaseErrorMapper.map(
+        error,
+        fallbackMessage: 'Failed to load countries.',
+      );
+    }
   }
 
   Future<String?> getCountryNameById({required int countryId}) async {
-    final db = await appDatabase.database;
-    final List<Map<String, dynamic>> maps = await db.query(
-      CountryTable.tableName,
-      where: '${CountryTable.colId} = ?',
-      whereArgs: [countryId],
-    );
-    return maps.isNotEmpty ? maps.first[CountryTable.colName] : null;
+    try {
+      final db = await appDatabase.database;
+      final maps = await db.query(
+        CountryTable.tableName,
+        where: '${CountryTable.colId} = ?',
+        whereArgs: [countryId],
+        limit: 1,
+      );
+      if (maps.isEmpty) return null;
+      return maps.first[CountryTable.colName] as String?;
+    } catch (error) {
+      throw DatabaseErrorMapper.map(
+        error,
+        fallbackMessage: 'Failed to fetch country name.',
+      );
+    }
   }
 
   Future<int?> getCountryIdByName({required String countryName}) async {
-    final db = await appDatabase.database;
-    final List<Map<String, dynamic>> maps = await db.query(
-      CountryTable.tableName,
-      where: '${CountryTable.colName} = ?',
-      whereArgs: [countryName],
-    );
-    return maps.isNotEmpty ? maps.first[CountryTable.colId] : null;
+    try {
+      final db = await appDatabase.database;
+      final maps = await db.query(
+        CountryTable.tableName,
+        where: '${CountryTable.colName} = ?',
+        whereArgs: [countryName],
+        limit: 1,
+      );
+      if (maps.isEmpty) return null;
+      return maps.first[CountryTable.colId] as int?;
+    } catch (error) {
+      throw DatabaseErrorMapper.map(
+        error,
+        fallbackMessage: 'Failed to fetch country ID.',
+      );
+    }
   }
 }
