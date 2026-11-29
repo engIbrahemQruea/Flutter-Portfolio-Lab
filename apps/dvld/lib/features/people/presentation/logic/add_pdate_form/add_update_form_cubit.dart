@@ -3,9 +3,9 @@ import 'dart:io';
 
 import 'package:dvld/core/helpers/app_regex.dart';
 import 'package:dvld/core/helpers/cls_utility.dart';
-import 'package:dvld/features/people/data/repos_imp/people_repos_imp.dart';
 import 'package:dvld/features/people/domain/entities/county_entity.dart';
 import 'package:dvld/features/people/domain/entities/people_entity.dart';
+import 'package:dvld/features/people/domain/repos/people_repos.dart';
 import 'package:dvld/features/people/domain/usecases/add_people_use_case.dart';
 import 'package:dvld/features/people/domain/usecases/get_info_by_id_use_case.dart';
 import 'package:dvld/features/people/domain/usecases/is_national_no_exists_use_case.dart';
@@ -21,7 +21,7 @@ class AddUpdateFormCubit extends Cubit<AddUpdateFormState> {
     this._isNationalNoExistsUseCase,
     this._addPeopleUseCase,
     this._updatePeopleUseCase,
-    this._peopleReposImp,
+    this._peopleRepos,
     this._getInfoByIdUseCase,
   ) : super(AddUpdateFormState.initial());
 
@@ -29,7 +29,7 @@ class AddUpdateFormCubit extends Cubit<AddUpdateFormState> {
   final AddPeopleUseCase _addPeopleUseCase;
   final UpdatePeopleUseCase _updatePeopleUseCase;
   final GetInfoByIdUseCase _getInfoByIdUseCase;
-  final PeopleReposImp _peopleReposImp;
+  final PeopleRepos _peopleRepos;
 
   Timer? _nationalNoDebounce;
 
@@ -394,7 +394,7 @@ class AddUpdateFormCubit extends Cubit<AddUpdateFormState> {
       ),
     );
 
-    final result = await _peopleReposImp.getAllCountries();
+    final result = await _peopleRepos.getAllCountries();
 
     result.fold(
       (failure) => emit(
@@ -426,7 +426,7 @@ class AddUpdateFormCubit extends Cubit<AddUpdateFormState> {
       ),
     );
 
-    final result = await _peopleReposImp.getCountryIdByName(
+    final result = await _peopleRepos.getCountryIdByName(
       countryName: countryName,
     );
 
@@ -460,9 +460,7 @@ class AddUpdateFormCubit extends Cubit<AddUpdateFormState> {
       ),
     );
 
-    final result = await _peopleReposImp.getCountryNameById(
-      countryId: countryID,
-    );
+    final result = await _peopleRepos.getCountryNameById(countryId: countryID);
 
     result.fold(
       (failure) => emit(
