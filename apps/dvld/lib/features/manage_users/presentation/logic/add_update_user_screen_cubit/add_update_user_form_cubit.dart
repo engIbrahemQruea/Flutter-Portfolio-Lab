@@ -28,6 +28,7 @@ class AddUpdateUserFormCubit extends Cubit<AddUpdateUserFormCubitState> {
   final GetUserInfoByUserIdUseCase _getUserInfoByUserIdUseCase;
   final UpdateUserUseCase _updateUserUseCase;
 
+  static const Duration _userNameDebounceDuration = Duration(milliseconds: 600);
   Timer? _userNameDebounceTimer;
 
   @override
@@ -36,11 +37,12 @@ class AddUpdateUserFormCubit extends Cubit<AddUpdateUserFormCubitState> {
     return super.close();
   }
 
-  void onInit({int? userId}) async {
+  Future<void> onInit({int? userId}) async {
     if (userId == null) return;
 
     emit(state.copyWith(loadUserStatus: RequestStatus.loading));
     final result = await _getUserInfoByUserIdUseCase.call(userId);
+    if (isClosed) return;
 
     result.fold(
       (failure) => emit(state.copyWith(loadUserStatus: RequestStatus.failure)),
@@ -58,6 +60,7 @@ class AddUpdateUserFormCubit extends Cubit<AddUpdateUserFormCubitState> {
             userName: state.userName.copyWith(
               value: () => user.userName,
               isValid: true,
+              isChecking: false,
               error: () => null,
             ),
             password: state.password.copyWith(
@@ -71,6 +74,7 @@ class AddUpdateUserFormCubit extends Cubit<AddUpdateUserFormCubitState> {
               error: () => null,
             ),
             isActive: user.isActive,
+            
             isEnabledTab: false,
           ),
         );
@@ -78,8 +82,9 @@ class AddUpdateUserFormCubit extends Cubit<AddUpdateUserFormCubitState> {
     );
   }
 
-  void onPressSaveButton() async {
-    if (!state.isFormValid || state.personId == null) {
+  Future<void> onPressSaveButton() async {
+    final personId = state.personId;
+    if (!state.isFormValid || personId == null) {
       emit(
         state.copyWith(
           saveButtonStatus: state.saveButtonStatus.copyWith(
@@ -101,7 +106,7 @@ class AddUpdateUserFormCubit extends Cubit<AddUpdateUserFormCubitState> {
 
     final userEntity = UserEntity(
       userID: state.userId,
-      personID: state.personId!,
+      personID: personId,
       userName: state.userName.value.trim(),
       password: state.password.value.trim(),
       isActive: state.isActive,
@@ -142,37 +147,42 @@ class AddUpdateUserFormCubit extends Cubit<AddUpdateUserFormCubitState> {
   void onChangeTabIndex(int index) =>
       emit(state.copyWith(selectedTabIndex: index));
 
-  void onPressNextButton() async {
-    if (state.personId == null) {
-      emit(
-        state.copyWith(nextButtonStatus: NextButtonStatus.personNotSelected),
-      );
-      emit(state.copyWith(nextButtonStatus: NextButtonStatus.initial));
+  Future<void> onPressNextButton() async {
+    final personId = state.personId;
+    if (personId == null) {
+      _emitNextButtonStatus(NextButtonStatus.personNotSelected);
       return;
     }
 
     emit(state.copyWith(nextButtonStatus: NextButtonStatus.checking));
-    log('Checking user existence for PersonID: ${state.personId}');
+    log('Checking user existence for PersonID: $personId');
 
-    final result = await _isUserExistForPersonIdUseCase.call(state.personId);
+    final result = await _isUserExistForPersonIdUseCase.call(personId);
+    if (isClosed) return;
 
-    result.fold(
-      (failure) =>
-          emit(state.copyWith(nextButtonStatus: NextButtonStatus.failure)),
-      (isExist) {
-        if (isExist) {
-          emit(state.copyWith(nextButtonStatus: NextButtonStatus.exist));
-        } else {
-          emit(
-            state.copyWith(
-              nextButtonStatus: NextButtonStatus.notExist,
-              selectedTabIndex: 1,
-              isEnabledTab: false,
-            ),
-          );
-        }
-      },
-    );
+    result.fold((failure) => _emitNextButtonStatus(NextButtonStatus.failure), (
+      isExist,
+    ) {
+      if (isExist) {
+        _emitNextButtonStatus(NextButtonStatus.exist);
+      } else {
+        emit(
+          state.copyWith(
+            nextButtonStatus: NextButtonStatus.notExist,
+            selectedTabIndex: 1,
+            isEnabledTab: false,
+
+          ),
+        );
+      }
+    });
+  }
+
+  void _emitNextButtonStatus(NextButtonStatus status) {
+    emit(state.copyWith(nextButtonStatus: status));
+    if (!isClosed) {
+      emit(state.copyWith(nextButtonStatus: NextButtonStatus.initial));
+    }
   }
 
   void onPersonSelected({required int personID}) {
@@ -183,24 +193,15 @@ class AddUpdateUserFormCubit extends Cubit<AddUpdateUserFormCubitState> {
     _userNameDebounceTimer?.cancel();
     final trimmedValue = value.trim();
 
-    if (trimmedValue.isEmpty) {
-      _emitUserNameError(value: value, error: 'User Name is required');
-      return;
-    }
+    final validationError = switch (trimmedValue.length) {
+      0 => 'User Name is required',
+      < 3 => 'User Name must be at least 3 characters',
+      > 15 => 'User Name must be 15 characters or less',
+      _ => null,
+    };
 
-    if (trimmedValue.length < 3) {
-      _emitUserNameError(
-        value: value,
-        error: 'User Name must be at least 3 characters',
-      );
-      return;
-    }
-
-    if (trimmedValue.length > 15) {
-      _emitUserNameError(
-        value: value,
-        error: 'User Name must be 15 characters or less',
-      );
+    if (validationError != null) {
+      _emitUserNameError(value: value, error: validationError);
       return;
     }
 
@@ -215,10 +216,10 @@ class AddUpdateUserFormCubit extends Cubit<AddUpdateUserFormCubitState> {
       ),
     );
 
-    _userNameDebounceTimer = Timer(const Duration(milliseconds: 600), () async {
+    _userNameDebounceTimer = Timer(_userNameDebounceDuration, () async {
       final result = await _getUserInfoByUserNameUseCase.call(trimmedValue);
-
       if (isClosed) return;
+      if (state.userName.value.trim() != trimmedValue) return;
 
       result.fold(
         (failure) => _emitUserNameError(value: value, error: failure.message),
@@ -246,24 +247,15 @@ class AddUpdateUserFormCubit extends Cubit<AddUpdateUserFormCubitState> {
   }
 
   void onChangePassword(String value) {
-    if (value.isEmpty) {
-      _emitPasswordError(error: 'Password is required', value: value);
-      return;
-    }
+    final validationError = switch (value.length) {
+      0 => 'Password is required',
+      < 4 => 'Password must be at least 4 characters',
+      > 20 => 'Password must be 20 characters or less',
+      _ => null,
+    };
 
-    if (value.length < 4) {
-      _emitPasswordError(
-        error: 'Password must be at least 4 characters',
-        value: value,
-      );
-      return;
-    }
-
-    if (value.length > 20) {
-      _emitPasswordError(
-        error: 'Password must be 20 characters or less',
-        value: value,
-      );
+    if (validationError != null) {
+      _emitPasswordError(error: validationError, value: value);
       return;
     }
 

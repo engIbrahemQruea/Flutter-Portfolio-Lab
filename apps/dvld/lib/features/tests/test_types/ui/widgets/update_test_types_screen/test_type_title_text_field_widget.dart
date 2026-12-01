@@ -1,6 +1,6 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'package:dvld/core/widgets/app_text_field.dart';
-import 'package:dvld/features/tests/test_types/ui/logic/update_test_types_screen_cubit/inputs/test_type_title_input.dart';
+import 'package:dvld/features/tests/test_types/ui/logic/update_test_types_screen_cubit/inputs/inputs.dart';
 import 'package:dvld/features/tests/test_types/ui/logic/update_test_types_screen_cubit/update_test_types_screen_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -12,16 +12,24 @@ class TestTypeTitleTextFieldWidget extends StatelessWidget {
   });
 
   final TextEditingController testTypeTitleController;
+
+  static const double _maxFieldWidth = 350;
+
   @override
   Widget build(BuildContext context) {
+    final cubit = context.read<UpdateTestTypesScreenCubit>();
+
     return BlocBuilder<
       UpdateTestTypesScreenCubit,
       UpdateTestTypesScreenCubitState
     >(
+      buildWhen: (previous, current) =>
+          previous.testTypeTitle != current.testTypeTitle,
       builder: (context, state) {
         final titleInput = state.testTypeTitle;
-        return SizedBox(
-          width: 300,
+
+        return ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: _maxFieldWidth),
           child: AppTextField(
             controller: testTypeTitleController,
             label: 'Test Type Title',
@@ -31,10 +39,9 @@ class TestTypeTitleTextFieldWidget extends StatelessWidget {
             autoFocus: true,
             prefixIcon: Icons.apps_outlined,
             isValid: titleInput.isValid,
-            validator: (value) => titleInput.displayError?.message,
-            onChanged: (value) => context
-                .read<UpdateTestTypesScreenCubit>()
-                .onChangeTestTypeTitle(testTypeTitle: value),
+            validator: (_) => titleInput.displayError?.message,
+            onChanged: (value) =>
+                cubit.onChangeTestTypeTitle(testTypeTitle: value),
           ),
         );
       },

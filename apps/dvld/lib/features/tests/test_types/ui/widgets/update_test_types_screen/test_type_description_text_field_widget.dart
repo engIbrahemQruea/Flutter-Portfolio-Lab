@@ -12,30 +12,37 @@ class TestTypeDescriptionTextFieldWidget extends StatelessWidget {
   });
 
   final TextEditingController testTypeDescriptionController;
+
+  static const double _maxFieldWidth = 350;
+
   @override
   Widget build(BuildContext context) {
+    final cubit = context.read<UpdateTestTypesScreenCubit>();
+
     return BlocBuilder<
       UpdateTestTypesScreenCubit,
       UpdateTestTypesScreenCubitState
     >(
+      buildWhen: (previous, current) =>
+          previous.testTypeDescription != current.testTypeDescription,
       builder: (context, state) {
         final descriptionInput = state.testTypeDescription;
-        return SizedBox(
-          width: 300,
+
+        return ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: _maxFieldWidth),
           child: AppTextField(
             controller: testTypeDescriptionController,
             label: 'Test Type Description',
             hintText: 'Enter Test Type Description Here...',
-            keyboardType: TextInputType.text,
+            keyboardType: TextInputType.multiline,
             textInputAction: TextInputAction.next,
             maxLines: 6,
-            autoFocus: true,
+            autoFocus: false,
             prefixIcon: Icons.description_outlined,
             isValid: descriptionInput.isValid,
             validator: (_) => descriptionInput.displayError?.message,
-            onChanged: (value) => context
-                .read<UpdateTestTypesScreenCubit>()
-                .onChangeTestTypeDescription(testTypeDescription: value),
+            onChanged: (value) =>
+                cubit.onChangeTestTypeDescription(testTypeDescription: value),
           ),
         );
       },

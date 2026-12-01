@@ -21,7 +21,7 @@ class SaveCloseButton extends StatelessWidget {
         AppButton.custom(
           label: 'Close',
           icon: const Icon(Icons.close, color: Colors.red),
-          onPressed: () => context.pop(false),
+          onPressed: () => context.pop(),
         ),
         const SizedBox(width: 20),
 
@@ -37,7 +37,7 @@ class SaveCloseButton extends StatelessWidget {
               final finalImagePath = cubit.handlePersonImage(
                 controllers.imagePathController.text.trim(),
               );
-              debugPrint(finalImagePath);
+              //  debugPrint(finalImagePath);
 
               if (finalImagePath == null) {
                 return;
@@ -65,8 +65,8 @@ class SaveCloseButton extends StatelessWidget {
                 address: controllers.addressController.text.trim(),
                 imagePath: finalImagePath ?? '',
               );
-              debugPrint(finalImagePath);
-              debugPrint(personEntity.imagePath);
+              // debugPrint(finalImagePath);
+              //  debugPrint(personEntity.imagePath);
               cubit.state.screenStatusMode == ScreenStatus.add
                   ? await cubit.emitSaveAddPerson(personEntity: personEntity)
                   : await cubit.emitSaveUpdatePerson(

@@ -1,6 +1,7 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'package:dvld/core/helpers/app_dialogs.dart';
 import 'package:dvld/core/routing/routing.dart';
+import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/core/widgets/app_button.dart';
 import 'package:dvld/features/applications/driving_license_services/new_driving_license/local_license/ui/widgets/driving_license_application_info/logic/driving_license_application_info_cubit/driving_license_application_info_cubit.dart';
 import 'package:dvld/features/tests/schedule_test/domain/entities/schedule_test_type.dart';
@@ -16,8 +17,33 @@ class TestAppointmentTitleTableAndAddButton extends StatelessWidget {
 
   final ScheduleTestType testType;
 
+  Future<void> _onPrescheduleSuccess(
+    BuildContext context,
+    int? localDrLiApplicationId,
+    int? personID,
+  ) async {
+    if (localDrLiApplicationId == null) return;
+
+    final queryParams = <String, String>{
+      'localDrLiApplicationId': localDrLiApplicationId.toString(),
+      if (personID != null) 'personID': personID.toString(),
+    };
+
+    final result = await context.pushNamed<bool>(
+      DRoutes.scheduleTestWidgetScreen,
+      extra: testType,
+      queryParameters: queryParams,
+    );
+
+    if (result == true && context.mounted) {
+      await context.read<TestAppointmentsListCubit>().refresh();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     final localDrLiApplicationId = context
         .select<DrivingLicenseApplicationInfoCubit, int?>(
           (cubit) => cubit
@@ -35,10 +61,23 @@ class TestAppointmentTitleTableAndAddButton extends StatelessWidget {
           .personId,
     );
 
+    final canAddAppointment =
+        localDrLiApplicationId != null && personID != null;
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text('Applications', style: Theme.of(context).textTheme.titleLarge),
+        Expanded(
+          child: Text(
+            'Appointments',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.titleLarge(
+              context,
+            ).copyWith(color: colorScheme.onSurface),
+          ),
+        ),
+        const SizedBox(width: 12),
         BlocListener<TestAppointmentsListCubit, TestAppointmentsListCubitState>(
           listenWhen: (previous, current) =>
               previous.canPrescheduleTestStatus !=
@@ -54,23 +93,17 @@ class TestAppointmentTitleTableAndAddButton extends StatelessWidget {
                     'An unexpected error occurred',
               );
             } else if (state.canPrescheduleTestStatus.isSuccess) {
-              final result = await context.pushNamed<bool>(
-                DRoutes.scheduleTestWidgetScreen,
-                extra: testType,
-                queryParameters: {
-                  'localDrLiApplicationId': (localDrLiApplicationId ?? 0)
-                      .toString(),
-                },
+              await _onPrescheduleSuccess(
+                context,
+                localDrLiApplicationId,
+                personID,
               );
-              if (result == true && context.mounted) {
-                context.read<TestAppointmentsListCubit>().refresh();
-              }
             }
           },
           child: AppButton.custom(
             label: 'Add',
-            icon: const Icon(Icons.add),
-            onPressed: localDrLiApplicationId == null
+            icon: Icon(Icons.add, size: 20, color: colorScheme.onPrimary),
+            onPressed: !canAddAppointment
                 ? null
                 : () {
                     context
@@ -78,7 +111,7 @@ class TestAppointmentTitleTableAndAddButton extends StatelessWidget {
                         .canPrescheduleTest(
                           testTypeId: testType.value,
                           localDlApplicationId: localDrLiApplicationId,
-                          personID: personID!,
+                          personID: personID,
                         );
                   },
           ),

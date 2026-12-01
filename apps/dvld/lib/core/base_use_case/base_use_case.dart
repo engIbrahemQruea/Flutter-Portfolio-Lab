@@ -1,5 +1,5 @@
 import 'package:dartz/dartz.dart';
-import 'package:dvld/core/error/failure.dart';
+import 'package:dvld/core/error/error_handler.dart';
 
 abstract class BaseUseCase<Type, Params> {
   Future<Either<Failure, Type>> call(Params params);

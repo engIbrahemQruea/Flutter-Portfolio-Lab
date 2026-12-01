@@ -1,81 +1,100 @@
 import 'package:dvld/core/database/app_database.dart';
-import 'package:dvld/core/error/failure.dart';
+import 'package:dvld/core/error/database_error_mapper.dart';
+import 'package:dvld/core/error/error_handler.dart';
 import 'package:dvld/features/tests/test_types/data/data_sources/test_type_table.dart';
 import 'package:dvld/features/tests/test_types/data/models/test_type_model.dart';
 
 class TestTypeLocalDataSource {
-  final AppDatabase appDatabase;
   TestTypeLocalDataSource({required this.appDatabase});
 
-  Future<List<TestTypeModel>> getAllTestTypes() async {
-    try {
-      final db = await appDatabase.database;
-      final result = await db.query(TestTypeTable.tableName);
+  final AppDatabase appDatabase;
 
-      return result.map((e) => TestTypeModel.fromMap(e)).toList();
-    } on Exception catch (e) {
-      throw LocalDatabaseFailure(
-        'Failed To Get All Test Types ${e.toString()}',
-      );
+  Future<T> _guard<T>(
+    Future<T> Function() action, {
+    required String fallbackMessage,
+  }) async {
+    try {
+      return await action();
+    } catch (error) {
+      throw DatabaseErrorMapper.map(error, fallbackMessage: fallbackMessage);
     }
   }
 
-  Future<TestTypeModel> getTestTypeById({required int testTypeId}) async {
-    try {
-      final db = await appDatabase.database;
-      final result = await db.query(
-        TestTypeTable.tableName,
-        where: '${TestTypeTable.colId} = ?',
-        whereArgs: [testTypeId],
-        limit: 1,
-      );
-      if (result.isEmpty) {
-        throw NotFoundFailure('this test type By Id Do\'nt exist');
-      }
-      return TestTypeModel.fromMap(result.first);
-    } on Exception catch (e) {
-      throw LocalDatabaseFailure(
-        'Failed To Get Test Type By Id ${e.toString()}',
-      );
-    }
+  Future<List<TestTypeModel>> getAllTestTypes() {
+    return _guard(
+      () async {
+        final db = await appDatabase.database;
+        final result = await db.query(TestTypeTable.tableName);
+        return result.map(TestTypeModel.fromMap).toList();
+      },
+      fallbackMessage: 'Failed to load test types.',
+    );
   }
 
-  Future<int> addNewTestType({required TestTypeModel testTypeModel}) async {
-    try {
-      final db = await appDatabase.database;
-      final id = await db.insert(
-        TestTypeTable.tableName,
-        testTypeModel.toMap(),
-      );
-      return id;
-    } on Exception catch (e) {
-      throw LocalDatabaseFailure(
-        'Failed To Add New Test Type In Database ${e.toString()}',
-      );
-    }
+  Future<TestTypeModel> getTestTypeById({required int testTypeId}) {
+    return _guard(
+      () async {
+        final db = await appDatabase.database;
+        final result = await db.query(
+          TestTypeTable.tableName,
+          where: '${TestTypeTable.colId} = ?',
+          whereArgs: [testTypeId],
+          limit: 1,
+        );
+
+        final firstRow = result.firstOrNull;
+        if (firstRow == null) {
+          throw const RecordNotFoundException(
+            'Test type with the given ID does not exist.',
+          );
+        }
+
+        return TestTypeModel.fromMap(firstRow);
+      },
+      fallbackMessage: 'Failed to fetch test type by ID.',
+    );
   }
 
-  Future<bool> updateTestType({required TestTypeModel testTypeModel}) async {
-    if (testTypeModel.testTypeId == null) {
-      throw LocalDatabaseFailure(
-        'No Cannot Update Test Type Without testTypeId',
-      );
-    }
+  Future<int> addNewTestType({required TestTypeModel testTypeModel}) {
+    return _guard(
+      () async {
+        final db = await appDatabase.database;
+        return db.insert(
+          TestTypeTable.tableName,
+          testTypeModel.toMap(),
+        );
+      },
+      fallbackMessage: 'Failed to add new test type in database.',
+    );
+  }
 
-    try {
-      final db = await appDatabase.database;
-      final result = await db.update(
-        TestTypeTable.tableName,
-        testTypeModel.toMap(),
-        where: '${TestTypeTable.colId} = ?',
-        whereArgs: [testTypeModel.testTypeId],
-      );
-      if (result == 0) {
-        throw NotFoundFailure('Don\'t Found Test Type To Update Data');
-      }
-      return true;
-    } catch (e) {
-      throw LocalDatabaseFailure('Failed To Update Test Type ${e.toString()}');
-    }
+  Future<bool> updateTestType({required TestTypeModel testTypeModel}) {
+    return _guard(
+      () async {
+        final id = testTypeModel.testTypeId;
+        if (id == null) {
+          throw const DatabaseQueryException(
+            'Cannot update test type without testTypeId.',
+          );
+        }
+
+        final db = await appDatabase.database;
+        final updatedRows = await db.update(
+          TestTypeTable.tableName,
+          testTypeModel.toMap(),
+          where: '${TestTypeTable.colId} = ?',
+          whereArgs: [id],
+        );
+
+        if (updatedRows == 0) {
+          throw const RecordNotFoundException(
+            'Test type not found to update data.',
+          );
+        }
+
+        return true;
+      },
+      fallbackMessage: 'Failed to update test type.',
+    );
   }
 }

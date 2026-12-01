@@ -1,17 +1,29 @@
 import 'package:dvld/core/database/app_database.dart';
-import 'package:dvld/core/error/failure.dart';
+import 'package:dvld/core/error/database_error_mapper.dart';
+import 'package:dvld/core/error/error_handler.dart';
 import 'package:dvld/features/applications/application_types/data/data_sources/application_type_table.dart';
 import 'package:dvld/features/applications/application_types/data/models/application_type_model.dart';
 
 class ApplicationTypesLocalDataSource {
-  ApplicationTypesLocalDataSource({required this.appDatabase});
+  const ApplicationTypesLocalDataSource({required this.appDatabase});
 
   final AppDatabase appDatabase;
 
-  Future<ApplicationTypeModel> getApplicationTypeById({
-    required int applicationTypeId,
+  Future<T> _guard<T>(
+    Future<T> Function() action, {
+    required String fallbackMessage,
   }) async {
     try {
+      return await action();
+    } catch (error) {
+      throw DatabaseErrorMapper.map(error, fallbackMessage: fallbackMessage);
+    }
+  }
+
+  Future<ApplicationTypeModel> getApplicationTypeById({
+    required int applicationTypeId,
+  }) {
+    return _guard(() async {
       final db = await appDatabase.database;
       final result = await db.query(
         ApplicationTypeTable.tableName,
@@ -19,71 +31,64 @@ class ApplicationTypesLocalDataSource {
         whereArgs: [applicationTypeId],
         limit: 1,
       );
-      if (result.isEmpty) {
-        throw NotFoundFailure('this application type By Id Do\'nt exist');
+
+      final firstRow = result.firstOrNull;
+      if (firstRow == null) {
+        throw RecordNotFoundException(
+          'Application type with ID $applicationTypeId does not exist.',
+        );
       }
-      return ApplicationTypeModel.fromMap(result.first);
-    } on Exception catch (e) {
-      throw LocalDatabaseFailure(
-        'Failed To Get Application Type By Id ${e.toString()}',
-      );
-    }
+
+      return ApplicationTypeModel.fromMap(firstRow);
+    }, fallbackMessage: 'Failed to get application type by ID.');
   }
 
-  Future<List<ApplicationTypeModel>> getAllApplicationTypes() async {
-    try {
+  Future<List<ApplicationTypeModel>> getAllApplicationTypes() {
+    return _guard(() async {
       final db = await appDatabase.database;
       final result = await db.query(ApplicationTypeTable.tableName);
-
-      return result.map((e) => ApplicationTypeModel.fromMap(e)).toList();
-    } on Exception catch (e) {
-      throw LocalDatabaseFailure(
-        'Failed To Get All Application Types ${e.toString()}',
-      );
-    }
+      return result.map(ApplicationTypeModel.fromMap).toList();
+    }, fallbackMessage: 'Failed to get all application types.');
   }
 
   Future<int> addNewApplicationType({
     required ApplicationTypeModel applicationTypeModel,
-  }) async {
-    try {
+  }) {
+    return _guard(() async {
       final db = await appDatabase.database;
-      final id = await db.insert(
+      return db.insert(
         ApplicationTypeTable.tableName,
         applicationTypeModel.toMap(),
       );
-      return id;
-    } on Exception catch (e) {
-      throw LocalDatabaseFailure(
-        'Failed To Add New Application Type In Database ${e.toString()}',
-      );
-    }
+    }, fallbackMessage: 'Failed to add new application type in database.');
   }
 
   Future<bool> updateApplicationType({
     required ApplicationTypeModel applicationTypeModel,
-  }) async {
-    if (applicationTypeModel.applicationTypeId == null) {
-      throw LocalDatabaseFailure(
-        'No Cannot Update Application Type Without applicationTypeId',
-      );
-    }
-    try {
+  }) {
+    return _guard(() async {
+      final id = applicationTypeModel.applicationTypeId;
+      if (id == null) {
+        throw const DatabaseQueryException(
+          'Cannot update application type without applicationTypeId.',
+        );
+      }
+
       final db = await appDatabase.database;
-      final result = await db.update(
+      final rowsUpdated = await db.update(
         ApplicationTypeTable.tableName,
         applicationTypeModel.toMap(),
         where: '${ApplicationTypeTable.colId} = ?',
-        whereArgs: [applicationTypeModel.applicationTypeId],
+        whereArgs: [id],
       );
-      if (result == 0) {
-        throw NotFoundFailure('Don\'t Found Application Type To Update Data');
+
+      if (rowsUpdated == 0) {
+        throw RecordNotFoundException(
+          'Application type with ID $id not found to update.',
+        );
       }
+
       return true;
-    } catch (e) {
-      throw LocalDatabaseFailure(
-        'Failed To Update Application Type ${e.toString()}',
-      );
-    }
+    }, fallbackMessage: 'Failed to update application type.');
   }
 }

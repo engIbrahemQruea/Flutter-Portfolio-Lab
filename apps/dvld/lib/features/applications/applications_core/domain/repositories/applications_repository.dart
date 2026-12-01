@@ -1,5 +1,5 @@
 import 'package:dartz/dartz.dart';
-import 'package:dvld/core/error/failure.dart';
+import 'package:dvld/core/error/error_handler.dart';
 import 'package:dvld/features/applications/applications_core/domain/entities/application_entity.dart';
 
 abstract class ApplicationsRepository {

@@ -12,37 +12,53 @@ class TakeTestInfo extends StatefulWidget {
 }
 
 class _TakeTestInfoState extends State<TakeTestInfo> {
-  final TextEditingController _notesController = TextEditingController();
+  late final TextEditingController _notesController;
 
   @override
   void initState() {
     super.initState();
-    _notesController.text = context.read<TakeTestCubit>().state.notes ?? "";
+    final initialNotes = context.read<TakeTestCubit>().state.notes ?? '';
+    _notesController = TextEditingController(text: initialNotes);
   }
 
   @override
-  dispose() {
+  void dispose() {
     _notesController.dispose();
     super.dispose();
   }
 
+  void _syncNotesIfExternalChange(String? stateNotes) {
+    final targetText = stateNotes ?? '';
+    if (_notesController.text == targetText) return;
+
+    _notesController.value = TextEditingValue(
+      text: targetText,
+      selection: TextSelection.collapsed(offset: targetText.length),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Column(
-      spacing: 16,
-      children: [
-        BlocBuilderResultRowWidget(),
+    final cubit = context.read<TakeTestCubit>();
 
-        AppTextField(
-          label: 'Notes',
-          hintText: 'Enter notes here...',
-          maxLines: 2,
-          maxLength: 200,
-          controller: _notesController,
-          onChanged: (value) =>
-              context.read<TakeTestCubit>().onChangeNotes(value),
-        ),
-      ],
+    return BlocListener<TakeTestCubit, TakeTestCubitState>(
+      listenWhen: (previous, current) => previous.notes != current.notes,
+      listener: (context, state) => _syncNotesIfExternalChange(state.notes),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 16,
+        children: [
+          const BlocBuilderResultRowWidget(),
+          AppTextField(
+            label: 'Notes',
+            hintText: 'Enter notes here...',
+            maxLines: 2,
+            maxLength: 200,
+            controller: _notesController,
+            onChanged: cubit.onChangeNotes,
+          ),
+        ],
+      ),
     );
   }
 }

@@ -1,5 +1,5 @@
 import 'package:dartz/dartz.dart';
-import 'package:dvld/core/error/failure.dart';
+import 'package:dvld/core/error/error_handler.dart';
 import 'package:dvld/features/people/domain/entities/people_entity.dart';
 import 'package:dvld/features/people/domain/usecases/get_country_name_by_id_use_case.dart';
 import 'package:dvld/features/people/domain/usecases/get_info_by_id_use_case.dart';

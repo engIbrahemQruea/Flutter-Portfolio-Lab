@@ -1,4 +1,6 @@
 import 'package:dvld/core/routing/routing.dart';
+import 'package:dvld/core/theming/app_semantic_colors.dart';
+import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/features/licenses/licenses_core/ui/control_widgets/license_history_widgets/ui/logic/driver_licenses_history_control_cubit/driver_licenses_history_control_cubit.dart';
 import 'package:dvld/features/licenses/licenses_core/ui/control_widgets/license_history_widgets/ui/widgets/international_licenses_tab.dart';
 import 'package:dvld/features/licenses/licenses_core/ui/control_widgets/license_history_widgets/ui/widgets/local_licenses_tab.dart';
@@ -18,6 +20,8 @@ class _DriverLicensesHistoryControlState
     with TickerProviderStateMixin {
   late final TabController _tabController;
 
+  static const double _tabViewHeight = 350;
+
   @override
   void initState() {
     super.initState();
@@ -32,49 +36,97 @@ class _DriverLicensesHistoryControlState
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final semantic =
+        Theme.of(context).extension<AppSemanticColors>() ??
+        AppSemanticColors.light;
+
     return BlocBuilder<
       DriverLicensesHistoryControlCubit,
       DriverLicensesHistoryControlCubitState
     >(
       builder: (context, state) {
+        final (localCountLabel, internationalCountLabel) = switch (state) {
+          DriverLicensesHistoryControlCubitLoaded(
+            :final localLicenseCount,
+            :final internationalLicenseCount,
+          ) =>
+            (' ($localLicenseCount)', ' ($internationalLicenseCount)'),
+          _ => ('', ''),
+        };
+
         return Card(
+          elevation: 2,
+          color: colorScheme.surfaceContainerLow,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: colorScheme.outlineVariant, width: 0.8),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: const EdgeInsets.only(left: 16, top: 5, bottom: 8),
-                child: Text(
-                  'License History',
-                  style: Theme.of(context).textTheme.titleMedium,
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 8),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.history_edu_outlined,
+                      size: 20,
+                      color: colorScheme.primary,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      'License History',
+                      style: AppTextStyles.titleMedium(context),
+                    ),
+                  ],
                 ),
               ),
               TabBar(
                 controller: _tabController,
+                labelStyle: AppTextStyles.labelLarge(context),
+                unselectedLabelStyle: AppTextStyles.bodyMedium(context),
                 tabs: [
-                  Tab(
-                    text: state is DriverLicensesHistoryControlCubitLoaded
-                        ? 'Local Licenses (${state.localLicenseCount})'
-                        : 'Local Licenses',
-                  ),
-                  Tab(
-                    text: state is DriverLicensesHistoryControlCubitLoaded
-                        ? 'International Licenses (${state.internationalLicenseCount})'
-                        : 'International Licenses',
-                  ),
+                  Tab(text: 'Local Licenses$localCountLabel'),
+                  Tab(text: 'International Licenses$internationalCountLabel'),
                 ],
               ),
               SizedBox(
-                height: 350,
+                height: _tabViewHeight,
                 child: switch (state) {
-                  DriverLicensesHistoryControlCubitLoading() => const Center(
-                    child: CircularProgressIndicator(),
+                  DriverLicensesHistoryControlCubitLoading() => Center(
+                    child: CircularProgressIndicator(
+                      color: colorScheme.primary,
+                    ),
                   ),
                   DriverLicensesHistoryControlCubitFailure(
                     :final failureMessage,
                   ) =>
-                    Center(child: Text(failureMessage)),
+                    Center(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Text(
+                          failureMessage,
+                          textAlign: TextAlign.center,
+                          style: AppTextStyles.bodyMedium(context).copyWith(
+                            color: semantic.error,
+                          ),
+                        ),
+                      ),
+                    ),
                   DriverLicensesHistoryControlCubitEmpty(:final message) =>
-                    Center(child: Text(message)),
+                    Center(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Text(
+                          message,
+                          textAlign: TextAlign.center,
+                          style: AppTextStyles.bodyMedium(context).copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ),
                   DriverLicensesHistoryControlCubitLoaded(
                     :final localLicenses,
                     :final internationalLicenses,
@@ -83,24 +135,37 @@ class _DriverLicensesHistoryControlState
                       controller: _tabController,
                       children: [
                         LocalLicensesTab(
+                          key: const PageStorageKey<String>(
+                            'local_licenses_tab',
+                          ),
                           licenses: localLicenses,
                           onShowLicenseInfo: (licenseID) async {
                             await context.pushNamed<bool>(
                               DRoutes.showLicenseInfoScreen,
                               queryParameters: {
-                                'localDrLiApplicationId': 0.toString(),
+                                'localDrLiApplicationId': '0',
                                 'licenseId': licenseID.toString(),
                               },
                             );
                           },
                         ),
                         InternationalLicensesTab(
+                          key: const PageStorageKey<String>(
+                            'international_licenses_tab',
+                          ),
                           licenses: internationalLicenses,
                           onShowInternationalInfo: (internationalLicenseId) {},
                         ),
                       ],
                     ),
-                  _ => const Center(child: Text('Please wait Loading...')),
+                  _ => Center(
+                    child: Text(
+                      'Select a person to view license history',
+                      style: AppTextStyles.bodyMedium(context).copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
                 },
               ),
             ],

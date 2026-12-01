@@ -8,6 +8,21 @@ class UserIDTextForm extends StatelessWidget {
 
   final TextEditingController? controller;
 
+  static const double _fieldWidth = 250;
+
+  void _syncControllerText(int? userId) {
+    final activeController = controller;
+    if (activeController == null) return;
+
+    final nextText = userId?.toString() ?? '';
+    if (activeController.text != nextText) {
+      activeController.value = TextEditingValue(
+        text: nextText,
+        selection: TextSelection.collapsed(offset: nextText.length),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<AddUpdateUserFormCubit, AddUpdateUserFormCubitState>(
@@ -15,17 +30,16 @@ class UserIDTextForm extends StatelessWidget {
           previous.userId != current.userId ||
           previous.screenStatusMode != current.screenStatusMode,
       builder: (context, state) {
+        _syncControllerText(state.userId);
+
         return SizedBox(
-          width: 250,
+          width: _fieldWidth,
           child: AppTextField(
             label: 'User ID',
-            // key: ValueKey(state.userId),
-            // initialValue: state.userId != null
-            //     ? state.userId.toString()
-            //     : 'N/A',
             controller: controller,
             isReadOnly: true,
-            hintText: 'Auto Generated ID',
+            prefixIcon: Icons.badge_outlined,
+            hintText: state.isEditMode ? 'User ID' : 'Auto Generated ID',
           ),
         );
       },

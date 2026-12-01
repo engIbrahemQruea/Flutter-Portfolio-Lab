@@ -1,4 +1,5 @@
-// ignore_for_file: public_member_api_docs, sort_constructors_first
+import 'package:dvld/core/theming/app_semantic_colors.dart';
+import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:flutter/material.dart';
 
 class StatusPillWidget extends StatelessWidget {
@@ -9,19 +10,28 @@ class StatusPillWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final semantic =
+        Theme.of(context).extension<AppSemanticColors>() ??
+        AppSemanticColors.light;
+
+    final accentColor = ok ? semantic.success : colorScheme.onSurfaceVariant;
+
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: ok ? Color(0xFFE7F8EE) : Color(0xFFF1F2F7),
+        color: accentColor.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: accentColor.withValues(alpha: 0.35),
+          width: 0.8,
+        ),
       ),
       child: Text(
         text,
-        style: TextStyle(
-          fontSize: 10.5,
-          fontWeight: FontWeight.w700,
-          color: ok ? Color(0xFF1E9E5A) : Color(0xFF7A7F93),
-        ),
+        style: AppTextStyles.labelSmall(
+          context,
+        ).copyWith(color: accentColor, fontWeight: FontWeight.w700),
       ),
     );
   }

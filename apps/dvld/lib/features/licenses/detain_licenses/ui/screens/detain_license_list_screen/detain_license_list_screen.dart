@@ -1,4 +1,5 @@
 import 'package:dvld/core/routing/routing.dart';
+import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/features/licenses/detain_licenses/domain/entities/read_entity/detain_license_item_entity.dart';
 import 'package:dvld/features/licenses/detain_licenses/ui/screens/detain_license_list_screen/logic/detained_licenses_list_cubit/detained_licenses_list_cubit.dart';
 import 'package:dvld/features/licenses/detain_licenses/ui/screens/detain_license_list_screen/widgets/detained_licenses_list_enums.dart';
@@ -10,11 +11,32 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 class DetainLicenseListScreen extends StatelessWidget {
   const DetainLicenseListScreen({super.key});
 
+  Future<void> _openAndRefreshOnSuccess(
+    BuildContext context,
+    DetainedLicensesListCubit cubit,
+    String routeName, {
+    Map<String, String> queryParameters = const {},
+  }) async {
+    final result = await context.pushNamed<bool>(
+      routeName,
+      queryParameters: queryParameters,
+    );
+    if (result == true && context.mounted) {
+      cubit.refresh();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final listCubit = context.read<DetainedLicensesListCubit>();
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Manage Detain License'),
+        title: Text(
+          'Manage Detain License',
+          style: AppTextStyles.titleLarge(context),
+        ),
         centerTitle: true,
       ),
       body: SafeArea(
@@ -23,95 +45,112 @@ class DetainLicenseListScreen extends StatelessWidget {
               DetainedLicensesListCubit,
               DetainedLicensesListCubitState
             >(
-              builder: (context, state) => switch (state) {
-                DetainedLicensesListCubitLoading() => const Center(
-                  child: CircularProgressIndicator(),
-                ),
-                DetainedLicensesListCubitFailure(:final message) => Center(
-                  child: Text(message),
-                ),
-                DetainedLicensesListCubitLoaded() => Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: DetainedListFilterBar(
-                        column: state.filterColumn,
-                        textValue: state.textValue,
-                        boolValue: state.boolValue,
-                        onColumnChanged: (c) => context
-                            .read<DetainedLicensesListCubit>()
-                            .changeColumn(c),
-                        onTextChanged: (v) => context
-                            .read<DetainedLicensesListCubit>()
-                            .changeTextValue(v),
-                        onBoolChanged: (v) => context
-                            .read<DetainedLicensesListCubit>()
-                            .changeBoolValue(v),
-                      ),
+              builder: (context, state) {
+                return switch (state) {
+                  DetainedLicensesListCubitLoading() => Center(
+                    child: CircularProgressIndicator(
+                      color: colorScheme.primary,
                     ),
-                    Padding(
+                  ),
+                  DetainedLicensesListCubitFailure(:final message) => Center(
+                    child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            'Total Records: ${state.recordsCount}',
-                            style: const TextStyle(
-                              fontSize: 16,
-                              color: Colors.grey,
-                            ),
-                          ),
-                          Row(
-                            children: [
-                              FilledButton.icon(
-                                onPressed: () async {
-                                  final result = await context.pushNamed<bool>(
-                                    DRoutes.detainLicenseScreen,
-                                  );
-                                  if (result != false || !context.mounted) {
-                                    context
-                                        .read<DetainedLicensesListCubit>()
-                                        .refresh();
-                                  }
-                                },
-                                icon: const Icon(Icons.lock_outline, size: 18),
-                                label: const Text(' Detain License'),
-                              ),
-                              const SizedBox(width: 8),
-                              OutlinedButton.icon(
-                                onPressed: () async {
-                                  final result = await context.pushNamed<bool>(
-                                    DRoutes.releaseDetainedLicenseScreen,
-                                  );
-                                  if (result != false || !context.mounted) {
-                                    context
-                                        .read<DetainedLicensesListCubit>()
-                                        .refresh();
-                                  }
-                                },
-
-                                icon: const Icon(Icons.lock_open, size: 18),
-                                label: const Text(' Release License'),
-                              ),
-                            ],
-                          ),
-                        ],
+                      child: Text(
+                        message,
+                        textAlign: TextAlign.center,
+                        style: AppTextStyles.bodyMedium(
+                          context,
+                        ).copyWith(color: colorScheme.error),
                       ),
                     ),
-                    Expanded(
-                      child: state.filtered.isEmpty
-                          ? const Center(
-                              child: Text(' No records found for filter'),
-                            )
-                          : DetainedTable(
-                              entries: state.filtered,
-                              onAction: (entry, action) =>
-                                  _onRowAction(context, entry, action),
+                  ),
+                  DetainedLicensesListCubitLoaded() => Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: DetainedListFilterBar(
+                          column: state.filterColumn,
+                          textValue: state.textValue,
+                          boolValue: state.boolValue,
+                          onColumnChanged: listCubit.changeColumn,
+                          onTextChanged: listCubit.changeTextValue,
+                          onBoolChanged: listCubit.changeBoolValue,
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          runSpacing: 8,
+                          spacing: 12,
+                          children: [
+                            Text(
+                              'Total Records: ${state.recordsCount}',
+                              style: AppTextStyles.bodyLarge(context).copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
-                    ),
-                  ],
-                ),
-                _ => const SizedBox.shrink(),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                FilledButton.icon(
+                                  onPressed: () => _openAndRefreshOnSuccess(
+                                    context,
+                                    listCubit,
+                                    DRoutes.detainLicenseScreen,
+                                  ),
+                                  icon: const Icon(
+                                    Icons.lock_outline,
+                                    size: 18,
+                                  ),
+                                  label: const Text('Detain License'),
+                                ),
+                                OutlinedButton.icon(
+                                  onPressed: () => _openAndRefreshOnSuccess(
+                                    context,
+                                    listCubit,
+                                    DRoutes.releaseDetainedLicenseScreen,
+                                  ),
+                                  icon: const Icon(Icons.lock_open, size: 18),
+                                  label: const Text('Release License'),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Expanded(
+                        child: state.filtered.isEmpty
+                            ? Center(
+                                child: Text(
+                                  'No records found for filter',
+                                  style: AppTextStyles.bodyMedium(context)
+                                      .copyWith(
+                                        color: colorScheme.onSurfaceVariant,
+                                      ),
+                                ),
+                              )
+                            : DetainedTable(
+                                key: const PageStorageKey<String>(
+                                  'detained_licenses_table',
+                                ),
+                                entries: state.filtered,
+                                onAction: (entry, action) => _onRowAction(
+                                  context,
+                                  listCubit,
+                                  entry,
+                                  action,
+                                ),
+                              ),
+                      ),
+                    ],
+                  ),
+                  _ => const SizedBox.shrink(),
+                };
               },
             ),
       ),
@@ -120,6 +159,7 @@ class DetainLicenseListScreen extends StatelessWidget {
 
   void _onRowAction(
     BuildContext context,
+    DetainedLicensesListCubit cubit,
     DetainLicenseItemEntity entry,
     DetainedRowAction action,
   ) {
@@ -133,7 +173,7 @@ class DetainLicenseListScreen extends StatelessWidget {
         context.pushNamed(
           DRoutes.showLicenseInfoScreen,
           queryParameters: {
-            'localDrLiApplicationId': 0.toString(),
+            'localDrLiApplicationId': '0',
             'licenseId': entry.licenseID.toString(),
           },
         );
@@ -143,16 +183,12 @@ class DetainLicenseListScreen extends StatelessWidget {
           queryParameters: {'personId': entry.personID.toString()},
         );
       case DetainedRowAction.release:
-        context
-            .pushNamed<bool>(
-              DRoutes.releaseDetainedLicenseScreen,
-              queryParameters: {'licenseId': entry.licenseID.toString()},
-            )
-            .then((value) {
-              if (value != false || !context.mounted) {
-                context.read<DetainedLicensesListCubit>().refresh();
-              }
-            });
+        _openAndRefreshOnSuccess(
+          context,
+          cubit,
+          DRoutes.releaseDetainedLicenseScreen,
+          queryParameters: {'licenseId': entry.licenseID.toString()},
+        );
     }
   }
 }

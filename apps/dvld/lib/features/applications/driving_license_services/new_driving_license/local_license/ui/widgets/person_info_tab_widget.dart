@@ -10,32 +10,30 @@ class PersonInfoTabWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final appCubit = context.read<AddUpdateLocalDrLiApplicationScreenCubit>();
     final isFilterEnabled = context.select(
       (AddUpdateLocalDrLiApplicationScreenCubit cubit) =>
           cubit.state.isEditMode,
     );
 
     return SingleChildScrollView(
-      child: Padding(
-        padding: const .symmetric(horizontal: 10),
-        child: Column(
-          crossAxisAlignment: .end,
-          children: [
-            PersonSelector(
-              isFilterEnabled: isFilterEnabled,
-              onPersonSelected: (person) {
-                if (person != null && person.personId != null) {
-                  context
-                      .read<AddUpdateLocalDrLiApplicationScreenCubit>()
-                      .onPersonSelected(personID: person.personId!);
-                }
-              },
-            ),
-            verticalSpace(5),
-            NextButtonWidget(),
-            verticalSpace(20),
-          ],
-        ),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          PersonSelector(
+            isFilterDisabled: isFilterEnabled,
+            onPersonSelected: (person) {
+              final personId = person?.personId;
+              if (personId != null) {
+                appCubit.onPersonSelected(personID: personId);
+              }
+            },
+          ),
+          verticalSpace(8),
+          const NextButtonWidget(),
+          verticalSpace(20),
+        ],
       ),
     );
   }

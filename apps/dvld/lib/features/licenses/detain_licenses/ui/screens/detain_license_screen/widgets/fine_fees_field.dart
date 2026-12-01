@@ -9,29 +9,41 @@ class FineFeesField extends StatelessWidget {
     required this.controller,
     required this.focusNode,
     this.isEnabled = true,
+    this.width = 200,
+    this.textInputAction = TextInputAction.done,
+    this.onFieldSubmitted,
   });
 
   final TextEditingController controller;
   final FocusNode focusNode;
   final bool isEnabled;
+  final double? width;
+  final TextInputAction textInputAction;
+  final ValueChanged<String>? onFieldSubmitted;
 
   @override
   Widget build(BuildContext context) {
+    final field = AppTextField(
+      label: 'Fine Fees',
+      hintText: 'Enter fine fees',
+      controller: controller,
+      focusNode: focusNode,
+      isEnabled: isEnabled,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      textInputAction: textInputAction,
+      onFieldSubmitted: onFieldSubmitted,
+      inputFormatter: [
+        FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}$')),
+      ],
+      validator: ValidationFineFeesField.validate,
+      prefixIcon: Icons.payments_outlined,
+    );
+
+    if (width == null) return field;
+
     return SizedBox(
-      width: 200,
-      child: AppTextField(
-        label: 'Fine Fees',
-        hintText: 'Enter fine fees',
-        controller: controller,
-        focusNode: focusNode,
-        isEnabled: isEnabled,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        inputFormatter: [
-          FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
-        ],
-        validator: ValidationFineFeesField.validate,
-        prefixIcon: Icons.payments_outlined,
-      ),
+      width: width,
+      child: field,
     );
   }
 }

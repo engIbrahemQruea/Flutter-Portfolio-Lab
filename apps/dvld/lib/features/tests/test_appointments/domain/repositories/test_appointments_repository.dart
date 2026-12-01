@@ -1,17 +1,12 @@
 import 'package:dartz/dartz.dart';
-import 'package:dvld/core/error/failure.dart';
+import 'package:dvld/core/error/error_handler.dart';
 import 'package:dvld/features/tests/test_appointments/domain/entities/param/create_schedule_and_retake_test_application_param.dart';
 import 'package:dvld/features/tests/test_appointments/domain/entities/read_entities/test_appointment_item_entity.dart';
 import 'package:dvld/features/tests/test_appointments/domain/entities/test_appointment_entity.dart';
 
-/// Abstract repository contract for the test_appointments feature.
-///
-/// Belongs to the **domain layer** — no external package dependencies.
-/// The implementation lives in
-/// `data/repositories/test_appointments.repository_impl.dart`.
+/// Abstract repository contract for the `test_appointments` feature.
 abstract class TestAppointmentsRepository {
-  // TODO: define only the domain operations this feature actually needs.
-
+  /// Queries
   Future<Either<Failure, TestAppointmentEntity>> getTestAppointmentInfoByID({
     required int testAppointmentID,
   });
@@ -28,12 +23,14 @@ abstract class TestAppointmentsRepository {
     required int localDLApplicationID,
     required int testTypeID,
   });
+
   Future<Either<Failure, List<TestAppointmentEntity>>>
   getApplicationTestAppointmentsPerTestType({
     required int localDLApplicationID,
     required int testTypeID,
   });
 
+  /// Mutations
   Future<Either<Failure, int>> addNewTestAppointment({
     required TestAppointmentEntity testAppointmentEntity,
   });

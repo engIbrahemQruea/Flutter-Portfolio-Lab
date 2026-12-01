@@ -1,6 +1,7 @@
 import 'package:dvld/core/database/app_database.dart';
 import 'package:dvld/core/domain/value_objects/app_ids.dart';
-import 'package:dvld/core/error/failure.dart';
+import 'package:dvld/core/error/database_error_mapper.dart';
+import 'package:dvld/core/error/error_handler.dart';
 import 'package:dvld/features/applications/application_types/application_types_helper/enum_application_types.dart';
 import 'package:dvld/features/applications/applications_core/data/data_sources/application_table.dart';
 import 'package:dvld/features/applications/applications_core/data/models/application_model.dart';
@@ -19,24 +20,33 @@ class TestAppointmentLocalDataSourceImpl
 
   final AppDatabase _database;
 
-  @override
-  Future<int> addNewTestAppointment({
-    required TestAppointmentModel testAppointmentModel,
+  Future<T> _guard<T>(
+    Future<T> Function() action, {
+    required String fallbackMessage,
   }) async {
     try {
-      final db = await _database.database;
-      return await db.insert(
-        TestAppointmentsTable.tableName,
-        testAppointmentModel.toMap(),
-      );
-    } catch (e) {
-      throw LocalDataException('Failed to add new test appointment: $e');
+      return await action();
+    } catch (error) {
+      throw DatabaseErrorMapper.map(error, fallbackMessage: fallbackMessage);
     }
   }
 
   @override
-  Future<List<TestAppointmentItemModel>> getAllTestAppointments() async {
-    try {
+  Future<int> addNewTestAppointment({
+    required TestAppointmentModel testAppointmentModel,
+  }) {
+    return _guard(() async {
+      final db = await _database.database;
+      return db.insert(
+        TestAppointmentsTable.tableName,
+        testAppointmentModel.toMap(),
+      );
+    }, fallbackMessage: 'Failed to add new test appointment.');
+  }
+
+  @override
+  Future<List<TestAppointmentItemModel>> getAllTestAppointments() {
+    return _guard(() async {
       final db = await _database.database;
       final results = await db.query(
         TestAppointmentsViewTable.viewName,
@@ -44,40 +54,38 @@ class TestAppointmentLocalDataSourceImpl
       );
 
       return results.map(TestAppointmentItemModel.fromMap).toList();
-    } catch (e) {
-      throw LocalDataException('Failed to fetch all test appointments: $e');
-    }
+    }, fallbackMessage: 'Failed to fetch all test appointments.');
   }
 
   @override
   Future<List<TestAppointmentModel>> getApplicationTestAppointmentsPerTestType({
     required int localDLApplicationID,
     required int testTypeID,
-  }) async {
-    try {
-      final db = await _database.database;
-      final results = await db.query(
-        TestAppointmentsTable.tableName,
-        where:
-            '${TestAppointmentsTable.colLocalDrivingLicenseApplicationID} = ? AND ${TestAppointmentsTable.colTestTypeID} = ?',
-        whereArgs: [localDLApplicationID, testTypeID],
-        orderBy: '${TestAppointmentsTable.colTestAppointmentID} DESC',
-      );
+  }) {
+    return _guard(
+      () async {
+        final db = await _database.database;
+        final results = await db.query(
+          TestAppointmentsTable.tableName,
+          where:
+              '${TestAppointmentsTable.colLocalDrivingLicenseApplicationID} = ? AND ${TestAppointmentsTable.colTestTypeID} = ?',
+          whereArgs: [localDLApplicationID, testTypeID],
+          orderBy: '${TestAppointmentsTable.colTestAppointmentID} DESC',
+        );
 
-      return results.map(TestAppointmentModel.fromMap).toList();
-    } catch (e) {
-      throw LocalDataException(
-        'Failed to fetch application test appointments per test type: $e',
-      );
-    }
+        return results.map(TestAppointmentModel.fromMap).toList();
+      },
+      fallbackMessage:
+          'Failed to fetch application test appointments per test type.',
+    );
   }
 
   @override
   Future<TestAppointmentModel> getLastTestAppointment({
     required int localDLApplicationID,
     required int testTypeID,
-  }) async {
-    try {
+  }) {
+    return _guard(() async {
       final db = await _database.database;
       final results = await db.query(
         TestAppointmentsTable.tableName,
@@ -88,69 +96,71 @@ class TestAppointmentLocalDataSourceImpl
         limit: 1,
       );
 
-      return TestAppointmentModel.fromMap(results.first);
-    } catch (e) {
-      throw LocalDataException('Failed to fetch last test appointment: $e');
-    }
+      final firstRow = results.firstOrNull;
+      if (firstRow == null) {
+        throw const RecordNotFoundException('No test appointment found.');
+      }
+
+      return TestAppointmentModel.fromMap(firstRow);
+    }, fallbackMessage: 'Failed to fetch last test appointment.');
   }
 
   @override
   Future<bool> isThereAnActiveScheduledTest({
     required int localDLApplicationID,
     required int testTypeID,
-  }) async {
-    try {
-      final db = await _database.database;
-      final result = await db.rawQuery(
-        TestAppointmentQuery.isThereAnActiveScheduledTestQuery,
-        [localDLApplicationID, testTypeID],
-      );
+  }) {
+    return _guard(
+      () async {
+        final db = await _database.database;
+        final result = await db.rawQuery(
+          TestAppointmentQuery.isThereAnActiveScheduledTestQuery,
+          [localDLApplicationID, testTypeID],
+        );
 
-      return result.isNotEmpty;
-    } catch (e) {
-      throw LocalDataException(
-        'Failed to check if there is an active scheduled test: $e',
-      );
-    }
+        return result.isNotEmpty;
+      },
+      fallbackMessage: 'Failed to check if there is an active scheduled test.',
+    );
   }
 
   @override
   Future<TestAppointmentModel> getTestAppointmentInfoByID({
     required int testAppointmentID,
-  }) async {
-    try {
+  }) {
+    return _guard(() async {
       final db = await _database.database;
       final results = await db.query(
         TestAppointmentsTable.tableName,
         where: '${TestAppointmentsTable.colTestAppointmentID} = ?',
         whereArgs: [testAppointmentID],
+        limit: 1,
       );
 
-      return TestAppointmentModel.fromMap(results.first);
-    } catch (e) {
-      throw LocalDataException(
-        'Failed to fetch test appointment info by ID: $e',
-      );
-    }
+      final firstRow = results.firstOrNull;
+      if (firstRow == null) {
+        throw const RecordNotFoundException(
+          'Test appointment with the given ID not found.',
+        );
+      }
+
+      return TestAppointmentModel.fromMap(firstRow);
+    }, fallbackMessage: 'Failed to fetch test appointment info by ID.');
   }
 
   @override
   Future<int> updateTestAppointment({
     required TestAppointmentModel testAppointmentModel,
-  }) async {
-    try {
+  }) {
+    return _guard(() async {
       final db = await _database.database;
-      final rowsAffected = await db.update(
+      return db.update(
         TestAppointmentsTable.tableName,
         testAppointmentModel.toMap(),
         where: '${TestAppointmentsTable.colTestAppointmentID} = ?',
         whereArgs: [testAppointmentModel.testAppointmentID],
       );
-
-      return rowsAffected;
-    } catch (e) {
-      throw LocalDataException('Failed to update test appointment: $e');
-    }
+    }, fallbackMessage: 'Failed to update test appointment.');
   }
 
   @override
@@ -158,76 +168,78 @@ class TestAppointmentLocalDataSourceImpl
     required int testAppointmentID,
     required int currentUserId,
     required DateTime date,
-  }) async {
-    try {
+  }) {
+    return _guard(() async {
       final db = await _database.database;
       final rowsAffected = await db.rawUpdate(
         TestAppointmentQuery.updateSpecialTestAppointmentQuery,
-        [testAppointmentID, currentUserId, date],
+        [testAppointmentID, currentUserId, date.toIso8601String()],
       );
 
       return rowsAffected > 0;
-    } catch (e) {
-      throw LocalDataException('Failed to update special test appointment: $e');
-    }
+    }, fallbackMessage: 'Failed to update special test appointment.');
   }
 
   @override
   Future<int> createScheduleAndRetakeApplicationTestAppointment({
     required CreateScheduleAndRetakeTestApplicationParams createdTestAppParams,
-  }) async {
-    try {
-      final db = await _database.database;
+  }) {
+    return _guard(
+      () async {
+        final db = await _database.database;
 
-      return await db.transaction<int>((txn) async {
-        final now = DateTime.now();
+        return db.transaction<int>((txn) async {
+          final now = DateTime.now();
 
-        final applicationModel = ApplicationModel(
-          applicantPersonId: createdTestAppParams.personID,
-          applicationDate: now,
-          applicationTypeId: EnumApplicationTypes.retakeTest.value,
-          applicationStatus: ApplicationStatus.completed,
-          lastStatusDate: now,
-          paidFees: createdTestAppParams.paidFees,
-          createdByUserId: createdTestAppParams.currentUserId,
-        );
+          final applicationModel = ApplicationModel(
+            applicantPersonId: createdTestAppParams.personID,
+            applicationDate: now,
+            applicationTypeId: EnumApplicationTypes.retakeTest.value,
+            applicationStatus: ApplicationStatus.completed,
+            lastStatusDate: now,
+            paidFees: createdTestAppParams.paidFees,
+            createdByUserId: createdTestAppParams.currentUserId,
+          );
 
-        final newApplicationID = await txn.insert(
-          ApplicationTable.tableName,
-          applicationModel.toMap(),
-        );
+          final newApplicationID = await txn.insert(
+            ApplicationTable.tableName,
+            applicationModel.toMap(),
+          );
 
-        if (newApplicationID <= 0) {
-          throw StateError('Failed to create retake application.');
-        }
+          if (newApplicationID <= 0) {
+            throw const DatabaseQueryException(
+              'Failed to create retake application.',
+            );
+          }
 
-        final testAppModel = TestAppointmentModel(
-          appointmentDate: createdTestAppParams.selectedDate,
-          paidFees: createdTestAppParams.testFees,
-          isLocked: false,
-          testTypeID: TestTypeId(createdTestAppParams.testTypeID),
-          localDrLiApplicationID: LocalLicenseAppId(
-            createdTestAppParams.localDLApplicationID,
-          ),
-          createdByUserID: UserId(createdTestAppParams.currentUserId),
-          retakeTestApplicationID: RetakeTestApplicationId(newApplicationID),
-        );
+          final testAppModel = TestAppointmentModel(
+            appointmentDate: createdTestAppParams.selectedDate,
+            paidFees: createdTestAppParams.testFees,
+            isLocked: false,
+            testTypeID: TestTypeId(createdTestAppParams.testTypeID),
+            localDrLiApplicationID: LocalLicenseAppId(
+              createdTestAppParams.localDLApplicationID,
+            ),
+            createdByUserID: UserId(createdTestAppParams.currentUserId),
+            retakeTestApplicationID: RetakeTestApplicationId(newApplicationID),
+          );
 
-        final newTestAppID = await txn.insert(
-          TestAppointmentsTable.tableName,
-          testAppModel.toMap(),
-        );
+          final newTestAppID = await txn.insert(
+            TestAppointmentsTable.tableName,
+            testAppModel.toMap(),
+          );
 
-        if (newTestAppID <= 0) {
-          throw StateError('Failed to create test appointment.');
-        }
+          if (newTestAppID <= 0) {
+            throw const DatabaseQueryException(
+              'Failed to create test appointment.',
+            );
+          }
 
-        return newApplicationID;
-      });
-    } catch (e) {
-      throw LocalDataException(
-        'Failed to create schedule and retake application test appointment: $e',
-      );
-    }
+          return newApplicationID;
+        });
+      },
+      fallbackMessage:
+          'Failed to create schedule and retake application test appointment.',
+    );
   }
 }

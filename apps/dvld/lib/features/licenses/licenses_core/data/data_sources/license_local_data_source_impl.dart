@@ -1,5 +1,6 @@
 import 'package:dvld/core/database/app_database.dart';
-import 'package:dvld/core/error/failure.dart';
+import 'package:dvld/core/error/database_error_mapper.dart';
+import 'package:dvld/core/error/error_handler.dart';
 import 'package:dvld/features/licenses/licenses_core/data/data_sources/license_local_data_source.dart';
 import 'package:dvld/features/licenses/licenses_core/data/data_sources/license_query.dart';
 import 'package:dvld/features/licenses/licenses_core/data/data_sources/license_table.dart';
@@ -8,23 +9,32 @@ import 'package:dvld/features/licenses/licenses_core/data/models/license_model.d
 import 'package:sqflite/sqflite.dart';
 
 class LicenseLocalDataSourceImpl extends LicenseLocalDataSource {
-  final AppDatabase _appDatabase;
-
   LicenseLocalDataSourceImpl(this._appDatabase);
 
-  @override
-  Future<int> addNewLicense({required LicenseModel licenseModel}) async {
+  final AppDatabase _appDatabase;
+
+  Future<T> _guard<T>(
+    Future<T> Function() action, {
+    required String fallbackMessage,
+  }) async {
     try {
-      final db = await _appDatabase.database;
-      return await db.insert(LicenseTable.tableName, licenseModel.toMap());
-    } catch (e) {
-      throw LocalDataException('Failed to add new license: $e');
+      return await action();
+    } catch (error) {
+      throw DatabaseErrorMapper.map(error, fallbackMessage: fallbackMessage);
     }
   }
 
   @override
-  Future<bool> deactivateLicense({required int licenseId}) async {
-    try {
+  Future<int> addNewLicense({required LicenseModel licenseModel}) {
+    return _guard(() async {
+      final db = await _appDatabase.database;
+      return db.insert(LicenseTable.tableName, licenseModel.toMap());
+    }, fallbackMessage: 'Failed to add new license.');
+  }
+
+  @override
+  Future<bool> deactivateLicense({required int licenseId}) {
+    return _guard(() async {
       final db = await _appDatabase.database;
       final rowsAffected = await db.update(
         LicenseTable.tableName,
@@ -33,129 +43,123 @@ class LicenseLocalDataSourceImpl extends LicenseLocalDataSource {
         whereArgs: [licenseId],
       );
       return rowsAffected > 0;
-    } catch (e) {
-      throw LocalDataException('Failed to deactivate license: $e');
-    }
+    }, fallbackMessage: 'Failed to deactivate license.');
   }
 
   @override
   Future<int?> fetchActiveLicenseIDByPersonId({
     required int personId,
     required int licenseClassId,
-  }) async {
-    try {
+  }) {
+    return _guard(() async {
       final db = await _appDatabase.database;
       final result = await db.rawQuery(
         LicenseQuery.isActiveLicenseIDByPersonIdQuery,
         [licenseClassId, personId],
       );
       return Sqflite.firstIntValue(result);
-    } catch (e) {
-      throw LocalDataException('Failed to fetch active license ID: $e');
-    }
+    }, fallbackMessage: 'Failed to fetch active license ID.');
   }
 
   @override
-  Future<List<LicenseModel>> fetchAllLicenses() async {
-    try {
+  Future<List<LicenseModel>> fetchAllLicenses() {
+    return _guard(() async {
       final db = await _appDatabase.database;
       final result = await db.query(LicenseTable.tableName);
       return result.map(LicenseModel.fromMap).toList();
-    } catch (e) {
-      throw LocalDataException('Failed to fetch all licenses: $e');
-    }
+    }, fallbackMessage: 'Failed to fetch all licenses.');
   }
 
   @override
   Future<List<LicenseModel>> fetchDriverLicenseInfoByDriverId({
     required int driverId,
-  }) async {
-    try {
+  }) {
+    return _guard(() async {
       final db = await _appDatabase.database;
       final result = await db.rawQuery(
         LicenseQuery.getActiveLicenseIDByDriverIdQuery,
         [driverId],
       );
 
-      if (result.isNotEmpty) {
-        return result.map(LicenseModel.fromMap).toList();
-      } else {
-        throw LocalDataException('License not found for driver ID: $driverId');
+      if (result.isEmpty) {
+        throw RecordNotFoundException(
+          'License not found for driver ID: $driverId',
+        );
       }
-    } catch (e) {
-      throw LocalDataException('Failed to fetch license info by driver ID: $e');
-    }
+
+      return result.map(LicenseModel.fromMap).toList();
+    }, fallbackMessage: 'Failed to fetch license info by driver ID.');
   }
 
   @override
-  Future<LicenseModel> fetchLicenseInfoById({required int licenseId}) async {
-    try {
+  Future<LicenseModel> fetchLicenseInfoById({required int licenseId}) {
+    return _guard(() async {
       final db = await _appDatabase.database;
       final result = await db.query(
         LicenseTable.tableName,
         where: '${LicenseTable.colId} = ?',
         whereArgs: [licenseId],
+        limit: 1,
       );
 
-      if (result.isNotEmpty) {
-        return LicenseModel.fromMap(result.first);
-      } else {
-        throw LocalDataException('License not found for ID: $licenseId');
+      final firstRow = result.firstOrNull;
+      if (firstRow == null) {
+        throw RecordNotFoundException('License not found for ID: $licenseId');
       }
-    } catch (e) {
-      throw LocalDataException('Failed to fetch license info by ID: $e');
-    }
+
+      return LicenseModel.fromMap(firstRow);
+    }, fallbackMessage: 'Failed to fetch license info by ID.');
   }
 
   @override
-  Future<int?> fetchLicenseIdByLocalAppId(int localDLAppId) async {
-    try {
+  Future<int?> fetchLicenseIdByLocalAppId(int localDLAppId) {
+    return _guard(() async {
       final db = await _appDatabase.database;
       final result = await db.rawQuery(
         LicenseQuery.getLicenseIdByLocalDLApplicationIdQuery,
         [localDLAppId],
       );
       return Sqflite.firstIntValue(result);
-    } catch (e) {
-      throw LocalDataException(
-        'Failed to fetch license ID by local app ID: $e',
-      );
-    }
+    }, fallbackMessage: 'Failed to fetch license ID by local app ID.');
   }
 
   @override
   Future<LicenseDetailsModel> fetchLicenseDetailsInfoById({
     required int licenseId,
-  }) async {
-    try {
+  }) {
+    return _guard(() async {
       final db = await _appDatabase.database;
       final result = await db.rawQuery(LicenseQuery.getLicenseInfoByIdQuery, [
         licenseId,
       ]);
 
-      if (result.isNotEmpty) {
-        return LicenseDetailsModel.fromMap(result.first);
-      } else {
-        throw LocalDataException('License not found for ID: $licenseId');
+      final firstRow = result.firstOrNull;
+      if (firstRow == null) {
+        throw RecordNotFoundException('License not found for ID: $licenseId');
       }
-    } catch (e) {
-      throw LocalDataException('Failed to fetch license info by ID: $e');
-    }
+
+      return LicenseDetailsModel.fromMap(firstRow);
+    }, fallbackMessage: 'Failed to fetch license details info by ID.');
   }
 
   @override
-  Future<bool> updateLicense({required LicenseModel licenseModel}) async {
-    try {
+  Future<bool> updateLicense({required LicenseModel licenseModel}) {
+    return _guard(() async {
+      final id = licenseModel.licenseID;
+      if (id == null) {
+        throw const DatabaseQueryException(
+          'Cannot update license without licenseID.',
+        );
+      }
+
       final db = await _appDatabase.database;
       final rowsAffected = await db.update(
         LicenseTable.tableName,
         licenseModel.toMap(),
         where: '${LicenseTable.colId} = ?',
-        whereArgs: [licenseModel.licenseID],
+        whereArgs: [id],
       );
       return rowsAffected > 0;
-    } catch (e) {
-      throw LocalDataException('Failed to update license: $e');
-    }
+    }, fallbackMessage: 'Failed to update license.');
   }
 }

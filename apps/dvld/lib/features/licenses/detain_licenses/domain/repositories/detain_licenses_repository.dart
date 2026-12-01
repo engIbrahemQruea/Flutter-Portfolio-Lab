@@ -1,5 +1,5 @@
 import 'package:dartz/dartz.dart';
-import 'package:dvld/core/error/failure.dart';
+import 'package:dvld/core/error/error_handler.dart';
 import 'package:dvld/features/licenses/detain_licenses/domain/entities/detain_licenses_entity.dart';
 import 'package:dvld/features/licenses/detain_licenses/domain/entities/read_entity/detain_license_item_entity.dart';
 import 'package:dvld/features/licenses/detain_licenses/domain/entities/read_entity/detain_license_param.dart';

@@ -141,6 +141,7 @@ import 'package:dvld/features/tests/take_test/ui/logic/take_test_cubit/take_test
 import 'package:dvld/features/tests/test_appointments/data/data_sources/test_appointment_local_data_source.dart';
 import 'package:dvld/features/tests/test_appointments/data/data_sources/test_appointment_local_data_source_impl.dart';
 import 'package:dvld/features/tests/test_appointments/data/data_sources/test_appointments_table.dart';
+import 'package:dvld/features/tests/test_appointments/data/data_sources/test_appointments_view_table.dart';
 import 'package:dvld/features/tests/test_appointments/data/repositories_impl/test_appointments_repository_impl.dart';
 import 'package:dvld/features/tests/test_appointments/domain/use_cases/create_schedule_and_retake_test_application_use_case.dart';
 import 'package:dvld/features/tests/test_appointments/domain/use_cases/index_test_appointment_use_case.dart';
@@ -156,26 +157,94 @@ import 'package:dvld/features/tests/tests_core/index_tests_core.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../features/tests/test_appointments/data/data_sources/test_appointments_view_table.dart';
-
+/// Global service locator.
 final getIt = GetIt.instance;
 
+/// Initializes the database and registers all application dependencies.
+/// Call this once during app startup, before runApp().
 Future<void> setupGetIt() async {
   final appDatabase = AppDatabase();
-
-  appDatabase.registerTable(PeopleTable());
-
+  _registerDatabaseTables(appDatabase);
   getIt.registerSingleton<AppDatabase>(appDatabase);
 
-  /// Shared Preferences Helper Class
+  await registerSharedPreferences();
+
+  /// Auth & People
+  registerLoginDependencies();
+  registerPeopleDependencies();
+  registerPeopleFormDependencies();
+  registerPersonDetailsDependencies();
+  registerPersonSelectorDependencies();
+
+  /// Users
+  registerUsersDependencies();
+  registerUserFormDependencies();
+  registerUserDetailsDependencies();
+  registerChangePasswordDependencies();
+
+  /// Applications & Local Licenses
+  registerApplicationsCoreDependencies();
+  registerApplicationTypesDependencies();
+  registerLocalLicenseApplicationDependencies();
+  registerLocalLicenseListDependencies();
+  registerLicenseApplicationInfoWidgetDependencies();
+  registerIssueFirstLicenseDependencies();
+  registerShowLicenseInfoDependencies();
+  registerRenewLicenseDependencies();
+  registerReplaceLicenseDependencies();
+
+  /// Tests
+  registerTestTypesDependencies();
+  registerTestsCoreDependencies();
+  registerTestAppointmentsDependencies();
+  registerScheduleTestDependencies();
+  registerTakeTestDependencies();
+
+  /// Drivers, International & Detained Licenses
+  registerDriversDependencies();
+  registerLicensesCoreDependencies();
+  registerLicenseHistoryControlDependencies();
+  registerPersonLicenseHistoryDependencies();
+  registerInternationalLicenseDependencies();
+  registerNewInternationalLicenseDependencies();
+  registerInternationalLicenseInfoDependencies();
+  registerInternationalLicenseListDependencies();
+  registerDetainLicenseDependencies();
+  registerReleaseDetainedLicenseDependencies();
+  registerDetainedLicenseListDependencies();
+}
+
+/// Registers each database table exactly once.
+void _registerDatabaseTables(AppDatabase appDatabase) {
+  appDatabase.registerTable(PeopleTable());
+  appDatabase.registerTable(UserTable());
+  appDatabase.registerTable(ApplicationTypeTable());
+  appDatabase.registerTable(TestTypeTable());
+  appDatabase.registerTable(LicenseClassTable());
+  appDatabase.registerTable(ApplicationTable());
+  appDatabase.registerTable(LocalDrivingLicenseApplicationTable());
+  appDatabase.registerTable(TestAppointmentsTable());
+  appDatabase.registerTable(TestTable());
+  appDatabase.registerTable(LocalDrivingLicenseApplicationViewTable());
+  appDatabase.registerTable(DriversTable());
+  appDatabase.registerTable(LicenseTable());
+  appDatabase.registerTable(DriversView());
+  appDatabase.registerTable(InternationalLicensesTable());
+  appDatabase.registerTable(TestAppointmentsViewTable());
+  appDatabase.registerTable(DetainedLicensesTable());
+  appDatabase.registerTable(DetainedLicensesView());
+}
+
+Future<void> registerSharedPreferences() async {
   final sharedPreferences = await SharedPreferences.getInstance();
   getIt.registerLazySingleton<SharedPrefHelper>(
     () => SharedPrefHelper(sharedPreferences),
   );
+}
 
-  /// Login Screen
+void registerLoginDependencies() {
   getIt.registerLazySingleton<LoginRepository>(
-    () => LoginRepositoryImpl(getIt()),
+    () => LoginRepositoryImpl(getIt(), getIt()),
   );
   getIt.registerLazySingleton<LoginLocalDataSource>(
     () => LoginLocalDataSource(appDatabase: getIt()),
@@ -184,48 +253,37 @@ Future<void> setupGetIt() async {
   getIt.registerFactory<LoginScreenCubit>(
     () => LoginScreenCubit(getIt(), getIt()),
   );
+}
 
-  /// People Screen
-  getIt.registerLazySingleton<PeopleRepos>(() => PeopleReposImp(getIt()));
+void registerPeopleDependencies() {
   getIt.registerLazySingleton<PeopleLocalDataSource>(
     () => PeopleLocalDataSource(getIt()),
   );
+  getIt.registerLazySingleton<PeopleRepos>(() => PeopleReposImp(getIt()));
+
   getIt.registerLazySingleton(() => GetListPeopleUseCase(getIt()));
   getIt.registerLazySingleton(() => GetPeopleByIdUseCase(getIt()));
   getIt.registerLazySingleton(() => GetPeopleByNationalNoUseCase(getIt()));
   getIt.registerLazySingleton(() => GetPeopleByFirstNameUseCase(getIt()));
   getIt.registerLazySingleton(() => DeletePeopleUseCase(getIt()));
-  getIt.registerLazySingleton<GetAllPeopleCubit>(
+  getIt.registerFactory<GetAllPeopleCubit>(
     () => GetAllPeopleCubit(getIt(), getIt(), getIt(), getIt(), getIt()),
   );
+}
 
-  /// Add Update People Screen
+void registerPeopleFormDependencies() {
   getIt.registerLazySingleton(() => AddPeopleUseCase(getIt()));
   getIt.registerLazySingleton(() => UpdatePeopleUseCase(getIt()));
   getIt.registerLazySingleton(() => GetInfoByIdUseCase(getIt()));
   getIt.registerLazySingleton(() => IsNationalNoExistsUseCase(getIt()));
   getIt.registerLazySingleton(() => GetCountryNameByIdUseCase(getIt()));
 
-  getIt.registerLazySingleton<PeopleReposImp>(() => PeopleReposImp(getIt()));
   getIt.registerFactory<AddUpdateFormCubit>(
     () => AddUpdateFormCubit(getIt(), getIt(), getIt(), getIt(), getIt()),
   );
+}
 
-  /// Person Details Screen
-  getIt.registerFactory<PersonDetailsCubit>(
-    () => PersonDetailsCubit(getIt(), getIt()),
-  );
-
-  /// Person Selector Composition Widget
-  getIt.registerLazySingleton(() => GetInfoByNationalNoUseCase(getIt()));
-  getIt.registerFactory<PersonSelectorCubit>(
-    () => PersonSelectorCubit(getIt(), getIt(), getIt()),
-  );
-
-  /// Manage Users Features/Screens
-
-  appDatabase.registerTable(UserTable());
-
+void registerUsersDependencies() {
   getIt.registerLazySingleton<UserLocalDataSource>(
     () => UserLocalDataSource(getIt()),
   );
@@ -258,23 +316,40 @@ Future<void> setupGetIt() async {
     () =>
         ManageUsersCubit(getIt(), getIt(), getIt(), getIt(), getIt(), getIt()),
   );
+}
 
-  /// Add Update User Screen
+void registerUserFormDependencies() {
   getIt.registerFactory<AddUpdateUserFormCubit>(
     () => AddUpdateUserFormCubit(getIt(), getIt(), getIt(), getIt(), getIt()),
   );
+}
 
-  /// Show Details User Screen
+void registerUserDetailsDependencies() {
   getIt.registerFactory<UserInformationCardCubit>(
     () => UserInformationCardCubit(getIt(), getIt(), getIt()),
   );
+}
 
-  /// Change Password User Screen
+void registerChangePasswordDependencies() {
   getIt.registerFactory<ChangePasswordUserCubit>(
     () => ChangePasswordUserCubit(getIt()),
   );
+}
 
-  /// Feature Applications/Application Core
+void registerPersonDetailsDependencies() {
+  getIt.registerFactory<PersonDetailsCubit>(
+    () => PersonDetailsCubit(getIt(), getIt()),
+  );
+}
+
+void registerPersonSelectorDependencies() {
+  getIt.registerLazySingleton(() => GetInfoByNationalNoUseCase(getIt()));
+  getIt.registerFactory<PersonSelectorCubit>(
+    () => PersonSelectorCubit(getIt(), getIt(), getIt()),
+  );
+}
+
+void registerApplicationsCoreDependencies() {
   getIt.registerLazySingleton<ApplicationsRepository>(
     () => ApplicationsRepositoryImpl(getIt()),
   );
@@ -304,10 +379,9 @@ Future<void> setupGetIt() async {
   getIt.registerLazySingleton(() => SetCompleteApplicationUseCase(getIt()));
 
   getIt.registerLazySingleton(() => DeleteApplicationUseCase(getIt()));
+}
 
-  /// Features Applications/Application Types
-  appDatabase.registerTable(ApplicationTypeTable());
-
+void registerApplicationTypesDependencies() {
   getIt.registerLazySingleton<ApplicationTypesRepository>(
     () => ApplicationTypesRepositoryImpl(getIt()),
   );
@@ -331,10 +405,9 @@ Future<void> setupGetIt() async {
   getIt.registerFactory<UpdateApplicationTypesScreenCubit>(
     () => UpdateApplicationTypesScreenCubit(getIt(), getIt()),
   );
+}
 
-  /// Manage Test Types Features/Screens
-  appDatabase.registerTable(TestTypeTable());
-
+void registerTestTypesDependencies() {
   getIt.registerLazySingleton<TestTypesRepository>(
     () => TestTypesRepositoryImpl(getIt()),
   );
@@ -356,20 +429,9 @@ Future<void> setupGetIt() async {
   getIt.registerFactory<UpdateTestTypesScreenCubit>(
     () => UpdateTestTypesScreenCubit(getIt(), getIt()),
   );
+}
 
-  /// Init Database
-  appDatabase.registerTable(LicenseClassTable());
-  appDatabase.registerTable(ApplicationTable());
-  appDatabase.registerTable(LocalDrivingLicenseApplicationTable());
-  appDatabase.registerTable(TestAppointmentsTable());
-  appDatabase.registerTable(TestTable());
-  appDatabase.registerTable(LocalDrivingLicenseApplicationViewTable());
-  appDatabase.registerTable(DriversTable());
-  appDatabase.registerTable(LicenseTable());
-  appDatabase.registerTable(DriversView());
-  appDatabase.registerTable(InternationalLicensesTable());
-
-  ///Feature Applications/Manage  Driving License Services /Local Screens
+void registerLocalLicenseApplicationDependencies() {
   getIt.registerLazySingleton<LocalDrivingLicenseApplicationRepository>(
     () => LocalDrivingLicenseApplicationRepositoryImpl(getIt()),
   );
@@ -414,8 +476,9 @@ Future<void> setupGetIt() async {
       getIt(),
     ),
   );
+}
 
-  /// Local Driving License Application List && Cubit
+void registerLocalLicenseListDependencies() {
   getIt.registerLazySingleton(
     () => GetAllLocalDrivingLicenseApplicationUseCase(getIt()),
   );
@@ -445,8 +508,9 @@ Future<void> setupGetIt() async {
       getIt(),
     ),
   );
+}
 
-  /// Local Driving License Application Info && Cubit / Issue Driving License
+void registerIssueFirstLicenseDependencies() {
   getIt.registerLazySingleton<IssueFirstLicenseDataSource>(
     () => IssueFirstLicenseDataSourceImpl(getIt()),
   );
@@ -466,8 +530,9 @@ Future<void> setupGetIt() async {
   getIt.registerFactory<IssueFirstLicenseCubit>(
     () => IssueFirstLicenseCubit(getIt(), getIt()),
   );
+}
 
-  /// Local Driving License Application Info && Cubit / Show Driving License Info
+void registerShowLicenseInfoDependencies() {
   getIt.registerFactory<ShowLicenseInfoCubit>(
     () => ShowLicenseInfoCubit(getIt(), getIt()),
   );
@@ -475,9 +540,9 @@ Future<void> setupGetIt() async {
   getIt.registerFactory<DriverLicenseInfoWithFilterCubit>(
     () => DriverLicenseInfoWithFilterCubit(getIt()),
   );
+}
 
-  /// Local Driving License Application Info && Cubit / Renew Driving License
-
+void registerRenewLicenseDependencies() {
   getIt.registerLazySingleton(() => RenewLicenseDataSource(getIt()));
 
   getIt.registerLazySingleton<RenewLicenseRepository>(
@@ -493,9 +558,9 @@ Future<void> setupGetIt() async {
   getIt.registerFactory<RenewLicenseAppCubit>(
     () => RenewLicenseAppCubit(getIt(), getIt()),
   );
+}
 
-  /// Local Driving License Application Info && Cubit / Replace Driving License
-
+void registerReplaceLicenseDependencies() {
   getIt.registerLazySingleton(() => ReplaceLicenseDataSource(getIt()));
 
   getIt.registerLazySingleton<ReplaceLicenseRepository>(
@@ -511,9 +576,9 @@ Future<void> setupGetIt() async {
   getIt.registerFactory<ReplaceLicenseCubit>(
     () => ReplaceLicenseCubit(getIt(), getIt(), getIt()),
   );
+}
 
-  /// Local Driving License Application Info && Cubit / Reusable Widgets
-
+void registerLicenseApplicationInfoWidgetDependencies() {
   getIt.registerLazySingleton<GetDrivingLicenseApplicationInfoUseCase>(
     () => GetDrivingLicenseApplicationInfoUseCase(
       getIt(),
@@ -528,9 +593,9 @@ Future<void> setupGetIt() async {
   getIt.registerFactory<DrivingLicenseApplicationInfoCubit>(
     () => DrivingLicenseApplicationInfoCubit(getIt()),
   );
+}
 
-  /// Feature Tests/Test_core
-
+void registerTestsCoreDependencies() {
   getIt.registerLazySingleton<TestLocalDataSource>(
     () => TestLocalDataSourceImpl(getIt()),
   );
@@ -546,12 +611,9 @@ Future<void> setupGetIt() async {
   getIt.registerLazySingleton(() => AddNewTestUseCase(getIt()));
 
   getIt.registerLazySingleton(() => GetPassedTestCountUseCase(getIt()));
+}
 
-  /// Feature Tests/TestAppointments
-
-  appDatabase.registerTable(TestAppointmentsTable());
-  appDatabase.registerTable(TestAppointmentsViewTable());
-
+void registerTestAppointmentsDependencies() {
   getIt.registerLazySingleton<TestAppointmentLocalDataSource>(
     () => TestAppointmentLocalDataSourceImpl(getIt()),
   );
@@ -589,9 +651,9 @@ Future<void> setupGetIt() async {
   getIt.registerFactory<TestAppointmentsListCubit>(
     () => TestAppointmentsListCubit(getIt(), getIt(), getIt()),
   );
+}
 
-  // Feature Tests/ScheduleTest
-
+void registerScheduleTestDependencies() {
   getIt.registerLazySingleton(
     () => GetScheduleTestInfoUseCase(
       getIt(),
@@ -610,9 +672,9 @@ Future<void> setupGetIt() async {
   getIt.registerFactory<ScheduleTestCubit>(
     () => ScheduleTestCubit(getIt(), getIt()),
   );
+}
 
-  // Feature Tests/TakeTest
-
+void registerTakeTestDependencies() {
   getIt.registerLazySingleton(
     () => GetTakeTestInfoUseCase(getIt(), getIt(), getIt()),
   );
@@ -620,9 +682,9 @@ Future<void> setupGetIt() async {
   getIt.registerFactory<TakeTestCubit>(
     () => TakeTestCubit(getIt(), getIt(), getIt()),
   );
+}
 
-  /// Feature Drivers
-
+void registerDriversDependencies() {
   getIt.registerLazySingleton<DriversLocalDataSource>(
     () => DriversLocalDataSourceImpl(getIt()),
   );
@@ -644,8 +706,9 @@ Future<void> setupGetIt() async {
   );
 
   getIt.registerFactory<DriversScreenCubit>(() => DriversScreenCubit(getIt()));
+}
 
-  /// Licenses Features
+void registerLicensesCoreDependencies() {
   getIt.registerLazySingleton<LicenseLocalDataSource>(
     () => LicenseLocalDataSourceImpl(getIt()),
   );
@@ -661,19 +724,21 @@ Future<void> setupGetIt() async {
   getIt.registerLazySingleton(
     () => GetDriverLocalLicensesUseCase(getIt(), getIt()),
   );
+}
 
-  /// Feature Licenses/ Driver Licenses History Control Cubit
+void registerLicenseHistoryControlDependencies() {
   getIt.registerFactory<DriverLicensesHistoryControlCubit>(
     () => DriverLicensesHistoryControlCubit(getIt(), getIt()),
   );
+}
 
-  /// Feature Licenses/ Show Person License History Cubit
+void registerPersonLicenseHistoryDependencies() {
   getIt.registerFactory<PersonLicenseHistoryScreenCubit>(
     () => PersonLicenseHistoryScreenCubit(),
   );
+}
 
-  /// Feature Licenses/ International Licenses
-
+void registerInternationalLicenseDependencies() {
   getIt.registerLazySingleton<InternationalLicensesLocalDataSource>(
     () => InternationalLicensesLocalDataSource(getIt()),
   );
@@ -693,11 +758,9 @@ Future<void> setupGetIt() async {
   getIt.registerLazySingleton(
     () => GetInitDetailsNewInternationalLicenseUseCase(getIt(), getIt()),
   );
+}
 
-  /// Feature Licenses/ Detain License
-  appDatabase.registerTable(DetainedLicensesTable());
-  appDatabase.registerTable(DetainedLicensesView());
-
+void registerDetainLicenseDependencies() {
   getIt.registerLazySingleton(() => DetainLicensesLocalDataSource(getIt()));
 
   getIt.registerLazySingleton<DetainLicensesRepository>(
@@ -713,9 +776,9 @@ Future<void> setupGetIt() async {
   getIt.registerFactory<DetainLicenseCubit>(
     () => DetainLicenseCubit(getIt(), getIt(), getIt()),
   ); //()
+}
 
-  /// Feature Licenses/ Release License
-
+void registerReleaseDetainedLicenseDependencies() {
   getIt.registerLazySingleton(() => ReleaseDetainedLicenseDataSource(getIt()));
 
   getIt.registerLazySingleton<ReleaseDetainedLicenseRepository>(
@@ -731,23 +794,23 @@ Future<void> setupGetIt() async {
   getIt.registerFactory<ReleaseDetainedLicenseCubit>(
     () => ReleaseDetainedLicenseCubit(getIt(), getIt(), getIt()),
   );
+}
 
-  /// Feature Licenses/Detain License List Screen
-
+void registerDetainedLicenseListDependencies() {
   getIt.registerFactory<DetainedLicensesListCubit>(
     () => DetainedLicensesListCubit(getIt()),
   );
+}
 
-  /// Feature Licenses/ New International License
-
+void registerNewInternationalLicenseDependencies() {
   getIt.registerLazySingleton(() => IssueInternationalLicenseUseCase(getIt()));
 
   getIt.registerFactory<NewInternationalLicenseCubit>(
     () => NewInternationalLicenseCubit(getIt(), getIt(), getIt(), getIt()),
   );
+}
 
-  /// Feature Licenses/ show International License Info
-
+void registerInternationalLicenseInfoDependencies() {
   getIt.registerLazySingleton(
     () => GetInternationalLicenseDetailsByInternationalIdUseCase(
       getIt(),
@@ -758,9 +821,9 @@ Future<void> setupGetIt() async {
   getIt.registerFactory<ShowInternationalLicenseInfoCubit>(
     () => ShowInternationalLicenseInfoCubit(getIt()),
   );
+}
 
-  /// Feature Licenses/  International License List Screen
-
+void registerInternationalLicenseListDependencies() {
   getIt.registerLazySingleton(
     () => GetAllInternationalLicensesUseCase(getIt()),
   );

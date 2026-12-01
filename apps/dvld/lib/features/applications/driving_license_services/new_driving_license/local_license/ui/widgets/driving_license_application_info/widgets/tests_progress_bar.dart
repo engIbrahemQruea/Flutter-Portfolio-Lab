@@ -1,58 +1,83 @@
+import 'package:dvld/core/theming/app_semantic_colors.dart';
+import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:flutter/material.dart';
 
 class TestsProgressBar extends StatelessWidget {
-  final int passed;
-  final int total;
-
   const TestsProgressBar({
     super.key,
     required this.passed,
     required this.total,
   });
 
+  final int passed;
+  final int total;
+
   @override
   Widget build(BuildContext context) {
-    final allPassed = passed >= total && total > 0;
+    final colorScheme = Theme.of(context).colorScheme;
+    final semantic =
+        Theme.of(context).extension<AppSemanticColors>() ??
+        AppSemanticColors.light;
+
+    final int safeTotal = total < 0 ? 0 : total;
+    final int safePassed = passed.clamp(0, safeTotal);
+    final bool allPassed = safeTotal > 0 && safePassed >= safeTotal;
+
+    final String statusText = allPassed
+        ? 'Complete ✓ ($safePassed From $safeTotal)'
+        : '$safePassed From $safeTotal';
+
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Pass Tests Count ',
-              style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+              'Pass Tests Count',
+              style: AppTextStyles.labelSmall(
+                context,
+              ).copyWith(color: colorScheme.onSurfaceVariant),
             ),
             Text(
-              allPassed
-                  ? 'Complete ✓ ($passed From $total)'
-                  : '$passed From $total',
-              style: TextStyle(
-                fontSize: 12,
+              statusText,
+              style: AppTextStyles.labelMedium(context).copyWith(
                 fontWeight: FontWeight.w700,
-                color: allPassed ? const Color(0xFF1E9E5A) : Colors.grey[700],
+                color: allPassed
+                    ? semantic.success
+                    : colorScheme.onSurfaceVariant,
               ),
             ),
           ],
         ),
         const SizedBox(height: 6),
-        Row(
-          children: List.generate(total, (i) {
-            final done = i < passed;
-            return Expanded(
-              child: Container(
-                height: 6,
-                margin: EdgeInsets.only(left: i < total + 1 ? 6 : 0),
-                decoration: BoxDecoration(
-                  color: done
-                      ? const Color(0xFF1E9E5A)
-                      : const Color(0xFFE3E6F0),
-                  borderRadius: BorderRadius.circular(4),
+        if (safeTotal > 0)
+          Row(
+            children: List.generate(safeTotal, (index) {
+              final bool isDone = index < safePassed;
+              final bool isLast = index == safeTotal - 1;
+
+              return Expanded(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  height: 6,
+                  margin: EdgeInsetsDirectional.only(end: isLast ? 0 : 6),
+                  decoration: BoxDecoration(
+                    color: isDone ? semantic.success : colorScheme.onSurface,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
                 ),
-              ),
-            );
-          }),
-        ),
+              );
+            }),
+          )
+        else
+          Container(
+            height: 6,
+            decoration: BoxDecoration(
+              color: colorScheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(4),
+            ),
+          ),
       ],
     );
   }

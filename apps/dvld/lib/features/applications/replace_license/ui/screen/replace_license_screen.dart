@@ -1,4 +1,5 @@
 import 'package:dvld/core/helpers/spacing.dart';
+import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/features/applications/replace_license/ui/logic/replace_license_screen_cubit/replace_license_cubit.dart';
 import 'package:dvld/features/applications/replace_license/ui/screen/widgets/replace_license_info.dart';
 import 'package:dvld/features/applications/replace_license/ui/screen/widgets/replacement_type_selector.dart';
@@ -13,56 +14,69 @@ class ReplaceLicenseScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final filterEnable = context.select((ReplaceLicenseCubit cubit) {
-      final state = cubit.state;
-      if (state is ReplaceLicenseCubitSuccess) {
-        return state.filterWidgetEnable;
-      }
-      return true;
-    });
-
-    final currentState = context.watch<ReplaceLicenseCubit>().state;
-    final cubit = context.read<ReplaceLicenseCubit>();
-
-    IssueReason? selectedReason;
-    if (currentState is ReplaceLicenseCubitLoaded) {
-      selectedReason = currentState.selectedReason;
-    } else if (currentState is ReplaceLicenseCubitNotLoaded) {
-      selectedReason = currentState.selectedReason;
-    }
-
-    final onChanged = cubit.changeReason;
+    final replaceCubit = context.read<ReplaceLicenseCubit>();
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Replace For Damaged License'),
+        title: Text(
+          'Replace Lost or Damaged License',
+          style: AppTextStyles.titleLarge(context),
+        ),
         centerTitle: true,
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            child: Column(
-              spacing: 10,
-              children: [
-                DriverLicenseInfoWithFilterSelector(
-                  filterEnabled: filterEnable,
-                  onLicenseSelected: (value) {
-                    cubit.initReplaceLicense(oldLicenseId: value);
-                  },
-                ),
-
-                if (currentState is ReplaceLicenseCubitLoaded &&
-                    selectedReason != null)
-                  ReplacementTypeSelector(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 10,
+            children: [
+              BlocSelector<
+                ReplaceLicenseCubit,
+                ReplaceLicenseCubitState,
+                bool
+              >(
+                selector: (state) {
+                  if (state is ReplaceLicenseCubitSuccess) {
+                    return state.filterWidgetEnable;
+                  }
+                  return true;
+                },
+                builder: (context, filterEnabled) {
+                  return DriverLicenseInfoWithFilterSelector(
+                    filterEnabled: filterEnabled,
+                    onLicenseSelected: (value) {
+                      replaceCubit.initReplaceLicense(oldLicenseId: value);
+                    },
+                  );
+                },
+              ),
+              BlocSelector<
+                ReplaceLicenseCubit,
+                ReplaceLicenseCubitState,
+                IssueReason?
+              >(
+                selector: (state) => switch (state) {
+                  ReplaceLicenseCubitLoaded(:final selectedReason) =>
+                    selectedReason,
+                  ReplaceLicenseCubitNotLoaded(:final selectedReason) =>
+                    selectedReason,
+                  _ => null,
+                },
+                builder: (context, selectedReason) {
+                  if (selectedReason == null) {
+                    return const SizedBox.shrink();
+                  }
+                  return ReplacementTypeSelector(
                     selected: selectedReason,
-                    onChanged: onChanged,
-                  ),
-                verticalSpace(5),
-                const ReplaceLicenseInfo(),
-                const SaveCloseButtonReplaceLicenseWidget(),
-              ],
-            ),
+                    onChanged: replaceCubit.changeReason,
+                  );
+                },
+              ),
+              verticalSpace(5),
+              const ReplaceLicenseInfo(),
+              const SaveCloseButtonReplaceLicenseWidget(),
+            ],
           ),
         ),
       ),

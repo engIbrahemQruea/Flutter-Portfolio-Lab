@@ -1,3 +1,4 @@
+import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/features/people/presentation/shared_widgets/person_selector/cubit/person_selector_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -5,18 +6,45 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 class FilterInput extends StatelessWidget {
   const FilterInput({super.key});
 
+  static const double _maxInputWidth = 220;
+
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 150,
+    final colorScheme = Theme.of(context).colorScheme;
+    final cubit = context.read<PersonSelectorCubit>();
+
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: _maxInputWidth),
       child: TextField(
+        style: AppTextStyles.bodyMedium(
+          context,
+        ).copyWith(color: colorScheme.onSurface),
         decoration: InputDecoration(
-          border: OutlineInputBorder(),
           labelText: 'Search',
-          suffixIcon: const Icon(Icons.search),
+          labelStyle: AppTextStyles.bodyMedium(
+            context,
+          ).copyWith(color: colorScheme.onSurfaceVariant),
+          filled: true,
+          fillColor: colorScheme.surfaceContainerLow,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 10,
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: BorderSide(color: colorScheme.outlineVariant),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: BorderSide(color: colorScheme.outlineVariant),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
+          ),
+          suffixIcon: Icon(Icons.search, color: colorScheme.onSurfaceVariant),
         ),
-        onChanged: (value) =>
-            context.read<PersonSelectorCubit>().onChangedFilterValue(value.trim()),
+        onChanged: cubit.onChangedFilterValue,
       ),
     );
   }

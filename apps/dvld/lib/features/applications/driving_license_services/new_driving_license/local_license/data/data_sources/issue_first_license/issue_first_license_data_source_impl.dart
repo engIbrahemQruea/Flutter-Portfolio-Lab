@@ -1,5 +1,6 @@
 import 'package:dvld/core/database/app_database.dart';
-import 'package:dvld/core/error/failure.dart';
+import 'package:dvld/core/error/database_error_mapper.dart';
+import 'package:dvld/core/error/error_handler.dart';
 import 'package:dvld/features/applications/applications_core/data/data_sources/application_table.dart';
 import 'package:dvld/features/applications/driving_license_services/new_driving_license/local_license/data/data_sources/issue_first_license/issue_first_license_data_source.dart';
 import 'package:dvld/features/applications/driving_license_services/new_driving_license/local_license/data/data_sources/license_class_table.dart';
@@ -13,16 +14,28 @@ import 'package:dvld/features/licenses/licenses_core/data/models/license_model.d
 import 'package:dvld/features/licenses/licenses_core/domain/entities/issue_reason.dart';
 
 class IssueFirstLicenseDataSourceImpl implements IssueFirstLicenseDataSource {
-  IssueFirstLicenseDataSourceImpl(this._appDatabase);
+  const IssueFirstLicenseDataSourceImpl(this._appDatabase);
 
   final AppDatabase _appDatabase;
+
+  Future<T> _guard<T>(
+    Future<T> Function() action, {
+    required String fallbackMessage,
+  }) async {
+    try {
+      return await action();
+    } catch (error) {
+      throw DatabaseErrorMapper.map(error, fallbackMessage: fallbackMessage);
+    }
+  }
+
   @override
   Future<int> issueFirstLicense({
     required int localDLApplicationId,
     String? notes,
     required int createdByUserId,
-  }) async {
-    try {
+  }) {
+    return _guard(() async {
       final db = await _appDatabase.database;
 
       return db.transaction<int>((txn) async {
@@ -34,14 +47,15 @@ class IssueFirstLicenseDataSourceImpl implements IssueFirstLicenseDataSource {
           limit: 1,
         );
 
-        if (localApplicationRows.isEmpty) {
-          throw StateError('Local driving license application not found.');
+        final localAppRow = localApplicationRows.firstOrNull;
+        if (localAppRow == null) {
+          throw const RecordNotFoundException(
+            'Local driving license application not found.',
+          );
         }
 
         final localApplicationModel =
-            LocalDrivingLicenseApplicationModel.fromMap(
-              localApplicationRows.first,
-            );
+            LocalDrivingLicenseApplicationModel.fromMap(localAppRow);
 
         // 2. Read the application.
         final applicationRows = await txn.query(
@@ -51,12 +65,18 @@ class IssueFirstLicenseDataSourceImpl implements IssueFirstLicenseDataSource {
           limit: 1,
         );
 
-        if (applicationRows.isEmpty) {
-          throw StateError('Application not found.');
+        final applicationRow = applicationRows.firstOrNull;
+        if (applicationRow == null) {
+          throw const RecordNotFoundException('Application not found.');
         }
 
         final applicationPersonId =
-            applicationRows.first[ApplicationTable.colApplicantPersonId] as int;
+            applicationRow[ApplicationTable.colApplicantPersonId];
+        if (applicationPersonId is! int || applicationPersonId <= 0) {
+          throw const DatabaseQueryException(
+            'Invalid applicant person ID on application.',
+          );
+        }
 
         // 3. Read the license class.
         final licenseClassRows = await txn.query(
@@ -66,13 +86,16 @@ class IssueFirstLicenseDataSourceImpl implements IssueFirstLicenseDataSource {
           limit: 1,
         );
 
-        if (licenseClassRows.isEmpty) {
-          throw StateError('License class not found.');
+        final licenseClassRow = licenseClassRows.firstOrNull;
+        if (licenseClassRow == null) {
+          throw const RecordNotFoundException('License class not found.');
         }
 
-        final licenseClassModel = LicenseClassModel.fromMap(
-          licenseClassRows.first,
-        );
+        final licenseClassModel = LicenseClassModel.fromMap(licenseClassRow);
+        final licenseClassId = licenseClassModel.licenseClassId;
+        if (licenseClassId == null) {
+          throw const DatabaseQueryException('License class ID is missing.');
+        }
 
         // 4. Find the driver or create one.
         final driverRows = await txn.query(
@@ -82,10 +105,12 @@ class IssueFirstLicenseDataSourceImpl implements IssueFirstLicenseDataSource {
           limit: 1,
         );
 
+        final existingDriverId =
+            driverRows.firstOrNull?[DriversTable.colDriverID];
         final int driverId;
 
-        if (driverRows.isNotEmpty) {
-          driverId = driverRows.first[DriversTable.colDriverID] as int;
+        if (existingDriverId is int) {
+          driverId = existingDriverId;
         } else {
           final driverModel = DriverModel(
             personID: applicationPersonId,
@@ -99,7 +124,7 @@ class IssueFirstLicenseDataSourceImpl implements IssueFirstLicenseDataSource {
           );
         }
 
-        // 5. Prepare the license.
+        // 5. Prepare and insert the license.
         final issueDate = DateTime.now();
 
         final expirationDate = DateTime(
@@ -111,7 +136,7 @@ class IssueFirstLicenseDataSourceImpl implements IssueFirstLicenseDataSource {
         final licenseModel = LicenseModel(
           applicationId: localApplicationModel.applicationId,
           driverId: driverId,
-          licenseClass: licenseClassModel.licenseClassId!,
+          licenseClass: licenseClassId,
           issueDate: issueDate,
           expirationDate: expirationDate,
           paidFees: licenseClassModel.classFees,
@@ -121,13 +146,12 @@ class IssueFirstLicenseDataSourceImpl implements IssueFirstLicenseDataSource {
           createdByUserId: createdByUserId,
         );
 
-        // 6. Insert the license.
         final licenseId = await txn.insert(
           LicenseTable.tableName,
           licenseModel.toMap(),
         );
 
-        // 7. Complete the application.
+        // 6. Complete the application.
         // Replace 3 with your defined application-status value.
         final updatedRows = await txn.update(
           ApplicationTable.tableName,
@@ -137,15 +161,13 @@ class IssueFirstLicenseDataSourceImpl implements IssueFirstLicenseDataSource {
         );
 
         if (updatedRows == 0) {
-          throw StateError('Failed to complete the application.');
+          throw const DatabaseQueryException(
+            'Failed to complete the application.',
+          );
         }
 
         return licenseId;
       });
-    } on LocalDataException {
-      rethrow;
-    } catch (e, stackTrace) {
-      throw LocalDataException('Failed to issue first license.');
-    }
+    }, fallbackMessage: 'Failed to issue first license.');
   }
 }

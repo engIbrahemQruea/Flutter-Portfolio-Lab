@@ -1,4 +1,5 @@
-// ignore_for_file: public_member_api_docs, sort_constructors_first
+import 'package:dvld/core/theming/app_semantic_colors.dart';
+import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -27,6 +28,7 @@ class AppTextField extends StatelessWidget {
     this.maxLength,
     this.onTap,
     this.onChanged,
+    this.asyncValidator,
   });
 
   final String label;
@@ -51,10 +53,45 @@ class AppTextField extends StatelessWidget {
   final int? maxLength;
   final void Function()? onTap;
   final void Function(String)? onChanged;
+  final Future<String?> Function(String)? asyncValidator;
+
+  Widget? _buildSuffixIcon(AppSemanticColors semantic) {
+    if (isChecking == true) {
+      return Padding(
+        padding: const EdgeInsets.all(12),
+        child: SizedBox(
+          width: 16,
+          height: 16,
+          child: CircularProgressIndicator(
+            strokeWidth: 2.2,
+            color: semantic.success,
+          ),
+        ),
+      );
+    }
+
+    if (isValid == true) {
+      return Icon(
+        Icons.check_circle_rounded,
+        color: semantic.success,
+        size: 20,
+      );
+    }
+
+    return null;
+  }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
+    final semantic =
+        Theme.of(context).extension<AppSemanticColors>() ??
+        AppSemanticColors.light;
+
+    final enabledBorderColor = isValid == true
+        ? semantic.success
+        : semantic.border;
+
     return TextFormField(
       controller: controller,
       initialValue: initialValue,
@@ -66,51 +103,63 @@ class AppTextField extends StatelessWidget {
       textInputAction: textInputAction,
       obscureText: obscureText,
       autofillHints: autofillHints,
-      onFieldSubmitted: onFieldSubmitted,
       onTap: onTap,
       onChanged: onChanged,
-      enabled: isEnabled,
+      enabled: isEnabled ?? true,
       readOnly: isReadOnly,
-      maxLines: maxLines,
+      maxLines: obscureText ? 1 : maxLines,
       maxLength: maxLength,
       autovalidateMode: AutovalidateMode.onUserInteraction,
+      style: AppTextStyles.bodyMedium(
+        context,
+      ).copyWith(fontWeight: FontWeight.w400),
+      onFieldSubmitted: (value) {
+        onFieldSubmitted?.call(value);
+        asyncValidator?.call(value);
+      },
+      onTapOutside: (_) {
+        final currentText = controller?.text ?? initialValue ?? '';
+        if (currentText.isNotEmpty) {
+          asyncValidator?.call(currentText);
+        }
+      },
       decoration: InputDecoration(
         labelText: label,
         hintText: hintText,
-        prefixIcon: prefixIcon != null ? Icon(prefixIcon) : null,
-        suffixIcon: isValid == true
-            ? const Icon(Icons.check_circle, color: Colors.green)
-            : isChecking == true
-            ? SizedBox(
-                width: 3,
-                height: 3,
-                child: Center(
-                  child: CircularProgressIndicator(
-                    strokeWidth: 3,
-                    padding: .symmetric(horizontal: 5),
-                    color: Colors.green,
-                  ),
-                ),
-              )
+        filled: true,
+        fillColor: colorScheme.surface,
+        labelStyle: AppTextStyles.bodyRegular(context),
+        hintStyle: AppTextStyles.caption(context),
+        errorStyle: AppTextStyles.caption(
+          context,
+        ).copyWith(color: semantic.error),
+        prefixIcon: prefixIcon != null
+            ? Icon(prefixIcon, color: colorScheme.onSurfaceVariant)
             : null,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        suffixIcon: _buildSuffixIcon(semantic),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: semantic.border),
+        ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(5),
-          borderSide: BorderSide(
-            color: isValid == true ? Colors.green : theme.colorScheme.outline,
-          ),
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: enabledBorderColor),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(5),
-          borderSide: BorderSide(color: theme.colorScheme.primary, width: 2),
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: colorScheme.primary, width: 2),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(5),
-          borderSide: const BorderSide(color: Colors.red),
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: semantic.error),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: semantic.error, width: 2),
         ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
-          vertical: 16,
+          vertical: 14,
         ),
       ),
     );

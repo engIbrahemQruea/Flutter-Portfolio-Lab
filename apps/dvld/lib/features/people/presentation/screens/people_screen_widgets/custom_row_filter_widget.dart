@@ -1,11 +1,25 @@
 import 'dart:async';
 
 import 'package:dvld/core/routing/routes.dart';
+import 'package:dvld/core/theming/app_semantic_colors.dart';
+import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/features/people/presentation/logic/cubit/get_all_people_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+
+enum PeopleFilterOption {
+  none('none', 'None'),
+  personId('PersonID', 'Person ID'),
+  nationalNo('NationalNo', 'National No'),
+  firstName('FirstName', 'First Name');
+
+  const PeopleFilterOption(this.value, this.label);
+
+  final String value;
+  final String label;
+}
 
 class CustomRowFilterWidget extends StatefulWidget {
   const CustomRowFilterWidget({super.key});
@@ -15,134 +29,196 @@ class CustomRowFilterWidget extends StatefulWidget {
 }
 
 class _CustomRowFilterWidgetState extends State<CustomRowFilterWidget> {
-  final TextEditingController searchController = TextEditingController();
-  static const List<String> filterOptions = [
-    'none',
-    'PersonID',
-    'NationalNo',
-    'FirstName',
-  ];
-  String selectedFilterOption = 'none';
-
-  bool get isEnabled => selectedFilterOption == 'none' ? false : true;
-
+  final TextEditingController _searchController = TextEditingController();
+  PeopleFilterOption _selectedOption = PeopleFilterOption.none;
   Timer? _debounceTimer;
-  TextInputType get keyboardType => switch (selectedFilterOption) {
-    'PersonID' => TextInputType.numberWithOptions(decimal: true),
-    'NationalNo' => TextInputType.multiline,
-    'FirstName' => TextInputType.text,
-    _ => TextInputType.none,
+
+  bool get _isSearchEnabled => _selectedOption != PeopleFilterOption.none;
+
+  TextInputType get _keyboardType => switch (_selectedOption) {
+    PeopleFilterOption.personId => TextInputType.number,
+    PeopleFilterOption.nationalNo => TextInputType.text,
+    PeopleFilterOption.firstName => TextInputType.text,
+    PeopleFilterOption.none => TextInputType.none,
   };
 
-  TextInputFormatter get customInputFormatters =>
-      switch (selectedFilterOption) {
-        'PersonID' => FilteringTextInputFormatter.digitsOnly,
-        'NationalNo' => FilteringTextInputFormatter.singleLineFormatter,
-        'FirstName' => FilteringTextInputFormatter.allow(
-          RegExp(r'^[a-zA-Z ]+$'),
-        ),
-        _ => FilteringTextInputFormatter.singleLineFormatter,
-      };
+  List<TextInputFormatter> get _inputFormatters => switch (_selectedOption) {
+    PeopleFilterOption.personId => [FilteringTextInputFormatter.digitsOnly],
+    PeopleFilterOption.nationalNo => [
+      FilteringTextInputFormatter.singleLineFormatter,
+    ],
+    PeopleFilterOption.firstName => [
+      FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z\s]')),
+    ],
+    PeopleFilterOption.none => const [],
+  };
 
-  void _onSearchChanged(BuildContext context, String text) {
+  void _triggerSearch(String rawText) {
     _debounceTimer?.cancel();
+    final query = rawText.trim();
 
-    _debounceTimer = Timer(const Duration(milliseconds: 500), () async {
-      switch (selectedFilterOption) {
-        case 'FirstName':
-          context.read<GetAllPeopleCubit>().getPeopleByFirstName(
-            firstName: text,
-          );
-          break;
-        case 'PersonID':
-          final id = int.tryParse(text);
+    _debounceTimer = Timer(const Duration(milliseconds: 500), () {
+      if (!mounted) return;
+      final cubit = context.read<GetAllPeopleCubit>();
+
+      switch (_selectedOption) {
+        case PeopleFilterOption.firstName:
+          cubit.getPeopleByFirstName(firstName: query);
+        case PeopleFilterOption.personId:
+          final id = int.tryParse(query);
           if (id != null) {
-            context.read<GetAllPeopleCubit>().getPeopleById(personID: id);
+            cubit.getPeopleById(personID: id);
+          } else if (query.isEmpty) {
+            cubit.getAllPeople();
           }
-          break;
-        case 'NationalNo':
-          context.read<GetAllPeopleCubit>().getPeopleByNationalNo(
-            nationalNo: text,
-          );
-          break;
-        case 'none':
-          context.read<GetAllPeopleCubit>().getAllPeople();
-          break;
+        case PeopleFilterOption.nationalNo:
+          cubit.getPeopleByNationalNo(nationalNo: query);
+        case PeopleFilterOption.none:
+          cubit.getAllPeople();
       }
     });
   }
 
+  void _onFilterChanged(PeopleFilterOption? newOption) {
+    if (newOption == null) return;
+
+    setState(() {
+      _selectedOption = newOption;
+      _searchController.clear();
+    });
+
+    _triggerSearch('');
+  }
+
+  void _onClearSearch() {
+    _searchController.clear();
+    _triggerSearch('');
+  }
+
+  Future<void> _onAddPersonPressed() async {
+    final isAdded = await context.pushNamed<bool>(
+      DRoutes.addUpdatePeopleScreen,
+    );
+    if (isAdded == true && mounted) {
+      await context.read<GetAllPeopleCubit>().getAllPeople();
+    }
+  }
+
   @override
   void dispose() {
-    super.dispose();
     _debounceTimer?.cancel();
-    searchController.dispose();
+    _searchController.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      //  mainAxisAlignment: .spaceBetween,
-      textBaseline: TextBaseline.ideographic,
-      children: [
-        Text('Filter By: '),
-        SizedBox(width: 10),
-        DropdownButton<String>(
-          value: selectedFilterOption,
-          mouseCursor: WidgetStateMouseCursor.clickable,
-          dropdownMenuItemMouseCursor: WidgetStateMouseCursor.clickable,
-          items: filterOptions.map((String option) {
-            return DropdownMenuItem<String>(value: option, child: Text(option));
-          }).toList(),
-          onChanged: (String? newValue) {
-            setState(() {
-              selectedFilterOption = newValue!;
-            });
-            _onSearchChanged(context, searchController.text.trim());
-          },
-        ),
-        SizedBox(width: 10),
-        isEnabled == true
-            ? SizedBox(
-                width: 200,
-                child: TextField(
-                  controller: searchController,
-                  enabled: isEnabled,
-                  keyboardType: keyboardType,
-                  inputFormatters: [customInputFormatters],
-                  decoration: InputDecoration(
-                    labelText: "Search $selectedFilterOption",
-                    border: OutlineInputBorder(),
-                    suffixIcon: IconButton(
-                      icon: Icon(Icons.clear),
-                      onPressed: () {
-                        searchController.clear();
+    final colorScheme = Theme.of(context).colorScheme;
+    final semantic =
+        Theme.of(context).extension<AppSemanticColors>() ??
+        AppSemanticColors.light;
 
-                        // context.read<GetAllPeopleCubit>().getAllPeople();
-                      },
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      child: Wrap(
+        spacing: 20,
+        runSpacing: 15,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(
+            'Filter By:',
+            style: AppTextStyles.bodyMedium(
+              context,
+            ).copyWith(fontWeight: FontWeight.w600),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              color: colorScheme.surface,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: semantic.border),
+            ),
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<PeopleFilterOption>(
+                value: _selectedOption,
+                dropdownColor: colorScheme.surface,
+                iconEnabledColor: colorScheme.onSurface,
+                mouseCursor: WidgetStateMouseCursor.clickable,
+                dropdownMenuItemMouseCursor: WidgetStateMouseCursor.clickable,
+                style: AppTextStyles.bodyRegular(
+                  context,
+                ).copyWith(color: colorScheme.onSurface),
+                items: PeopleFilterOption.values.map((option) {
+                  return DropdownMenuItem<PeopleFilterOption>(
+                    value: option,
+                    child: Text(
+                      option.label,
+                      style: AppTextStyles.bodyRegular(
+                        context,
+                      ).copyWith(color: colorScheme.onSurface),
+                    ),
+                  );
+                }).toList(),
+                onChanged: _onFilterChanged,
+              ),
+            ),
+          ),
+          if (_isSearchEnabled)
+            SizedBox(
+              width: 220,
+              child: TextField(
+                controller: _searchController,
+                keyboardType: _keyboardType,
+                inputFormatters: _inputFormatters,
+                style: AppTextStyles.bodyRegular(
+                  context,
+                ).copyWith(color: colorScheme.onSurface),
+                decoration: InputDecoration(
+                  isDense: true,
+                  labelText: 'Search ${_selectedOption.label}',
+                  labelStyle: AppTextStyles.caption(context),
+                  filled: true,
+                  fillColor: colorScheme.surface,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide(color: semantic.border),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide(
+                      color: colorScheme.primary,
+                      width: 1.5,
                     ),
                   ),
-
-                  onChanged: (text) {
-                    _onSearchChanged(context, text);
-                  },
+                  suffixIcon: IconButton(
+                    tooltip: 'Clear',
+                    icon: Icon(
+                      Icons.clear,
+                      size: 18,
+                      color: colorScheme.onSurface,
+                    ),
+                    onPressed: _onClearSearch,
+                  ),
                 ),
-              )
-            : SizedBox.shrink(),
-        Spacer(),
-        IconButton.outlined(
-          tooltip: 'Add Person',
-          onPressed: () async {
-            final isAdded = await context.pushNamed<bool>(
-              DRoutes.addUpdatePeopleScreen,
-            );
-            if (isAdded == true && context.mounted) {
-              context.read<GetAllPeopleCubit>().getAllPeople();
-            }
-          },
-          icon: Icon(Icons.add),
-        ),
-      ],
+                onChanged: _triggerSearch,
+              ),
+            ),
+          IconButton.outlined(
+            tooltip: 'Add Person',
+            style: IconButton.styleFrom(
+              foregroundColor: colorScheme.primary,
+              side: BorderSide(color: semantic.border),
+              backgroundColor: colorScheme.surface,
+            ),
+            onPressed: _onAddPersonPressed,
+            icon: const Icon(Icons.add),
+          ),
+        ],
+      ),
     );
   }
 }

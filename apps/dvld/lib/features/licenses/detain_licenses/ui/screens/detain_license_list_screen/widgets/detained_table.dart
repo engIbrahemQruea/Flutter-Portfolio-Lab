@@ -1,106 +1,177 @@
-// ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'package:dvld/core/helpers/extensions_x/extensions_x.dart';
+import 'package:dvld/core/theming/app_semantic_colors.dart';
+import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/features/licenses/detain_licenses/domain/entities/read_entity/detain_license_item_entity.dart';
 import 'package:dvld/features/licenses/detain_licenses/ui/screens/detain_license_list_screen/widgets/detained_licenses_list_enums.dart';
 import 'package:flutter/material.dart';
 
 class DetainedTable extends StatelessWidget {
-  final List<DetainLicenseItemEntity> entries;
-  final void Function(DetainLicenseItemEntity, DetainedRowAction) onAction;
-
   const DetainedTable({
     super.key,
     required this.entries,
     required this.onAction,
   });
 
+  final List<DetainLicenseItemEntity> entries;
+  final void Function(DetainLicenseItemEntity, DetainedRowAction) onAction;
+
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final metaStyle = AppTextStyles.bodySmall(context).copyWith(
+      color: colorScheme.onSurfaceVariant,
+    );
+
     return ListView.separated(
+      padding: const EdgeInsets.symmetric(vertical: 6),
       itemCount: entries.length,
-      separatorBuilder: (_, _) => const Divider(height: 1),
-      itemBuilder: (_, i) {
-        final e = entries[i];
+      separatorBuilder: (_, _) => Divider(
+        height: 1,
+        thickness: 0.8,
+        color: colorScheme.outlineVariant,
+      ),
+      itemBuilder: (context, index) {
+        final entry = entries[index];
+        final canRelease = !entry.isReleased;
+        final releaseActionColor = canRelease
+            ? colorScheme.primary
+            : colorScheme.onSurfaceVariant.withValues(alpha: 0.45);
+
         return ListTile(
-          leading: StatusIcon(isReleased: e.isReleased),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 8,
+          ),
+          leading: StatusIcon(isReleased: entry.isReleased),
           title: Text(
-            e.fullName,
-            style: const TextStyle(fontWeight: FontWeight.w600),
+            entry.fullName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.titleSmall(context).copyWith(
+              fontWeight: FontWeight.w600,
+            ),
           ),
-          subtitle: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 4),
-              Row(
-                children: [
-                  const Icon(Icons.badge, size: 14, color: Colors.grey),
-                  const SizedBox(width: 4),
-                  Text(
-                    ' National No : ${e.nationalNo}',
-                    style: const TextStyle(fontSize: 14, color: Colors.grey),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 2),
-              Text(
-                'Detain ID : ${e.detainID}  |  License ID : ${e.licenseID}  |  Fine Fees : ${e.fineFees}',
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.grey[700],
-                  fontWeight: FontWeight.w500,
+          subtitle: Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 4,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.badge_outlined,
+                      size: 15,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      'National No: ${entry.nationalNo}',
+                      style: metaStyle,
+                    ),
+                  ],
                 ),
-              ),
-            ],
+                Text(
+                  'Detain ID: ${entry.detainID}  •  License ID: ${entry.licenseID}  •  Fine Fees: ${entry.fineFees}',
+                  style: metaStyle,
+                ),
+              ],
+            ),
           ),
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
+          trailing: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 6,
             children: [
               ReleaseBadge(
-                isReleased: e.isReleased,
-                releaseDate: e.releaseDate,
+                isReleased: entry.isReleased,
+                releaseDate: entry.releaseDate,
               ),
               PopupMenuButton<DetainedRowAction>(
-                icon: const Icon(Icons.more_vert),
-                onSelected: (a) => onAction(e, a),
-                itemBuilder: (_) => [
-                  const PopupMenuItem(
+                tooltip: 'Actions',
+                icon: Icon(
+                  Icons.more_vert,
+                  color: colorScheme.onSurfaceVariant,
+                ),
+                onSelected: (action) => onAction(entry, action),
+                itemBuilder: (context) => [
+                  PopupMenuItem(
                     value: DetainedRowAction.personDetails,
-                    child: ListTile(
-                      leading: Icon(Icons.person_outline),
-                      title: Text('Show Person Details'),
-                      contentPadding: EdgeInsets.zero,
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.person_outline,
+                          size: 20,
+                          color: colorScheme.primary,
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          'Show Person Details',
+                          style: AppTextStyles.bodyMedium(context),
+                        ),
+                      ],
                     ),
                   ),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: DetainedRowAction.licenseDetails,
-                    child: ListTile(
-                      leading: Icon(Icons.badge_outlined),
-                      title: Text('Show License Details'),
-                      contentPadding: EdgeInsets.zero,
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.badge_outlined,
+                          size: 20,
+                          color: colorScheme.primary,
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          'Show License Details',
+                          style: AppTextStyles.bodyMedium(context),
+                        ),
+                      ],
                     ),
                   ),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: DetainedRowAction.licenseHistory,
-                    child: ListTile(
-                      leading: Icon(Icons.history),
-                      title: Text('Show License History '),
-                      contentPadding: EdgeInsets.zero,
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.history,
+                          size: 20,
+                          color: colorScheme.primary,
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          'Show License History',
+                          style: AppTextStyles.bodyMedium(context),
+                        ),
+                      ],
                     ),
                   ),
-
                   PopupMenuItem(
                     value: DetainedRowAction.release,
-                    enabled: e.isReleased == false,
-                    child: const ListTile(
-                      leading: Icon(Icons.lock_open),
-                      title: Text('Release Detained License'),
-                      contentPadding: EdgeInsets.zero,
+                    enabled: canRelease,
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.lock_open,
+                          size: 20,
+                          color: releaseActionColor,
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          'Release Detained License',
+                          style: AppTextStyles.bodyMedium(context).copyWith(
+                            color: canRelease ? null : releaseActionColor,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
             ],
           ),
+          onTap: () => onAction(entry, DetainedRowAction.licenseDetails),
         );
       },
     );
@@ -119,35 +190,33 @@ class ReleaseBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!isReleased) {
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-        decoration: BoxDecoration(
-          color: const Color(0xFFFDECEE),
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: const Text(
-          'Detained',
-          style: TextStyle(
-            color: Color(0xFFD33F49),
-            fontWeight: FontWeight.w700,
-            fontSize: 12,
-          ),
-        ),
-      );
-    }
+    final semantic =
+        Theme.of(context).extension<AppSemanticColors>() ??
+        AppSemanticColors.light;
+
+    final statusColor = isReleased ? semantic.success : semantic.error;
+    final formattedReleaseDate = releaseDate?.toFormattedDate;
+    final badgeText = !isReleased
+        ? 'Detained'
+        : (formattedReleaseDate != null && formattedReleaseDate.isNotEmpty
+              ? 'Released ($formattedReleaseDate)'
+              : 'Released');
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: const Color(0xFFE7F8EE),
+        color: statusColor.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: statusColor.withValues(alpha: 0.35),
+          width: 0.8,
+        ),
       ),
       child: Text(
-        'Released ${releaseDate != null ? releaseDate.toFormattedDate : ''}',
-        style: const TextStyle(
-          color: Color(0xFF1E9E5A),
+        badgeText,
+        style: AppTextStyles.labelSmall(context).copyWith(
+          color: statusColor,
           fontWeight: FontWeight.w700,
-          fontSize: 12,
         ),
       ),
     );
@@ -160,14 +229,19 @@ class StatusIcon extends StatelessWidget {
   final bool isReleased;
 
   @override
-  Widget build(BuildContext context) => CircleAvatar(
-    backgroundColor: isReleased
-        ? const Color(0xFFE7F8EE)
-        : const Color(0xFFFDECEE),
-    child: Icon(
-      isReleased ? Icons.lock_open : Icons.lock_outline,
-      size: 20,
-      color: isReleased ? const Color(0xFF1E9E5A) : const Color(0xFFD33F49),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final semantic =
+        Theme.of(context).extension<AppSemanticColors>() ??
+        AppSemanticColors.light;
+    final statusColor = isReleased ? semantic.success : semantic.error;
+
+    return CircleAvatar(
+      backgroundColor: statusColor.withValues(alpha: 0.14),
+      child: Icon(
+        isReleased ? Icons.lock_open : Icons.lock_outline,
+        size: 20,
+        color: statusColor,
+      ),
+    );
+  }
 }

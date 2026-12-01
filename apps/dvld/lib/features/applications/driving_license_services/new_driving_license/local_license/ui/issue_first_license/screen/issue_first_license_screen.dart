@@ -1,3 +1,4 @@
+import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/features/applications/driving_license_services/new_driving_license/local_license/ui/issue_first_license/widgets/bloc_listener_save_close_widget.dart';
 import 'package:dvld/features/applications/driving_license_services/new_driving_license/local_license/ui/issue_first_license/widgets/card_note_widget.dart';
 import 'package:dvld/features/applications/driving_license_services/new_driving_license/local_license/ui/widgets/driving_license_application_info/driving_license_application_info.dart';
@@ -10,17 +11,20 @@ class IssueFirstLicenseScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Issue First License'),
+        title: Text(
+          'Issue First License',
+          style: AppTextStyles.titleLarge(context),
+        ),
         centerTitle: true,
       ),
       body: SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          child: Column(
+          child: const Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 20,
             children: [
               DrivingLicenseApplicationInfo(),
-
               CardNoteWidget(),
               BlocListenerSaveCloseWidget(),
             ],

@@ -1,4 +1,3 @@
-// ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'package:dvld/core/helpers/spacing.dart';
 import 'package:dvld/features/manage_users/presentation/logic/add_update_user_screen_cubit/add_update_user_form_cubit.dart';
 import 'package:dvld/features/manage_users/presentation/screens/add_update_users_screen/widgets/next_button.dart';
@@ -11,31 +10,30 @@ class PersonInfoTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isFilterEnabled = context.select(
+    final isEditMode = context.select(
       (AddUpdateUserFormCubit cubit) => cubit.state.isEditMode,
     );
+    final cubit = context.read<AddUpdateUserFormCubit>();
 
     return SingleChildScrollView(
-      child: Padding(
-        padding: const .symmetric(horizontal: 10),
-        child: Column(
-          crossAxisAlignment: .end,
-          children: [
-            PersonSelector(
-              isFilterEnabled: isFilterEnabled,
-              onPersonSelected: (person) {
-                if (person != null && person.personId != null) {
-                  context.read<AddUpdateUserFormCubit>().onPersonSelected(
-                    personID: person.personId!,
-                  );
-                }
-              },
-            ),
-            verticalSpace(5),
-            NextButton(),
-            verticalSpace(20),
-          ],
-        ),
+      key: const PageStorageKey<String>('person_info_tab_scroll'),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          PersonSelector(
+            isFilterDisabled: isEditMode,
+            onPersonSelected: (person) {
+              final personId = person?.personId;
+              if (personId != null && context.mounted) {
+                cubit.onPersonSelected(personID: personId);
+              }
+            },
+          ),
+          verticalSpace(8),
+          const NextButton(),
+          verticalSpace(16),
+        ],
       ),
     );
   }

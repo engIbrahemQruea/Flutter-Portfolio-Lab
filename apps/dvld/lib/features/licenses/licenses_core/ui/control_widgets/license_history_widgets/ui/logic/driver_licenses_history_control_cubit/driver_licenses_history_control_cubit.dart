@@ -1,7 +1,8 @@
+import 'package:dvld/core/error/error_handler.dart';
 import 'package:dvld/features/drivers/domain/use_cases/fetch_driver_info_by_person_id_use_case.dart';
+import 'package:dvld/features/licenses/international_license/domain/entities/international_license_entity.dart';
 import 'package:dvld/features/licenses/licenses_core/domain/entities/read_entity/local_license_history_entity.dart';
 import 'package:dvld/features/licenses/licenses_core/domain/use_cases/get_both_info_licenses_local_and_international_use_case.dart';
-import 'package:dvld/features/licenses/international_license/domain/entities/international_license_entity.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -25,29 +26,48 @@ class DriverLicensesHistoryControlCubit
 
   Future<void> loadInfoByPersonId({required int personId}) async {
     emit(DriverLicensesHistoryControlCubitLoading());
+
     final driverInfoResult = await _fetchDriverInfoByPersonIdUseCase.call(
       personId,
     );
 
+    int? resolvedDriverId;
+    Failure? loadFailure;
+
     driverInfoResult.fold(
-      (failure) => emit(
-        DriverLicensesHistoryControlCubitFailure(
-          failureMessage: 'Failed to load driver info: ${failure.message}',
-        ),
-      ),
-      (driverInfo) async {
-        if (driverInfo == null || driverInfo.driverID == null) {
-          emit(
-            DriverLicensesHistoryControlCubitEmpty(
-              message:
-                  'No driver information found for the provided person ID $personId.',
-            ),
-          );
-          return;
+      (failure) {
+        if (failure is NotFoundFailure) {
+          resolvedDriverId = null;
+        } else {
+          loadFailure = failure;
         }
-        await _loadBothLicenses(driverId: driverInfo.driverID!);
+      },
+      (driverInfo) {
+        resolvedDriverId = driverInfo?.driverID;
       },
     );
+
+    if (loadFailure != null) {
+      emit(
+        DriverLicensesHistoryControlCubitFailure(
+          failureMessage: loadFailure!.message,
+        ),
+      );
+      return;
+    }
+
+    final driverId = resolvedDriverId;
+    if (driverId == null) {
+      emit(
+        DriverLicensesHistoryControlCubitEmpty(
+          message:
+              'No driver information found for the provided person ID $personId.',
+        ),
+      );
+      return;
+    }
+
+    await _loadBothLicenses(driverId: driverId);
   }
 
   void clearState() =>
@@ -59,17 +79,43 @@ class DriverLicensesHistoryControlCubit
     );
 
     result.fold(
-      (failure) => emit(
-        DriverLicensesHistoryControlCubitFailure(
-          failureMessage: 'Failed to load licenses: ${failure.message}',
-        ),
-      ),
-      (licenses) => emit(
-        DriverLicensesHistoryControlCubitLoaded(
-          localLicenses: licenses.localLicenses,
-          internationalLicenses: licenses.internationalLicenses,
-        ),
-      ),
+      (failure) {
+        if (failure is NotFoundFailure) {
+          emit(
+            DriverLicensesHistoryControlCubitEmpty(
+              message: 'No licenses found for driver ID: $driverId.',
+            ),
+          );
+          return;
+        }
+
+        emit(
+          DriverLicensesHistoryControlCubitFailure(
+            failureMessage: failure.message,
+          ),
+        );
+      },
+      (licenses) {
+        final hasNoLicenses =
+            licenses.localLicenses.isEmpty &&
+            licenses.internationalLicenses.isEmpty;
+
+        if (hasNoLicenses) {
+          emit(
+            DriverLicensesHistoryControlCubitEmpty(
+              message: 'No licenses found for driver ID: $driverId.',
+            ),
+          );
+          return;
+        }
+
+        emit(
+          DriverLicensesHistoryControlCubitLoaded(
+            localLicenses: licenses.localLicenses,
+            internationalLicenses: licenses.internationalLicenses,
+          ),
+        );
+      },
     );
   }
 }

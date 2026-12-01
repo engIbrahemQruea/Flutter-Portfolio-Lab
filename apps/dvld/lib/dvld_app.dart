@@ -1,4 +1,5 @@
 import 'package:dvld/core/routing/app_router.dart';
+import 'package:dvld/core/theming/app_theme.dart';
 import 'package:dvld/core/widgets/app_lifecycle_manager.dart';
 import 'package:flutter/material.dart';
 
@@ -11,7 +12,9 @@ class DvldApp extends StatelessWidget {
       child: MaterialApp.router(
         title: 'DVLD',
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        themeMode: ThemeMode.dark,
         routerConfig: AppRouter.router,
       ),
     );

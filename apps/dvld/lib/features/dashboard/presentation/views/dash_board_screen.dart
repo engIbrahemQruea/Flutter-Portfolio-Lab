@@ -1,22 +1,23 @@
 import 'package:dvld/core/routing/routing.dart';
+import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:flutter/material.dart';
 
 class SubMenuItem {
-  final String title;
-  final IconData icon;
-  final String? route;
-  final List<SubMenuItem>? children;
-
   const SubMenuItem({
     required this.title,
     required this.icon,
     this.route,
     this.children,
   });
+
+  final String title;
+  final IconData icon;
+  final String? route;
+  final List<SubMenuItem>? children;
 }
 
-final List<SubMenuItem> applicationsSubMenu = [
-  const SubMenuItem(
+const List<SubMenuItem> applicationsSubMenu = [
+  SubMenuItem(
     title: 'Driving Licenses Services',
     icon: Icons.badge_outlined,
     children: [
@@ -58,7 +59,7 @@ final List<SubMenuItem> applicationsSubMenu = [
       ),
     ],
   ),
-  const SubMenuItem(
+  SubMenuItem(
     title: 'Manage Applications',
     icon: Icons.folder_open_outlined,
     children: [
@@ -74,7 +75,7 @@ final List<SubMenuItem> applicationsSubMenu = [
       ),
     ],
   ),
-  const SubMenuItem(
+  SubMenuItem(
     title: 'Detain Licenses',
     icon: Icons.pan_tool_outlined,
     children: [
@@ -95,12 +96,12 @@ final List<SubMenuItem> applicationsSubMenu = [
       ),
     ],
   ),
-  const SubMenuItem(
+  SubMenuItem(
     title: 'Manage Application Types',
     icon: Icons.category_outlined,
     route: DRoutes.applicationTypes,
   ),
-  const SubMenuItem(
+  SubMenuItem(
     title: 'Manage Test Types',
     icon: Icons.checklist_outlined,
     route: DRoutes.testTypesScreen,
@@ -112,79 +113,101 @@ final List<SubMenuItem> applicationsSubMenu = [
 // ============================================================
 
 class DashboardScreen extends StatefulWidget {
-  final StatefulNavigationShell navigationShell;
-
   const DashboardScreen({super.key, required this.navigationShell});
+
+  final StatefulNavigationShell navigationShell;
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
+  static const double _railOffset = 92;
+  static const double _panelWidth = 236;
+  static const double _panelLeftMargin = 4;
+
   int get _currentIndex => widget.navigationShell.currentIndex;
 
-  // Floating panel state
   bool _isPanelOpen = false;
-  final Set<String> _expandedItems = {};
+  final Set<String> _expandedKeys = {};
 
   void _onMainTap(int index) {
-    if (index == 1) {
-      // Applications tapped
-      setState(() => _isPanelOpen = !_isPanelOpen);
-    } else {
-      setState(() => _isPanelOpen = false);
-    }
+    setState(() {
+      _isPanelOpen = index == 1 ? !_isPanelOpen : false;
+    });
     widget.navigationShell.goBranch(index);
   }
 
-  void _toggleExpand(String title) {
+  String _itemKey(SubMenuItem item, int level) => '$level:${item.title}';
+
+  void _toggleExpand(String key) {
     setState(() {
-      if (_expandedItems.contains(title)) {
-        _expandedItems.remove(title);
-      } else {
-        _expandedItems.add(title);
+      if (!_expandedKeys.remove(key)) {
+        _expandedKeys.add(key);
       }
     });
   }
 
   void _navigateTo(String? route) {
-    if (route != null) {
-      setState(() => _isPanelOpen = false);
-      context.pushNamed(route);
-    }
+    if (route == null) return;
+    setState(() => _isPanelOpen = false);
+    context.pushNamed(route);
   }
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final double panelOpenLeft = _railOffset + _panelLeftMargin;
+    final double panelClosedLeft = -(_panelWidth + _panelLeftMargin + 24);
+    final double scrimLeft = panelOpenLeft + _panelWidth;
+
     return SafeArea(
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Vehicle Management System'),
+          title: Text(
+            'Vehicle Management System',
+            style: AppTextStyles.titleLarge(context),
+          ),
           centerTitle: true,
-          leading: const Icon(Icons.menu),
+          leading: IconButton(
+            tooltip: 'Applications Menu',
+            icon: const Icon(Icons.menu),
+            onPressed: () => setState(() => _isPanelOpen = !_isPanelOpen),
+          ),
           actions: [
-            IconButton(icon: const Icon(Icons.settings), onPressed: () {}),
-            IconButton(icon: const Icon(Icons.notifications), onPressed: () {}),
             IconButton(
+              tooltip: 'Settings',
+              icon: const Icon(Icons.settings),
+              onPressed: () {},
+            ),
+            IconButton(
+              tooltip: 'Notifications',
+              icon: const Icon(Icons.notifications),
+              onPressed: () {},
+            ),
+            IconButton(
+              tooltip: 'Profile',
               icon: const Icon(Icons.person_pin_rounded),
               onPressed: () {},
             ),
           ],
         ),
-
         body: Stack(
           children: [
             Row(
               children: [
-                // Navigation Rail
                 Container(
                   decoration: BoxDecoration(
-                    color: Colors.grey[200],
-                    border: Border.all(color: Colors.grey.shade400),
+                    color: colorScheme.surfaceContainerLow,
+                    border: Border(
+                      right: BorderSide(color: colorScheme.outlineVariant),
+                    ),
                   ),
                   child: NavigationRail(
                     selectedIndex: _currentIndex,
                     scrollable: true,
+                    backgroundColor: Colors.transparent,
+                    indicatorColor: colorScheme.secondaryContainer,
                     indicatorShape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
@@ -220,90 +243,90 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                 ),
                 const VerticalDivider(thickness: 1, width: 1),
-                // Main Content takes full remaining width
                 Expanded(child: widget.navigationShell),
               ],
             ),
 
-            // ---- FLOATING PANEL (Overlay) ----
-            // Positioned right next to the NavigationRail
+            if (_isPanelOpen)
+              Positioned(
+                top: 0,
+                bottom: 0,
+                left: scrimLeft,
+                right: 0,
+                child: GestureDetector(
+                  onTap: () => setState(() => _isPanelOpen = false),
+                  child: ColoredBox(
+                    color: colorScheme.scrim.withValues(alpha: 0.14),
+                  ),
+                ),
+              ),
+
             AnimatedPositioned(
-              duration: const Duration(milliseconds: 250),
+              duration: const Duration(milliseconds: 240),
               curve: Curves.easeInOutCubic,
-              left: _isPanelOpen
-                  ? 90
-                  : -240, // 80 = Rail width, -280 = hidden left
+              left: _isPanelOpen ? panelOpenLeft : panelClosedLeft,
               top: 0,
               bottom: 0,
               child: AnimatedOpacity(
-                duration: const Duration(milliseconds: 200),
+                duration: const Duration(milliseconds: 180),
                 opacity: _isPanelOpen ? 1.0 : 0.0,
-                child: _buildFloatingPanel(),
-              ),
-            ),
-
-            // ---- SCRIM (Click outside to close) ----
-            if (_isPanelOpen)
-              Positioned.fill(
-                left: 90 + 240, // Start after Rail + Panel
-                child: GestureDetector(
-                  onTap: () => setState(() => _isPanelOpen = false),
-                  child: Container(color: Colors.black.withValues(alpha: 0.1)),
+                child: IgnorePointer(
+                  ignoring: !_isPanelOpen,
+                  child: _buildFloatingPanel(colorScheme),
                 ),
               ),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildFloatingPanel() {
+  Widget _buildFloatingPanel(ColorScheme colorScheme) {
     return Container(
-      width: 230,
-      margin: const EdgeInsets.only(left: 4, top: 5, bottom: 5),
+      width: _panelWidth,
+      margin: const EdgeInsetsDirectional.only(
+        start: _panelLeftMargin,
+        top: 6,
+        bottom: 6,
+      ),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colorScheme.surfaceContainer,
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: colorScheme.outlineVariant),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.15),
+            color: colorScheme.shadow.withValues(alpha: 0.18),
             blurRadius: 20,
-            spreadRadius: 2,
+            spreadRadius: 1,
             offset: const Offset(4, 0),
           ),
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 40,
-            spreadRadius: 8,
-            offset: const Offset(8, 0),
-          ),
         ],
-        border: Border.all(color: Colors.grey.shade300),
       ),
       child: Column(
         children: [
-          // Panel Header
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Colors.indigo.shade50, Colors.blue.shade50],
-                begin: Alignment.topRight,
-                end: Alignment.bottomLeft,
+              color: colorScheme.primaryContainer.withValues(alpha: 0.55),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(12),
               ),
-              border: Border(bottom: BorderSide(color: Colors.grey.shade200)),
+              border: Border(
+                bottom: BorderSide(color: colorScheme.outlineVariant),
+              ),
             ),
             child: Row(
               children: [
                 Container(
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
-                    color: Colors.indigo.shade100,
+                    color: colorScheme.primaryContainer,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Icon(
                     Icons.app_registration,
-                    color: Colors.indigo.shade700,
+                    color: colorScheme.primary,
                     size: 18,
                   ),
                 ),
@@ -311,36 +334,35 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 Expanded(
                   child: Text(
                     'Applications',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                      color: Colors.indigo.shade900,
+                    style: AppTextStyles.titleSmall(context).copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: colorScheme.onSurface,
                     ),
                   ),
                 ),
-                // Close button
-                InkWell(
-                  onTap: () => setState(() => _isPanelOpen = false),
-                  borderRadius: BorderRadius.circular(6),
-                  child: Padding(
-                    padding: const EdgeInsets.all(4),
-                    child: Icon(
-                      Icons.close,
-                      size: 16,
-                      color: Colors.grey.shade600,
-                    ),
+                IconButton(
+                  tooltip: 'Close Panel',
+                  visualDensity: VisualDensity.compact,
+                  icon: Icon(
+                    Icons.close,
+                    size: 18,
+                    color: colorScheme.onSurfaceVariant,
                   ),
+                  onPressed: () => setState(() => _isPanelOpen = false),
                 ),
               ],
             ),
           ),
-          // Menu Items
           Expanded(
             child: ListView.builder(
               itemCount: applicationsSubMenu.length,
               padding: const EdgeInsets.symmetric(vertical: 8),
               itemBuilder: (context, index) {
-                return _buildSubMenuItem(applicationsSubMenu[index], 0);
+                return _buildSubMenuItem(
+                  applicationsSubMenu[index],
+                  0,
+                  colorScheme,
+                );
               },
             ),
           ),
@@ -349,46 +371,56 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildSubMenuItem(SubMenuItem item, int level) {
-    final hasChildren = item.children != null && item.children!.isNotEmpty;
-    final isExpanded = _expandedItems.contains(item.title);
+  Widget _buildSubMenuItem(
+    SubMenuItem item,
+    int level,
+    ColorScheme colorScheme,
+  ) {
+    final children = item.children;
+    final hasChildren = children != null && children.isNotEmpty;
+    final key = _itemKey(item, level);
+    final isExpanded = _expandedKeys.contains(key);
 
     if (!hasChildren) {
-      return InkWell(
-        onTap: () => _navigateTo(item.route),
-        child: Container(
-          padding: EdgeInsets.only(
-            left: 16,
-            right: 16 + (level * 14),
-            top: 10,
-            bottom: 10,
-          ),
-          margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 1),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
-            color: Colors.transparent,
-          ),
-          child: Row(
-            children: [
-              Icon(
-                item.icon,
-                size: level > 0 ? 7 : 17,
-                color: level > 0
-                    ? Colors.indigo.shade400
-                    : Colors.grey.shade700,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  item.title,
-                  style: TextStyle(
-                    fontSize: level > 0 ? 12 : 13,
-                    fontWeight: level > 0 ? FontWeight.normal : FontWeight.w600,
-                    color: Colors.grey.shade800,
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+        child: InkWell(
+          onTap: () => _navigateTo(item.route),
+          borderRadius: BorderRadius.circular(8),
+          child: Padding(
+            padding: EdgeInsetsDirectional.only(
+              start: 12 + (level * 14).toDouble(),
+              end: 12,
+              top: 9,
+              bottom: 9,
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  item.icon,
+                  size: level > 0 ? 7 : 17,
+                  color: level > 0
+                      ? colorScheme.primary
+                      : colorScheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    item.title,
+                    style:
+                        (level > 0
+                                ? AppTextStyles.bodyMedium(context)
+                                : AppTextStyles.labelLarge(context))
+                            .copyWith(
+                              fontWeight: level > 0
+                                  ? FontWeight.w400
+                                  : FontWeight.w600,
+                              color: colorScheme.onSurface,
+                            ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       );
@@ -396,63 +428,66 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     return Column(
       children: [
-        InkWell(
-          onTap: () => _toggleExpand(item.title),
-          child: Container(
-            padding: EdgeInsets.only(
-              left: 16,
-              right: 16 + (level * 10),
-              top: 11,
-              bottom: 11,
-            ),
-            margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 1),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              color: isExpanded
-                  ? Colors.indigo.shade50.withValues(alpha: 0.5)
-                  : Colors.transparent,
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  item.icon,
-                  size: 17,
-                  color: isExpanded
-                      ? Colors.indigo.shade700
-                      : Colors.grey.shade700,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    item.title,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: isExpanded
-                          ? Colors.indigo.shade800
-                          : Colors.grey.shade800,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+          child: InkWell(
+            onTap: () => _toggleExpand(key),
+            borderRadius: BorderRadius.circular(8),
+            child: Container(
+              padding: EdgeInsetsDirectional.only(
+                start: 12 + (level * 12).toDouble(),
+                end: 12,
+                top: 10,
+                bottom: 10,
+              ),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                color: isExpanded
+                    ? colorScheme.primaryContainer.withValues(alpha: 0.35)
+                    : Colors.transparent,
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    item.icon,
+                    size: 17,
+                    color: isExpanded
+                        ? colorScheme.primary
+                        : colorScheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      item.title,
+                      style: AppTextStyles.labelLarge(context).copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: isExpanded
+                            ? colorScheme.primary
+                            : colorScheme.onSurface,
+                      ),
                     ),
                   ),
-                ),
-                AnimatedRotation(
-                  turns: isExpanded ? 0.5 : 0,
-                  duration: const Duration(milliseconds: 200),
-                  child: Icon(
-                    Icons.keyboard_arrow_down,
-                    size: 16,
-                    color: Colors.grey.shade500,
+                  AnimatedRotation(
+                    turns: isExpanded ? 0.5 : 0,
+                    duration: const Duration(milliseconds: 200),
+                    child: Icon(
+                      Icons.keyboard_arrow_down,
+                      size: 16,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
         AnimatedCrossFade(
           firstChild: const SizedBox.shrink(),
           secondChild: Column(
-            children: item.children!
-                .map((child) => _buildSubMenuItem(child, level + 1))
-                .toList(),
+            children: [
+              for (final child in children)
+                _buildSubMenuItem(child, level + 1, colorScheme),
+            ],
           ),
           crossFadeState: isExpanded
               ? CrossFadeState.showSecond

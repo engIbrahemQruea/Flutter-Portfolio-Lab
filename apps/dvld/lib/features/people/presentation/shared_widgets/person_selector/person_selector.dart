@@ -1,23 +1,20 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
-import 'dart:developer';
-
-import 'package:dvld/features/people/domain/entities/people_entity.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-
 import 'package:dvld/core/helpers/spacing.dart';
+import 'package:dvld/features/people/domain/entities/people_entity.dart';
 import 'package:dvld/features/people/presentation/shared_widgets/person_information_card/person_information_card.dart';
 import 'package:dvld/features/people/presentation/shared_widgets/person_selector/cubit/person_selector_cubit.dart';
 import 'package:dvld/features/people/presentation/shared_widgets/person_selector/widgets/person_filter.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class PersonSelector extends StatelessWidget {
   const PersonSelector({
     super.key,
-     this.isFilterEnabled=false,
+    this.isFilterDisabled = false,
     this.onPersonSelected,
   });
 
-  final bool isFilterEnabled;
+  final bool isFilterDisabled;
   final ValueChanged<PeopleEntity?>? onPersonSelected;
 
   @override
@@ -29,32 +26,25 @@ class PersonSelector extends StatelessWidget {
         onPersonSelected?.call(state.personEntity);
       },
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          BlocBuilder<PersonSelectorCubit, PersonSelectorCubitState>(
-            buildWhen: (previous, current) =>
-                previous.filterInputValue != current.filterInputValue,
-            builder: (context, state) {
-              log('1');
-              return IgnorePointer(
-                ignoring: isFilterEnabled,
-                child: AnimatedOpacity(
-                  duration: const Duration(milliseconds: 200),
-                  opacity: isFilterEnabled ? 0.5 : 1,
-                  child: SizedBox(
-                    width: double.infinity,
-                    height: 80,
-                    child: PersonFilter(),
-                  ),
-                ),
-              );
-            },
+          IgnorePointer(
+            ignoring: isFilterDisabled,
+            child: AnimatedOpacity(
+              duration: const Duration(milliseconds: 200),
+              opacity: isFilterDisabled ? 0.5 : 1.0,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 64),
+                child: const PersonFilter(),
+              ),
+            ),
           ),
           verticalSpace(10),
           BlocBuilder<PersonSelectorCubit, PersonSelectorCubitState>(
             buildWhen: (previous, current) =>
-                previous.personEntity != current.personEntity,
+                previous.personEntity != current.personEntity ||
+                previous.countryName != current.countryName,
             builder: (context, state) {
-              log('2');
               return PersonInformationCard(
                 key: ValueKey(state.personEntity?.personId),
                 person: state.personEntity,

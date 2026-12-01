@@ -1,4 +1,6 @@
-// ignore_for_file: public_member_api_docs, sort_constructors_first
+import 'package:dvld/core/routing/routing.dart';
+import 'package:dvld/core/theming/app_semantic_colors.dart';
+import 'package:dvld/core/widgets/app_button.dart';
 import 'package:dvld/features/licenses/licenses_core/ui/control_widgets/license_history_widgets/driver_licenses_history_control.dart';
 import 'package:dvld/features/licenses/licenses_core/ui/control_widgets/license_history_widgets/ui/logic/driver_licenses_history_control_cubit/driver_licenses_history_control_cubit.dart';
 import 'package:dvld/features/licenses/licenses_core/ui/license_history_screen/ui/logic/cubit/person_license_history_screen_cubit.dart';
@@ -22,19 +24,29 @@ class _PersonLicenseHistoryContentState
   @override
   void initState() {
     super.initState();
-    if (widget.personID != null) {
-      context.read<PersonSelectorCubit>().loadInfoPersonByPersonID(
-        personID: widget.personID,
-      );
-      context.read<DriverLicensesHistoryControlCubit>().loadInfoByPersonId(
-        personId: widget.personID!,
-      );
+    final initialPersonId = widget.personID;
+    if (initialPersonId != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        context.read<PersonSelectorCubit>().loadInfoPersonByPersonID(
+          personID: initialPersonId,
+        );
+        context.read<DriverLicensesHistoryControlCubit>().loadInfoByPersonId(
+          personId: initialPersonId,
+        );
+      });
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final isFilterEnabled = widget.personID != null;
+    final semantic =
+        Theme.of(context).extension<AppSemanticColors>() ??
+        AppSemanticColors.light;
+    final isFilterEnabled = widget.personID == null;
+    final historyCubit = context.read<PersonLicenseHistoryScreenCubit>();
+    final licensesCubit = context.read<DriverLicensesHistoryControlCubit>();
+
     return BlocListener<
       PersonLicenseHistoryScreenCubit,
       PersonLicenseHistoryScreenCubitState
@@ -42,31 +54,38 @@ class _PersonLicenseHistoryContentState
       listener: (context, state) {
         switch (state) {
           case PersonNoSelectedLicenseHistoryScreenCubit():
-            context.read<DriverLicensesHistoryControlCubit>().clearState();
-            break;
+            licensesCubit.clearState();
           case PersonSelectedLicenseHistoryScreenCubit(:final personId):
-            context
-                .read<DriverLicensesHistoryControlCubit>()
-                .loadInfoByPersonId(personId: personId);
-            break;
+            licensesCubit.loadInfoByPersonId(personId: personId);
           default:
             break;
         }
       },
       child: Column(
-        spacing: 15,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PersonSelector(
-            isFilterEnabled: isFilterEnabled,
+            isFilterDisabled: !isFilterEnabled,
             onPersonSelected: (value) {
-              if (value != null) {
-                context
-                    .read<PersonLicenseHistoryScreenCubit>()
-                    .onPersonSelected(value.personId!);
+              final selectedPersonId = value?.personId;
+              if (selectedPersonId != null) {
+                historyCubit.onPersonSelected(selectedPersonId);
               }
             },
           ),
-          DriverLicensesHistoryControl(),
+          const SizedBox(height: 15),
+          const DriverLicensesHistoryControl(),
+          const SizedBox(height: 15),
+
+          AppButton.icon(
+            label: 'Close',
+            icon: Icon(Icons.close, size: 20, color: semantic.error),
+            onPressed: () {
+              if (context.canPop()) {
+                context.pop();
+              }
+            },
+          ),
         ],
       ),
     );

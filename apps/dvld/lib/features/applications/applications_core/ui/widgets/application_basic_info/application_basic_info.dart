@@ -1,6 +1,6 @@
-// ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'package:dvld/core/helpers/extensions_x/date_time_extensions_x.dart';
 import 'package:dvld/core/routing/routing.dart';
+import 'package:dvld/core/theming/app_semantic_colors.dart';
 import 'package:dvld/core/widgets/info_card_widget.dart';
 import 'package:dvld/core/widgets/info_link_button.dart';
 import 'package:dvld/core/widgets/info_tile.dart';
@@ -25,79 +25,78 @@ class ApplicationBasicInfo extends StatelessWidget {
   final ApplicationTypeEntity? applicationType;
   final UserEntity? createdByUser;
 
+  static const String _missingText = 'N/A';
+  static const String _missingDate = '??/??/????';
+
   @override
   Widget build(BuildContext context) {
+    final semantic =
+        Theme.of(context).extension<AppSemanticColors>() ??
+        AppSemanticColors.light;
+
+    final int? personId = person?.personId;
+    final String applicationIdText =
+        application?.applicationId?.toString() ?? _missingText;
+    final String statusText =
+        application?.applicationStatus.englishName ?? _missingText;
+    final String applicantText = person?.fullName ?? _missingText;
+    final String typeText =
+        applicationType?.applicationTypeTitle ?? _missingText;
+    final String dateText =
+        application?.applicationDate.toFormattedDate ?? _missingDate;
+    final String statusDateText =
+        application?.lastStatusDate.toFormattedDate ?? _missingDate;
+    final String createdByText = createdByUser?.userName ?? _missingText;
+    final String feesText = application?.paidFees?.toString() ?? _missingText;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      // spacing: 5,
       children: [
         InfoCardWidget(
           icon: '👤',
           title: 'Application Basic Info',
           child: Column(
-            crossAxisAlignment: .stretch,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              GridView.count(
-                crossAxisCount: 2,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                childAspectRatio: 5.4,
-                crossAxisSpacing: 10,
-                mainAxisSpacing: 10,
-                children: [
-                  InfoTile(
-                    label: 'ID',
-                    value: '${application?.applicationId}' ?? ' ??? ',
-                  ),
-                  InfoTile(
-                    label: 'Status',
-                    value:
-                        '${application?.applicationStatus.englishName}' ??
-                        ' ??? ',
-                  ),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final bool isNarrow = constraints.maxWidth < 480;
+                  final int crossAxisCount = isNarrow ? 1 : 2;
+                  final double aspectRatio = isNarrow ? 6.5 : 5.2;
 
-                  InfoTile(
-                    label: 'Applicant',
-                    value: person?.fullName ?? ' ??? ',
-                  ),
-                  InfoTile(
-                    label: 'Type',
-                    value: applicationType?.applicationTypeTitle ?? ' ??? ',
-                    //  value: 'New Local Driving License Service' ?? ' ??? ',
-                  ),
-
-                  InfoTile(
-                    label: 'Date',
-                    value:
-                        application?.applicationDate.toFormattedDate ??
-                        ' [??/??/???] ',
-                  ),
-                  InfoTile(
-                    label: 'Status Date',
-                    //                   // value: '09/Oct/2022' ?? ' [??/??/???] ',
-                    value:
-                        application?.lastStatusDate.toFormattedDate ??
-                        ' [??/??/???] ',
-                  ),
-
-                  InfoTile(
-                    label: 'Created By',
-                    value: createdByUser?.userName ?? ' ??? ',
-                  ),
-                  InfoTile(
-                    label: 'Fees',
-                    valueColor: const Color(0xFF1E9E5A),
-                    value: '${application?.paidFees}' ?? ' ??? ',
-                  ),
-                ],
+                  return GridView.count(
+                    crossAxisCount: crossAxisCount,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    childAspectRatio: aspectRatio,
+                    crossAxisSpacing: 10,
+                    mainAxisSpacing: 10,
+                    children: [
+                      InfoTile(label: 'ID', value: applicationIdText),
+                      InfoTile(label: 'Status', value: statusText),
+                      InfoTile(label: 'Applicant', value: applicantText),
+                      InfoTile(label: 'Type', value: typeText),
+                      InfoTile(label: 'Date', value: dateText),
+                      InfoTile(label: 'Status Date', value: statusDateText),
+                      InfoTile(label: 'Created By', value: createdByText),
+                      InfoTile(
+                        label: 'Fees',
+                        value: feesText,
+                        valueColor: semantic.success,
+                      ),
+                    ],
+                  );
+                },
               ),
-
+              const SizedBox(height: 12),
               InfoLinkButton(
                 label: 'View Person Info',
-                onTap: () => context.pushNamed(
-                  DRoutes.personDetailsScreen,
-                  queryParameters: {'personId': person?.personId.toString()},
-                ),
+                onTap: personId != null
+                    ? () => context.pushNamed(
+                        DRoutes.personDetailsScreen,
+                        queryParameters: {'personId': personId.toString()},
+                      )
+                    : null,
               ),
             ],
           ),

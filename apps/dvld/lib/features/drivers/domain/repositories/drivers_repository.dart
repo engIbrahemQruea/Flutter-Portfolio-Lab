@@ -1,5 +1,5 @@
 import 'package:dartz/dartz.dart';
-import 'package:dvld/core/error/failure.dart';
+import 'package:dvld/core/error/error_handler.dart';
 import 'package:dvld/features/drivers/domain/entities/drivers_entity.dart';
 import 'package:dvld/features/drivers/domain/entities/read_entity/drivers_item_entity.dart';
 

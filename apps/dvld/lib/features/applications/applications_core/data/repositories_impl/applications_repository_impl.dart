@@ -1,59 +1,52 @@
 import 'package:dartz/dartz.dart';
-import 'package:dvld/core/error/failure.dart';
+import 'package:dvld/core/error/error_handler.dart';
+import 'package:dvld/core/error/repository_guard.dart';
 import 'package:dvld/features/applications/applications_core/data/data_sources/application_local_data_source.dart';
 import 'package:dvld/features/applications/applications_core/data/models/application_model.dart';
 import 'package:dvld/features/applications/applications_core/domain/entities/application_entity.dart';
 import 'package:dvld/features/applications/applications_core/domain/repositories/applications_repository.dart';
 
 class ApplicationsRepositoryImpl implements ApplicationsRepository {
-  ApplicationsRepositoryImpl(this._applicationLocalDataSource);
+  const ApplicationsRepositoryImpl(this._applicationLocalDataSource);
 
   final ApplicationLocalDataSource _applicationLocalDataSource;
+
   @override
   Future<Either<Failure, int>> addNewApplication({
     required ApplicationEntity applicationEntity,
-  }) async {
-    try {
+  }) {
+    return RepositoryGuard.run(() {
       final applicationModelInput = ApplicationModel.fromEntity(
         applicationEntity,
       );
-      final result = await _applicationLocalDataSource.addNewApplication(
+      return _applicationLocalDataSource.addNewApplication(
         applicationModel: applicationModelInput,
       );
-      return Right(result);
-    } on LocalDatabaseFailure catch (e) {
-      return Left(LocalDatabaseFailure(e.toString()));
-    }
+    });
   }
 
   @override
   Future<Either<Failure, bool>> deleteApplication({
     required int applicationId,
-  }) async {
-    try {
-      final result = await _applicationLocalDataSource.deleteApplication(
+  }) {
+    return RepositoryGuard.run(() {
+      return _applicationLocalDataSource.deleteApplication(
         applicationId: applicationId,
       );
-      return Right(result);
-    } on LocalDatabaseFailure catch (e) {
-      return Left(LocalDatabaseFailure(e.toString()));
-    }
+    });
   }
 
   @override
   Future<Either<Failure, int>> getActiveApplicationsID({
     required int personId,
     required int applicationTypeId,
-  }) async {
-    try {
-      final result = await _applicationLocalDataSource.getActiveApplicationID(
+  }) {
+    return RepositoryGuard.run(() {
+      return _applicationLocalDataSource.getActiveApplicationID(
         personId: personId,
         applicationTypeId: applicationTypeId,
       );
-      return Right(result);
-    } on LocalDatabaseFailure catch (e) {
-      return Left(LocalDatabaseFailure(e.toString()));
-    }
+    });
   }
 
   @override
@@ -61,84 +54,71 @@ class ApplicationsRepositoryImpl implements ApplicationsRepository {
     required int personId,
     required int applicationTypeId,
     required int licenseClassId,
-  }) async {
-    try {
-      final result = await _applicationLocalDataSource
-          .getActiveApplicationIDForLicenseClass(
-            personId: personId,
-            applicationTypeId: applicationTypeId,
-            licenseClassId: licenseClassId,
-          );
-      return Right(result);
-    } on LocalDatabaseFailure catch (e) {
-      return Left(LocalDatabaseFailure(e.toString()));
-    }
+  }) {
+    return RepositoryGuard.run(() {
+      return _applicationLocalDataSource.getActiveApplicationIDForLicenseClass(
+        personId: personId,
+        applicationTypeId: applicationTypeId,
+        licenseClassId: licenseClassId,
+      );
+    });
   }
 
   @override
   Future<Either<Failure, List<ApplicationEntity>>> getAllApplications() {
-    // TODO: implement getAllApplications
-    throw UnimplementedError();
+    return RepositoryGuard.run(() async {
+      final models = await _applicationLocalDataSource.getAllApplications();
+      return models.map((model) => model.mapToEntity()).toList();
+    });
   }
 
   @override
   Future<Either<Failure, ApplicationEntity>> getApplicationInfoByID({
     required int applicationId,
-  }) async {
-    try {
-      final result = await _applicationLocalDataSource.getApplicationInfoByID(
+  }) {
+    return RepositoryGuard.run(() async {
+      final model = await _applicationLocalDataSource.getApplicationInfoByID(
         applicationId: applicationId,
       );
-      return Right(result.mapToEntity());
-    } on LocalDatabaseFailure catch (e) {
-      return Left(LocalDatabaseFailure(e.toString()));
-    }
+      return model.mapToEntity();
+    });
   }
 
   @override
   Future<Either<Failure, bool>> isApplicationExists({
     required int applicationId,
-  }) async {
-    try {
-      final result = await _applicationLocalDataSource.isApplicationExist(
+  }) {
+    return RepositoryGuard.run(() {
+      return _applicationLocalDataSource.isApplicationExist(
         applicationId: applicationId,
       );
-      return Right(result);
-    } on LocalDatabaseFailure catch (e) {
-      return Left(LocalDatabaseFailure(e.toString()));
-    }
+    });
   }
 
   @override
   Future<Either<Failure, bool>> updateApplication({
     required ApplicationEntity applicationEntity,
-  }) async {
-    try {
+  }) {
+    return RepositoryGuard.run(() {
       final applicationModelInput = ApplicationModel.fromEntity(
         applicationEntity,
       );
-      final result = await _applicationLocalDataSource.updateApplication(
+      return _applicationLocalDataSource.updateApplication(
         applicationModel: applicationModelInput,
       );
-      return Right(result);
-    } on LocalDatabaseFailure catch (e) {
-      return Left(LocalDatabaseFailure(e.toString()));
-    }
+    });
   }
 
   @override
   Future<Either<Failure, bool>> updateApplicationStatus({
     required int applicationId,
     required int newStatus,
-  }) async {
-    try {
-      final result = await _applicationLocalDataSource.updateApplicationStatus(
+  }) {
+    return RepositoryGuard.run(() {
+      return _applicationLocalDataSource.updateApplicationStatus(
         applicationId: applicationId,
         status: newStatus,
       );
-      return Right(result);
-    } on LocalDatabaseFailure catch (e) {
-      return Left(LocalDatabaseFailure(e.toString()));
-    }
+    });
   }
 }
