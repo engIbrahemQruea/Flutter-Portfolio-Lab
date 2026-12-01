@@ -1,7 +1,6 @@
-import 'dart:developer';
-
 import 'package:dartz/dartz.dart';
-import 'package:dvld/core/error/failure.dart';
+import 'package:dvld/core/error/error_handler.dart';
+import 'package:dvld/core/error/repository_guard.dart';
 import 'package:dvld/features/tests/test_appointments/data/data_sources/test_appointment_local_data_source.dart';
 import 'package:dvld/features/tests/test_appointments/data/models/test_appointment_model.dart';
 import 'package:dvld/features/tests/test_appointments/domain/entities/param/create_schedule_and_retake_test_application_param.dart';
@@ -18,40 +17,13 @@ class TestAppointmentsRepositoryImpl implements TestAppointmentsRepository {
 
   final TestAppointmentLocalDataSource _testLocalDataSource;
 
-  /// A private method to handle exceptions and return a [Failure] in case of an error.
-  /// This method takes a function [action] that returns a [Future] of type [T].
-  Future<Either<Failure, T>> _guard<T>(Future<T> Function() action) async {
-    try {
-      final result = await action();
-      return Right(result);
-    } catch (e, stackTrace) {
-      log('Repository Failure: $e', stackTrace: stackTrace);
-
-      final cleanMessage = e.toString().replaceFirst(
-        RegExp(r'^(Exception|SqliteException):\s*'),
-        '',
-      );
-
-      final failure = switch (e) {
-        LocalDataException(:final message) => LocalDatabaseFailure(message),
-        _ => DatabaseFailure(
-          cleanMessage.isEmpty
-              ? 'An unknown database error occurred.'
-              : cleanMessage,
-        ),
-      };
-
-      return Left(failure);
-    }
-  }
-
   @override
   Future<Either<Failure, int>> addNewTestAppointment({
     required TestAppointmentEntity testAppointmentEntity,
-  }) async {
-    return _guard(() async {
+  }) {
+    return RepositoryGuard.run(() async {
       final model = TestAppointmentModel.fromEntity(testAppointmentEntity);
-      return await _testLocalDataSource.addNewTestAppointment(
+      return _testLocalDataSource.addNewTestAppointment(
         testAppointmentModel: model,
       );
     });
@@ -61,8 +33,8 @@ class TestAppointmentsRepositoryImpl implements TestAppointmentsRepository {
   Future<Either<Failure, TestAppointmentEntity>> getLastTestAppointment({
     required int localDLApplicationID,
     required int testTypeID,
-  }) async {
-    return _guard(() async {
+  }) {
+    return RepositoryGuard.run(() async {
       final model = await _testLocalDataSource.getLastTestAppointment(
         localDLApplicationID: localDLApplicationID,
         testTypeID: testTypeID,
@@ -74,8 +46,8 @@ class TestAppointmentsRepositoryImpl implements TestAppointmentsRepository {
   @override
   Future<Either<Failure, TestAppointmentEntity>> getTestAppointmentInfoByID({
     required int testAppointmentID,
-  }) async {
-    return _guard(() async {
+  }) {
+    return RepositoryGuard.run(() async {
       final model = await _testLocalDataSource.getTestAppointmentInfoByID(
         testAppointmentID: testAppointmentID,
       );
@@ -85,8 +57,8 @@ class TestAppointmentsRepositoryImpl implements TestAppointmentsRepository {
 
   @override
   Future<Either<Failure, List<TestAppointmentItemEntity>>>
-  getAllTestAppointments() async {
-    return _guard(() async {
+  getAllTestAppointments() {
+    return RepositoryGuard.run(() async {
       final models = await _testLocalDataSource.getAllTestAppointments();
       return models.map((model) => model.mapToEntity()).toList();
     });
@@ -97,8 +69,8 @@ class TestAppointmentsRepositoryImpl implements TestAppointmentsRepository {
   getApplicationTestAppointmentsPerTestType({
     required int localDLApplicationID,
     required int testTypeID,
-  }) async {
-    return _guard(() async {
+  }) {
+    return RepositoryGuard.run(() async {
       final models = await _testLocalDataSource
           .getApplicationTestAppointmentsPerTestType(
             localDLApplicationID: localDLApplicationID,
@@ -112,9 +84,9 @@ class TestAppointmentsRepositoryImpl implements TestAppointmentsRepository {
   Future<Either<Failure, bool>> isThereAnActiveScheduledTest({
     required int localDLApplicationID,
     required int testTypeID,
-  }) async {
-    return _guard(() async {
-      return await _testLocalDataSource.isThereAnActiveScheduledTest(
+  }) {
+    return RepositoryGuard.run(() async {
+      return _testLocalDataSource.isThereAnActiveScheduledTest(
         localDLApplicationID: localDLApplicationID,
         testTypeID: testTypeID,
       );
@@ -124,10 +96,10 @@ class TestAppointmentsRepositoryImpl implements TestAppointmentsRepository {
   @override
   Future<Either<Failure, int>> updateTestAppointment({
     required TestAppointmentEntity testAppointmentEntity,
-  }) async {
-    return _guard(() async {
+  }) {
+    return RepositoryGuard.run(() async {
       final model = TestAppointmentModel.fromEntity(testAppointmentEntity);
-      return await _testLocalDataSource.updateTestAppointment(
+      return _testLocalDataSource.updateTestAppointment(
         testAppointmentModel: model,
       );
     });
@@ -139,8 +111,13 @@ class TestAppointmentsRepositoryImpl implements TestAppointmentsRepository {
     required int currentUserId,
     required DateTime date,
   }) {
-    // TODO: implement updateSpecialTestAppointment
-    throw UnimplementedError();
+    return RepositoryGuard.run(() async {
+      return _testLocalDataSource.updateSpecialTestAppointment(
+        testAppointmentID: testAppointmentID,
+        currentUserId: currentUserId,
+        date: date,
+      );
+    });
   }
 
   @override
@@ -148,12 +125,12 @@ class TestAppointmentsRepositoryImpl implements TestAppointmentsRepository {
   createScheduleAndRetakeApplicationTestAppointment({
     required CreateScheduleAndRetakeTestApplicationParams
     createScAndReTestAppParams,
-  }) async {
-    return _guard(() async {
-      return await _testLocalDataSource
+  }) {
+    return RepositoryGuard.run(() async {
+      return _testLocalDataSource
           .createScheduleAndRetakeApplicationTestAppointment(
-        createdTestAppParams: createScAndReTestAppParams,
-      );
-  });
+            createdTestAppParams: createScAndReTestAppParams,
+          );
+    });
   }
 }
