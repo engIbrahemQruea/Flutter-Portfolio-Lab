@@ -1,7 +1,6 @@
-import 'dart:developer';
-
 import 'package:dartz/dartz.dart';
-import 'package:dvld/core/error/failure.dart';
+import 'package:dvld/core/error/error_handler.dart';
+import 'package:dvld/core/error/repository_guard.dart'; // عدّل المسار حسب مكان RepositoryGuard
 import 'package:dvld/features/drivers/data/data_sources/drivers_local_data_source.dart';
 import 'package:dvld/features/drivers/data/models/driver_model.dart';
 import 'package:dvld/features/drivers/domain/entities/drivers_entity.dart';
@@ -13,44 +12,19 @@ class DriversRepositoryImpl implements DriversRepository {
 
   final DriversLocalDataSource _localDataSource;
 
-  Future<Either<Failure, T>> _guard<T>(Future<T> Function() action) async {
-    try {
-      final result = await action();
-      return Right(result);
-    } catch (e, stackTrace) {
-      log('Repository Failure: $e', stackTrace: stackTrace);
-
-      final cleanMessage = e.toString().replaceFirst(
-        RegExp(r'^(Exception|SqliteException):\s*'),
-        '',
-      );
-
-      final failure = switch (e) {
-        LocalDataException(:final message) => LocalDatabaseFailure(message),
-        _ => DatabaseFailure(
-          cleanMessage.isEmpty
-              ? 'An unknown database error occurred.'
-              : cleanMessage,
-        ),
-      };
-
-      return Left(failure);
-    }
-  }
-
   @override
   Future<Either<Failure, int>> addNewDriver({
     required DriversEntity driverEntity,
-  }) async {
-    return _guard(() async {
+  }) {
+    return RepositoryGuard.run(() {
       final model = DriverModel.fromEntity(driverEntity);
-      return await _localDataSource.addNewDriver(driverModel: model);
+      return _localDataSource.addNewDriver(driverModel: model);
     });
   }
 
   @override
-  Future<Either<Failure, List<DriversItemEntity>>> fetchAllDrivers() async {
-    return _guard(() async {
+  Future<Either<Failure, List<DriversItemEntity>>> fetchAllDrivers() {
+    return RepositoryGuard.run(() async {
       final models = await _localDataSource.fetchAllDrivers();
       return models.map((model) => model.mapToEntity()).toList();
     });
@@ -59,8 +33,8 @@ class DriversRepositoryImpl implements DriversRepository {
   @override
   Future<Either<Failure, DriversEntity>> fetchDriverInfoById({
     required int driverId,
-  }) async {
-    return _guard(() async {
+  }) {
+    return RepositoryGuard.run(() async {
       final model = await _localDataSource.fetchDriverInfoById(
         driverId: driverId,
       );
@@ -71,8 +45,8 @@ class DriversRepositoryImpl implements DriversRepository {
   @override
   Future<Either<Failure, DriversEntity>> fetchDriverInfoByPersonId({
     required int personId,
-  }) async {
-    return _guard(() async {
+  }) {
+    return RepositoryGuard.run(() async {
       final model = await _localDataSource.fetchDriverInfoByPersonId(
         personId: personId,
       );
@@ -83,10 +57,10 @@ class DriversRepositoryImpl implements DriversRepository {
   @override
   Future<Either<Failure, bool>> updateDriver({
     required DriversEntity driverEntity,
-  }) async {
-    return _guard(() async {
+  }) {
+    return RepositoryGuard.run(() {
       final model = DriverModel.fromEntity(driverEntity);
-      return await _localDataSource.updateDriver(driverModel: model);
+      return _localDataSource.updateDriver(driverModel: model);
     });
   }
 }
