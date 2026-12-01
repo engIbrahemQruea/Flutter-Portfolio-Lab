@@ -1,5 +1,5 @@
 export 'package:dartz/dartz.dart';
-export 'package:dvld/core/base_use_case/base_use_case_tow.dart';
+export 'package:dvld/core/base_use_case/base_use_case.dart';
 export 'package:dvld/core/error/error_handler.dart';
 export 'package:dvld/features/tests/test_appointments/domain/entities/test_appointment_entity.dart';
 export 'package:dvld/features/tests/test_appointments/domain/repositories/test_appointments_repository.dart';
