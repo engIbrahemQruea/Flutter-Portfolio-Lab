@@ -1,6 +1,9 @@
 import 'package:dartz/dartz.dart';
-import 'package:dvld/core/error/failure.dart';
+import 'package:dvld/core/error/error_handler.dart';
+import 'package:dvld/core/error/repository_guard.dart';
 import 'package:dvld/features/tests/test_types/data/index_data_test_type.dart';
+import 'package:dvld/features/tests/test_types/domain/entities/test_type_entity.dart';
+import 'package:dvld/features/tests/test_types/domain/repositories/test_types_repository.dart';
 
 /// Concrete implementation of [TestTypesRepository].
 ///
@@ -14,59 +17,44 @@ class TestTypesRepositoryImpl implements TestTypesRepository {
   @override
   Future<Either<Failure, int>> addNewTestType({
     required TestTypeEntity testTypeEntity,
-  }) async {
-    try {
+  }) {
+    return RepositoryGuard.run(() async {
       final testTypeModel = TestTypeModel.fromEntity(testTypeEntity);
-      final currentId = await _testTypeLocalDataSource.addNewTestType(
+      return _testTypeLocalDataSource.addNewTestType(
         testTypeModel: testTypeModel,
       );
-      return Right(currentId);
-    } on LocalDatabaseFailure catch (e) {
-      return Left(DatabaseFailure(e.message));
-    }
+    });
   }
 
   @override
-  Future<Either<Failure, List<TestTypeEntity>>> getAllTestTypes() async {
-    try {
+  Future<Either<Failure, List<TestTypeEntity>>> getAllTestTypes() {
+    return RepositoryGuard.run(() async {
       final testTypeModels = await _testTypeLocalDataSource.getAllTestTypes();
-      return Right(testTypeModels.map((model) => model.mapToEntity()).toList());
-    } on LocalDatabaseFailure catch (e) {
-      return Left(DatabaseFailure(e.message));
-    }
+      return testTypeModels.map((model) => model.mapToEntity()).toList();
+    });
   }
 
   @override
   Future<Either<Failure, TestTypeEntity>> getTestTypeInfoByID({
     required int testType,
-  }) async {
-    try {
+  }) {
+    return RepositoryGuard.run(() async {
       final testTypeModel = await _testTypeLocalDataSource.getTestTypeById(
         testTypeId: testType,
       );
-      return Right(testTypeModel.mapToEntity());
-    } on NotFoundFailure catch (e) {
-      return Left(NotFoundFailure(e.message));
-    } on LocalDatabaseFailure catch (e) {
-      return Left(DatabaseFailure(e.message));
-    }
+      return testTypeModel.mapToEntity();
+    });
   }
 
   @override
   Future<Either<Failure, bool>> updateTestType({
     required TestTypeEntity testTypeEntity,
-  }) async {
-    try {
+  }) {
+    return RepositoryGuard.run(() async {
       final testTypeInput = TestTypeModel.fromEntity(testTypeEntity);
-
-      final result = await _testTypeLocalDataSource.updateTestType(
+      return _testTypeLocalDataSource.updateTestType(
         testTypeModel: testTypeInput,
       );
-      return Right(result);
-    } on NotFoundFailure catch (e) {
-      return Left(NotFoundFailure(e.message));
-    } on LocalDatabaseFailure catch (e) {
-      return Left(DatabaseFailure(e.message));
-    }
+    });
   }
 }
