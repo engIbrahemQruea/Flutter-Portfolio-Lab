@@ -1,10 +1,11 @@
+import 'dart:io';
+
 import 'package:dvld/core/helpers/app_dialogs.dart';
 import 'package:dvld/core/theming/app_semantic_colors.dart';
 import 'package:dvld/core/widgets/app_button.dart';
 import 'package:dvld/features/login/presentation/logic/login_screen_cubit/login_screen_cubit.dart';
 import 'package:dvld/features/login/presentation/screens/helpers/login_screen_controllers.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class LoginButtonWidget extends StatelessWidget {
@@ -31,7 +32,8 @@ class LoginButtonWidget extends StatelessWidget {
     await context.read<LoginScreenCubit>().forgetMe();
     if (!context.mounted) return;
 
-    await SystemNavigator.pop();
+    // await SystemNavigator.pop();
+    await exit(0);
   }
 
   void _handleLogin(BuildContext context) {
