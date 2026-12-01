@@ -1,5 +1,6 @@
 import 'package:dvld/core/database/app_database.dart';
-import 'package:dvld/core/error/failure.dart';
+import 'package:dvld/core/error/database_error_mapper.dart';
+import 'package:dvld/core/error/error_handler.dart';
 import 'package:dvld/features/login/data/model/login_model.dart';
 import 'package:dvld/features/manage_users/data/datasources/user_table.dart';
 
@@ -20,12 +21,20 @@ class LoginLocalDataSource {
         whereArgs: [userName, password],
         limit: 1,
       );
-      if (result.isEmpty) {
-        throw NotFoundFailure('Invalid UserName/Password. Please Try Again');
+
+      final firstRow = result.firstOrNull;
+      if (firstRow == null) {
+        throw const RecordNotFoundException(
+          'Invalid UserName/Password. Please Try Again',
+        );
       }
-      return LoginModel.fromMap(result.first);
-    } on Exception catch (e) {
-      throw LocalDatabaseFailure(e.toString());
+
+      return LoginModel.fromMap(firstRow);
+    } catch (error) {
+      throw DatabaseErrorMapper.map(
+        error,
+        fallbackMessage: 'Failed to verify login credentials.',
+      );
     }
   }
 }
