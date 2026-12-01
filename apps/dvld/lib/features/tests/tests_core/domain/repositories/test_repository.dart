@@ -1,9 +1,11 @@
 import 'package:dartz/dartz.dart';
-import 'package:dvld/core/error/failure.dart';
+import 'package:dvld/core/error/error_handler.dart';
 import 'package:dvld/features/tests/tests_core/domain/entities/test_entity.dart';
 
 abstract class TestRepository {
-  Future<Either<Failure, TestEntity>> getTestInfoByID({required int testID});
+  Future<Either<Failure, TestEntity>> getTestInfoByID({
+    required int testID,
+  });
 
   Future<Either<Failure, List<TestEntity>>> getAllTests();
 
@@ -37,7 +39,11 @@ abstract class TestRepository {
     required int testTypeID,
   });
 
-  Future<Either<Failure, int>> addNewTest({required TestEntity testEntity});
+  Future<Either<Failure, int>> addNewTest({
+    required TestEntity testEntity,
+  });
 
-  Future<Either<Failure, bool>> updateTest({required TestEntity testEntity});
+  Future<Either<Failure, bool>> updateTest({
+    required TestEntity testEntity,
+  });
 }

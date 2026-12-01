@@ -1,7 +1,6 @@
-import 'dart:developer';
-
 import 'package:dartz/dartz.dart';
-import 'package:dvld/core/error/failure.dart';
+import 'package:dvld/core/error/error_handler.dart';
+import 'package:dvld/core/error/repository_guard.dart';
 import 'package:dvld/features/tests/tests_core/data/data_sources/test_local_data_source.dart';
 import 'package:dvld/features/tests/tests_core/data/models/test_model.dart';
 import 'package:dvld/features/tests/tests_core/domain/entities/test_entity.dart';
@@ -12,46 +11,19 @@ class TestRepositoryImpl implements TestRepository {
 
   final TestLocalDataSource _testLocalDataSource;
 
-  /// A private method to handle exceptions and return a [Failure] in case of an error.
-  /// This method takes a function [action] that returns a [Future] of type [T].
-  Future<Either<Failure, T>> _guard<T>(Future<T> Function() action) async {
-    try {
-      final result = await action();
-      return Right(result);
-    } catch (e, stackTrace) {
-      log('Repository Failure: $e', stackTrace: stackTrace);
-
-      final cleanMessage = e.toString().replaceFirst(
-        RegExp(r'^(Exception|SqliteException):\s*'),
-        '',
-      );
-
-      final failure = switch (e) {
-        LocalDataException(:final message) => LocalDatabaseFailure(message),
-        _ => DatabaseFailure(
-          cleanMessage.isEmpty
-              ? 'An unknown database error occurred.'
-              : cleanMessage,
-        ),
-      };
-
-      return Left(failure);
-    }
-  }
-
   @override
   Future<Either<Failure, int>> addNewTest({
     required TestEntity testEntity,
-  }) async {
-    return await _guard(() async {
+  }) {
+    return RepositoryGuard.run(() async {
       final model = TestModel.fromEntity(testEntity);
-      return await _testLocalDataSource.addNewTest(testModel: model);
+      return _testLocalDataSource.addNewTest(testModel: model);
     });
   }
 
   @override
-  Future<Either<Failure, List<TestEntity>>> getAllTests() async {
-    return await _guard(() async {
+  Future<Either<Failure, List<TestEntity>>> getAllTests() {
+    return RepositoryGuard.run(() async {
       final models = await _testLocalDataSource.getAllTests();
       return models.map((model) => model.mapToEntity()).toList();
     });
@@ -60,9 +32,9 @@ class TestRepositoryImpl implements TestRepository {
   @override
   Future<Either<Failure, int>> getTestIDByTestAppointmentID({
     required int testAppointmentID,
-  }) async {
-    return await _guard(() async {
-      return await _testLocalDataSource.getTestIDByTestAppointmentID(
+  }) {
+    return RepositoryGuard.run(() async {
+      return _testLocalDataSource.getTestIDByTestAppointmentID(
         testAppointmentID: testAppointmentID,
       );
     });
@@ -74,8 +46,8 @@ class TestRepositoryImpl implements TestRepository {
     required int personID,
     required int testTypeID,
     required int licenseClassID,
-  }) async {
-    return await _guard(() async {
+  }) {
+    return RepositoryGuard.run(() async {
       final model = await _testLocalDataSource
           .getLastTestByPersonIDAndTestTypeIDAndLicenseClassID(
             personID: personID,
@@ -89,9 +61,9 @@ class TestRepositoryImpl implements TestRepository {
   @override
   Future<Either<Failure, int>> getPassedTestsCountByLocalDLApplicationID({
     required int localDLApplicationID,
-  }) async {
-    return await _guard(() async {
-      return await _testLocalDataSource
+  }) {
+    return RepositoryGuard.run(() async {
+      return _testLocalDataSource
           .getPassedTestsCountByLocalDLApplicationID(
             localDLApplicationID: localDLApplicationID,
           );
@@ -101,8 +73,8 @@ class TestRepositoryImpl implements TestRepository {
   @override
   Future<Either<Failure, TestEntity>> getTestInfoByID({
     required int testID,
-  }) async {
-    return await _guard(() async {
+  }) {
+    return RepositoryGuard.run(() async {
       final model = await _testLocalDataSource.getTestInfoByID(testID: testID);
       return model.mapToEntity();
     });
@@ -112,9 +84,9 @@ class TestRepositoryImpl implements TestRepository {
   Future<Either<Failure, int>> getTotalTrialsPerTest({
     required int testID,
     required int localDLApplicationID,
-  }) async {
-    return await _guard(() async {
-      return await _testLocalDataSource.getTotalTrialsPerTest(
+  }) {
+    return RepositoryGuard.run(() async {
+      return _testLocalDataSource.getTotalTrialsPerTest(
         testID: testID,
         localDLApplicationID: localDLApplicationID,
       );
@@ -125,9 +97,9 @@ class TestRepositoryImpl implements TestRepository {
   Future<Either<Failure, bool>> doesPassTestType({
     required int localDLApplicationID,
     required int testTypeID,
-  }) async {
-    return await _guard(() async {
-      return await _testLocalDataSource.doesPassTestType(
+  }) {
+    return RepositoryGuard.run(() async {
+      return _testLocalDataSource.doesPassTestType(
         localDLApplicationID: localDLApplicationID,
         testTypeID: testTypeID,
       );
@@ -138,9 +110,9 @@ class TestRepositoryImpl implements TestRepository {
   Future<Either<Failure, bool>> doesAttendTestType({
     required int localDLApplicationID,
     required int testTypeID,
-  }) async {
-    return await _guard(() async {
-      return await _testLocalDataSource.doesAttendTestType(
+  }) {
+    return RepositoryGuard.run(() async {
+      return _testLocalDataSource.doesAttendTestType(
         localDLApplicationID: localDLApplicationID,
         testTypeID: testTypeID,
       );
@@ -150,10 +122,10 @@ class TestRepositoryImpl implements TestRepository {
   @override
   Future<Either<Failure, bool>> updateTest({
     required TestEntity testEntity,
-  }) async {
-    return await _guard(() async {
+  }) {
+    return RepositoryGuard.run(() async {
       final model = TestModel.fromEntity(testEntity);
-      return await _testLocalDataSource.updateTest(testModel: model);
+      return _testLocalDataSource.updateTest(testModel: model);
     });
   }
 }

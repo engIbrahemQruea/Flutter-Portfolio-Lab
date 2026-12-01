@@ -1,5 +1,6 @@
 import 'package:dvld/core/database/app_database.dart';
-import 'package:dvld/core/error/failure.dart';
+import 'package:dvld/core/error/database_error_mapper.dart';
+import 'package:dvld/core/error/error_handler.dart';
 import 'package:dvld/features/tests/test_appointments/data/data_sources/test_appointments_table.dart';
 import 'package:dvld/features/tests/tests_core/data/data_sources/test_local_data_source.dart';
 import 'package:dvld/features/tests/tests_core/data/data_sources/test_query.dart';
@@ -12,12 +13,23 @@ class TestLocalDataSourceImpl implements TestLocalDataSource {
 
   final AppDatabase _appDatabase;
 
-  @override
-  Future<int> addNewTest({required TestModel testModel}) async {
+  Future<T> _guard<T>(
+    Future<T> Function() action, {
+    required String fallbackMessage,
+  }) async {
     try {
+      return await action();
+    } catch (error) {
+      throw DatabaseErrorMapper.map(error, fallbackMessage: fallbackMessage);
+    }
+  }
+
+  @override
+  Future<int> addNewTest({required TestModel testModel}) {
+    return _guard(() async {
       final db = await _appDatabase.database;
 
-      return await db.transaction<int>((txn) async {
+      return db.transaction<int>((txn) async {
         final newTestId = await txn.insert(
           TestTable.tableName,
           testModel.toMap(),
@@ -32,23 +44,16 @@ class TestLocalDataSourceImpl implements TestLocalDataSource {
 
         return newTestId;
       });
-    } catch (e) {
-      throw LocalDataException(
-        'Failed To Add New Test And Lock Appointment: ${e.toString()}',
-      );
-    }
+    }, fallbackMessage: 'Failed to add new test and lock appointment.');
   }
 
   @override
-  Future<List<TestModel>> getAllTests() async {
-    try {
+  Future<List<TestModel>> getAllTests() {
+    return _guard(() async {
       final db = await _appDatabase.database;
       final result = await db.query(TestTable.tableName);
-      // return result.map((e) => TestModel.fromMap(e)).toList();
       return result.map(TestModel.fromMap).toList();
-    } catch (e) {
-      throw LocalDataException('Failed To Get All Tests ${e.toString()}');
-    }
+    }, fallbackMessage: 'Failed to load all tests.');
   }
 
   @override
@@ -56,46 +61,49 @@ class TestLocalDataSourceImpl implements TestLocalDataSource {
     required int personID,
     required int testTypeID,
     required int licenseClassID,
-  }) async {
-    try {
-      final db = await _appDatabase.database;
-      final result = await db.rawQuery(
-        TestQuery.getLastTestByPersonAndLicenseClassQuery,
-        [personID, licenseClassID, testTypeID],
-      );
-      if (result.isEmpty) {
-        throw LocalDataException(
-          'this test By Person ID And Test Type ID And License Class ID Do\'nt exist',
+  }) {
+    return _guard(
+      () async {
+        final db = await _appDatabase.database;
+        final result = await db.rawQuery(
+          TestQuery.getLastTestByPersonAndLicenseClassQuery,
+          [personID, licenseClassID, testTypeID],
         );
-      }
-      return TestModel.fromMap(result.first);
-    } catch (e) {
-      throw LocalDataException(
-        'Failed To Get Last Test By Person ID And Test Type ID And License Class ID ${e.toString()}',
-      );
-    }
+
+        final firstRow = result.firstOrNull;
+        if (firstRow == null) {
+          throw const RecordNotFoundException(
+            'Test not found for the given person, test type, and license class.',
+          );
+        }
+
+        return TestModel.fromMap(firstRow);
+      },
+      fallbackMessage:
+          'Failed to get last test by person ID, test type ID, and license class ID.',
+    );
   }
 
   @override
   Future<int> getPassedTestsCountByLocalDLApplicationID({
     required int localDLApplicationID,
-  }) async {
-    try {
-      final db = await _appDatabase.database;
-      final result = await db.rawQuery(TestQuery.getPassedTestCountQuery, [
-        localDLApplicationID,
-      ]);
-      return Sqflite.firstIntValue(result) ?? 0;
-    } catch (e) {
-      throw LocalDataException(
-        'Failed To Get Passed Tests Count By Local DL Application ID ${e.toString()}',
-      );
-    }
+  }) {
+    return _guard(
+      () async {
+        final db = await _appDatabase.database;
+        final result = await db.rawQuery(TestQuery.getPassedTestCountQuery, [
+          localDLApplicationID,
+        ]);
+        return Sqflite.firstIntValue(result) ?? 0;
+      },
+      fallbackMessage:
+          'Failed to get passed tests count by local DL application ID.',
+    );
   }
 
   @override
-  Future<TestModel> getTestInfoByID({required int testID}) async {
-    try {
+  Future<TestModel> getTestInfoByID({required int testID}) {
+    return _guard(() async {
       final db = await _appDatabase.database;
       final result = await db.query(
         TestTable.tableName,
@@ -103,20 +111,21 @@ class TestLocalDataSourceImpl implements TestLocalDataSource {
         whereArgs: [testID],
         limit: 1,
       );
-      if (result.isEmpty) {
-        throw LocalDataException('this test By Id Do\'nt exist');
+
+      final firstRow = result.firstOrNull;
+      if (firstRow == null) {
+        throw const RecordNotFoundException(
+          'Test with the given ID not found.',
+        );
       }
-      return TestModel.fromMap(result.first);
-    } catch (e) {
-      throw LocalDataException('Failed To Get Test Info By Id ${e.toString()}');
-    }
+
+      return TestModel.fromMap(firstRow);
+    }, fallbackMessage: 'Failed to get test info by ID.');
   }
 
   @override
-  Future<int> getTestIDByTestAppointmentID({
-    required int testAppointmentID,
-  }) async {
-    try {
+  Future<int> getTestIDByTestAppointmentID({required int testAppointmentID}) {
+    return _guard(() async {
       final db = await _appDatabase.database;
       final result = await db.query(
         TestTable.tableName,
@@ -125,62 +134,57 @@ class TestLocalDataSourceImpl implements TestLocalDataSource {
         whereArgs: [testAppointmentID],
         limit: 1,
       );
-      return result.first[TestTable.colId] as int;
-    } catch (e) {
-      throw LocalDataException(
-        'Failed To Get Test ID By Test Appointment ID ${e.toString()}',
-      );
-    }
+
+      final id = result.firstOrNull?[TestTable.colId];
+      if (id is! int) {
+        throw const RecordNotFoundException(
+          'Test ID not found for the given test appointment ID.',
+        );
+      }
+
+      return id;
+    }, fallbackMessage: 'Failed to get test ID by test appointment ID.');
   }
 
   @override
   Future<int> getTotalTrialsPerTest({
     required int testID,
     required int localDLApplicationID,
-  }) async {
-    try {
+  }) {
+    return _guard(() async {
       final db = await _appDatabase.database;
       final result = await db.rawQuery(TestQuery.getTotalTrialsPerTestQuery, [
         localDLApplicationID,
         testID,
       ]);
       return Sqflite.firstIntValue(result) ?? 0;
-    } catch (e) {
-      throw LocalDataException(
-        'Failed To Get Total Trials Per Test ${e.toString()}',
-      );
-    }
+    }, fallbackMessage: 'Failed to get total trials per test.');
   }
 
   @override
   Future<bool> doesPassTestType({
     required int localDLApplicationID,
     required int testTypeID,
-  }) async {
-    try {
+  }) {
+    return _guard(() async {
       final db = await _appDatabase.database;
       final result = await db.rawQuery(TestQuery.doesPassTestTypeQuery, [
         localDLApplicationID,
         testTypeID,
       ]);
 
-      if (result.isNotEmpty) {
-        return (result.first[TestTable.colResult] as int?) == 1;
-      }
-      return false;
-    } catch (e) {
-      throw LocalDataException(
-        'Failed To Get Does Pass Test Type ${e.toString()}',
-      );
-    }
+      final firstRow = result.firstOrNull;
+      if (firstRow == null) return false;
+      return (firstRow[TestTable.colResult] as int?) == 1;
+    }, fallbackMessage: 'Failed to check if test type is passed.');
   }
 
   @override
   Future<bool> doesAttendTestType({
     required int localDLApplicationID,
     required int testTypeID,
-  }) async {
-    try {
+  }) {
+    return _guard(() async {
       final db = await _appDatabase.database;
       final result = await db.rawQuery(TestQuery.doesAttendTestTypeQuery, [
         localDLApplicationID,
@@ -188,32 +192,26 @@ class TestLocalDataSourceImpl implements TestLocalDataSource {
       ]);
 
       return result.isNotEmpty;
-    } catch (e) {
-      throw LocalDataException(
-        'Failed To Get Does Attend Test Type ${e.toString()}',
-      );
-    }
+    }, fallbackMessage: 'Failed to check if test type was attended.');
   }
 
   @override
-  Future<bool> updateTest({required TestModel testModel}) async {
-    if (testModel.testID == null) {
-      throw LocalDataException('No Cannot Update Test Without testID');
-    }
+  Future<bool> updateTest({required TestModel testModel}) {
+    return _guard(() async {
+      if (testModel.testID == null) {
+        throw const DatabaseQueryException(
+          'Cannot update test without testID.',
+        );
+      }
 
-    try {
       final db = await _appDatabase.database;
-      final result = await db.update(
+      final updatedRows = await db.update(
         TestTable.tableName,
         testModel.toMap(),
         where: '${TestTable.colId} = ?',
         whereArgs: [testModel.testID],
       );
-      return result > 0;
-    } catch (e) {
-      throw LocalDataException(
-        'Failed To Update Test In Database ${e.toString()}',
-      );
-    }
+      return updatedRows > 0;
+    }, fallbackMessage: 'Failed to update test in database.');
   }
 }
