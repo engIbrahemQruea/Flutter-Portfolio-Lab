@@ -1,5 +1,5 @@
 import 'package:dartz/dartz.dart';
-import 'package:dvld/core/error/failure.dart';
+import 'package:dvld/core/error/error_handler.dart';
 import 'package:dvld/features/licenses/international_license/domain/entities/international_license_entity.dart';
 import 'package:dvld/features/licenses/international_license/domain/entities/param/international_license_issue_result.dart';
 import 'package:dvld/features/licenses/international_license/domain/entities/param/issue_international_license_param.dart';
@@ -21,5 +21,6 @@ abstract class InternationalLicenseRepository {
     required InternationalLicenseEntity internationalLicenseEntity,
   });
 
-  Future<Either<Failure, IssueInternationalLicenseResult>> issueInternationalLicense({required IssueInternationalLicenseParam param});
+  Future<Either<Failure, IssueInternationalLicenseResult>>
+  issueInternationalLicense({required IssueInternationalLicenseParam param});
 }

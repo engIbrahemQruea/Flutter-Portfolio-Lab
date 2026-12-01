@@ -1,5 +1,6 @@
 import 'package:dvld/core/database/app_database.dart';
-import 'package:dvld/core/error/failure.dart';
+import 'package:dvld/core/error/database_error_mapper.dart';
+import 'package:dvld/core/error/error_handler.dart';
 import 'package:dvld/core/helpers/extensions_x/date_time_extensions_x.dart';
 import 'package:dvld/features/applications/application_types/application_types_helper/enum_application_types.dart';
 import 'package:dvld/features/applications/application_types/data/data_sources/application_type_table.dart';
@@ -16,14 +17,25 @@ import 'package:dvld/features/licenses/licenses_core/data/models/license_model.d
 import 'package:sqflite/sqflite.dart';
 
 class InternationalLicensesLocalDataSource {
+  InternationalLicensesLocalDataSource(this._appDatabase);
+
   final AppDatabase _appDatabase;
 
-  InternationalLicensesLocalDataSource(this._appDatabase);
+  Future<T> _guard<T>(
+    Future<T> Function() action, {
+    required String fallbackMessage,
+  }) async {
+    try {
+      return await action();
+    } catch (error) {
+      throw DatabaseErrorMapper.map(error, fallbackMessage: fallbackMessage);
+    }
+  }
 
   Future<InternationalLicenseModel> getInternationalLicenseInfoById({
     required int internationalLicenseId,
-  }) async {
-    try {
+  }) {
+    return _guard(() async {
       final db = await _appDatabase.database;
       final result = await db.query(
         InternationalLicensesTable.tableName,
@@ -31,144 +43,131 @@ class InternationalLicensesLocalDataSource {
         whereArgs: [internationalLicenseId],
         limit: 1,
       );
-      if (result.isEmpty) {
-        throw NotFoundFailure('this international license By Id Do\'nt exist');
+
+      final firstRow = result.firstOrNull;
+      if (firstRow == null) {
+        throw RecordNotFoundException(
+          'International license with ID $internationalLicenseId does not exist.',
+        );
       }
-      return InternationalLicenseModel.fromMap(result.first);
-    } on Exception catch (e) {
-      throw LocalDatabaseFailure(
-        'Failed To Get International License By Id ${e.toString()}',
-      );
-    }
+
+      return InternationalLicenseModel.fromMap(firstRow);
+    }, fallbackMessage: 'Failed to get international license by ID.');
   }
 
   Future<int?> getActiveInternationalLicenseIDByDriverID({
     required int driverId,
-  }) async {
-    try {
+  }) {
+    return _guard(() async {
       final db = await _appDatabase.database;
-
       final results = await db.rawQuery(
         '''
-      SELECT ${InternationalLicensesTable.colInternationalLicenseID}
-      FROM ${InternationalLicensesTable.tableName}
-      WHERE ${InternationalLicensesTable.colDriverID} = ?
-        AND datetime('now') BETWEEN
-            datetime(${InternationalLicensesTable.colIssueDate})
-            AND datetime(${InternationalLicensesTable.colExpirationDate})
-      ORDER BY ${InternationalLicensesTable.colExpirationDate} DESC
-      LIMIT 1;
-      ''',
+          SELECT ${InternationalLicensesTable.colInternationalLicenseID}
+          FROM ${InternationalLicensesTable.tableName}
+          WHERE ${InternationalLicensesTable.colDriverID} = ?
+            AND datetime('now') BETWEEN
+                datetime(${InternationalLicensesTable.colIssueDate})
+                AND datetime(${InternationalLicensesTable.colExpirationDate})
+          ORDER BY ${InternationalLicensesTable.colExpirationDate} DESC
+          LIMIT 1;
+          ''',
         [driverId],
       );
 
-      if (results.isEmpty) {
-        return null;
-      }
-
-      return results.first[InternationalLicensesTable.colInternationalLicenseID]
-          as int;
-    } on Exception catch (e) {
-      throw LocalDatabaseFailure(
-        'Failed to get active international license: $e',
-      );
-    }
+      final id = results
+          .firstOrNull?[InternationalLicensesTable.colInternationalLicenseID];
+      return id is int ? id : null;
+    }, fallbackMessage: 'Failed to get active international license.');
   }
 
   Future<List<InternationalLicenseModel>> getDriverInternationalLicenses({
     required int driverId,
-  }) async {
-    try {
+  }) {
+    return _guard(() async {
       final db = await _appDatabase.database;
       final result = await db.query(
         InternationalLicensesTable.tableName,
         where: '${InternationalLicensesTable.colDriverID} = ?',
         whereArgs: [driverId],
         orderBy: '${InternationalLicensesTable.colExpirationDate} DESC',
-        limit: 1,
       );
+
       if (result.isEmpty) {
-        throw NotFoundFailure('this international license By Id Do\'nt exist');
+        throw RecordNotFoundException(
+          'No international licenses found for driver ID $driverId.',
+        );
       }
+
       return result.map(InternationalLicenseModel.fromMap).toList();
-    } on Exception catch (e) {
-      throw LocalDatabaseFailure(
-        'Failed To Get International License By Id ${e.toString()}',
-      );
-    }
+    }, fallbackMessage: 'Failed to get driver international licenses.');
   }
 
-  Future<List<InternationalLicenseModel>> getAllInternationalLicenses() async {
-    try {
+  Future<List<InternationalLicenseModel>> getAllInternationalLicenses() {
+    return _guard(() async {
       final db = await _appDatabase.database;
       final result = await db.query(
         InternationalLicensesTable.tableName,
         orderBy:
-            '${InternationalLicensesTable.colIsActive} , ${InternationalLicensesTable.colExpirationDate} DESC',
+            '${InternationalLicensesTable.colIsActive}, ${InternationalLicensesTable.colExpirationDate} DESC',
       );
 
       return result.map(InternationalLicenseModel.fromMap).toList();
-    } on Exception catch (e) {
-      throw LocalDatabaseFailure(
-        'Failed To Get All International Licenses ${e.toString()}',
-      );
-    }
+    }, fallbackMessage: 'Failed to get all international licenses.');
   }
 
   Future<int> addNewInternationalLicense({
     required InternationalLicenseModel internationalLicenseModel,
-  }) async {
-    try {
+  }) {
+    return _guard(() async {
       final db = await _appDatabase.database;
-      return await db.transaction((txn) async {
+      return db.transaction<int>((txn) async {
         await txn.update(
           InternationalLicensesTable.tableName,
           {InternationalLicensesTable.colIsActive: 0},
           where: '${InternationalLicensesTable.colDriverID} = ?',
           whereArgs: [internationalLicenseModel.driverId],
         );
-        final int insertedId = await txn.insert(
+
+        return txn.insert(
           InternationalLicensesTable.tableName,
           internationalLicenseModel.toMap(),
           conflictAlgorithm: ConflictAlgorithm.abort,
         );
-
-        return insertedId;
       });
-    } on Exception catch (e) {
-      throw LocalDatabaseFailure(
-        'Failed To Add New International License ${e.toString()}',
-      );
-    }
+    }, fallbackMessage: 'Failed to add new international license.');
   }
 
   Future<bool> updateInternationalLicense({
     required InternationalLicenseModel internationalLicenseModel,
-  }) async {
-    try {
+  }) {
+    return _guard(() async {
+      final id = internationalLicenseModel.internationalLicenseId;
+      if (id == null) {
+        throw const DatabaseQueryException(
+          'Cannot update international license without internationalLicenseId.',
+        );
+      }
+
       final db = await _appDatabase.database;
       final rowsAffected = await db.update(
         InternationalLicensesTable.tableName,
         internationalLicenseModel.toMap(),
         where: '${InternationalLicensesTable.colInternationalLicenseID} = ?',
-        whereArgs: [internationalLicenseModel.internationalLicenseId],
+        whereArgs: [id],
       );
+
       return rowsAffected > 0;
-    } on Exception catch (e) {
-      throw LocalDatabaseFailure(
-        'Failed To Update International License ${e.toString()}',
-      );
-    }
+    }, fallbackMessage: 'Failed to update international license.');
   }
 
   Future<IssueInternationalLicenseResult> issueInternationalLicense({
     required IssueInternationalLicenseParam param,
-  }) async {
-    try {
+  }) {
+    return _guard(() async {
       final db = await _appDatabase.database;
 
-      return await db.transaction<IssueInternationalLicenseResult>((txn) async {
-        // 1. Load the old license.
+      return db.transaction<IssueInternationalLicenseResult>((txn) async {
+        // 1. Load the local license.
         final licenseRows = await txn.query(
           LicenseTable.tableName,
           where: '${LicenseTable.colId} = ?',
@@ -176,32 +175,40 @@ class InternationalLicensesLocalDataSource {
           limit: 1,
         );
 
-        if (licenseRows.isEmpty) {
-          throw StateError('License not found.');
+        final licenseRow = licenseRows.firstOrNull;
+        if (licenseRow == null) {
+          throw const RecordNotFoundException('Local license not found.');
         }
 
-        final oldLicense = LicenseModel.fromMap(licenseRows.first);
+        final oldLicense = LicenseModel.fromMap(licenseRow);
+        final localLicenseId = oldLicense.licenseID;
+        if (localLicenseId == null) {
+          throw const DatabaseQueryException('Local license ID is missing.');
+        }
 
         if (oldLicense.licenseClass != 3) {
-          throw StateError(
+          throw const DatabaseQueryException(
             'The selected local license is not eligible for an international license.',
           );
         }
 
-        final isActiveInternationalLicenseRows = await txn.rawQuery(
+        // 2. Check if the driver already has an active international license.
+        final activeInternationalRows = await txn.rawQuery(
           '''
-        SELECT ${InternationalLicensesTable.colInternationalLicenseID}
-        FROM ${InternationalLicensesTable.tableName}
-        WHERE ${InternationalLicensesTable.colDriverID} = ? 
-          AND datetime('now') BETWEEN ${InternationalLicensesTable.colIssueDate} AND ${InternationalLicensesTable.colExpirationDate}
-        ORDER BY ${InternationalLicensesTable.colExpirationDate} DESC
-        LIMIT 1;
-      ''',
+            SELECT ${InternationalLicensesTable.colInternationalLicenseID}
+            FROM ${InternationalLicensesTable.tableName}
+            WHERE ${InternationalLicensesTable.colDriverID} = ?
+              AND datetime('now') BETWEEN
+                  datetime(${InternationalLicensesTable.colIssueDate})
+                  AND datetime(${InternationalLicensesTable.colExpirationDate})
+            ORDER BY ${InternationalLicensesTable.colExpirationDate} DESC
+            LIMIT 1;
+            ''',
           [oldLicense.driverId],
         );
 
-        if (isActiveInternationalLicenseRows.isNotEmpty) {
-          throw StateError(
+        if (activeInternationalRows.isNotEmpty) {
+          throw const DatabaseQueryException(
             'The driver already has an active international license.',
           );
         }
@@ -214,17 +221,19 @@ class InternationalLicensesLocalDataSource {
           limit: 1,
         );
 
-        if (driverRows.isEmpty) {
-          throw StateError('Driver not found.');
+        final driverRow = driverRows.firstOrNull;
+        if (driverRow == null) {
+          throw const RecordNotFoundException('Driver not found.');
         }
 
-        final personId = driverRows.first[DriversTable.colPersonID];
-
+        final personId = driverRow[DriversTable.colPersonID];
         if (personId is! int || personId <= 0) {
-          throw StateError('The driver does not have a valid person ID.');
+          throw const DatabaseQueryException(
+            'The driver does not have a valid person ID.',
+          );
         }
 
-        /// 4. Load the application type
+        // 4. Load the application type fees.
         final applicationTypeRows = await txn.query(
           ApplicationTypeTable.tableName,
           where: '${ApplicationTypeTable.colId} = ?',
@@ -234,18 +243,17 @@ class InternationalLicensesLocalDataSource {
           limit: 1,
         );
 
-        if (applicationTypeRows.isEmpty) {
-          throw StateError('Application type not found.');
+        final appTypeRow = applicationTypeRows.firstOrNull;
+        if (appTypeRow == null) {
+          throw const RecordNotFoundException('Application type not found.');
         }
 
-        final appFees =
-            (applicationTypeRows.first[ApplicationTypeTable.colFees] as num)
-                .toDouble();
+        final appFees = (appTypeRow[ApplicationTypeTable.colFees] as num)
+            .toDouble();
 
-        // 4. Capture one timestamp for this operation.
+        // 5. Capture one timestamp and create the new application.
         final now = DateTime.now();
 
-        // 5. Create the new international application.
         final applicationModel = ApplicationModel(
           applicantPersonId: personId,
           applicationDate: now,
@@ -263,17 +271,16 @@ class InternationalLicensesLocalDataSource {
         );
 
         if (applicationId <= 0) {
-          throw StateError(
+          throw const DatabaseQueryException(
             'Failed to create the new international application.',
           );
         }
 
         // 6. Create the new international license.
-
         final internationalLicenseModel = InternationalLicenseModel(
           applicationId: applicationId,
           driverId: oldLicense.driverId,
-          issuedUsingLocalLicenseId: oldLicense.licenseID!,
+          issuedUsingLocalLicenseId: localLicenseId,
           issueDate: now,
           expirationDate: now.addOneYear()!,
           isActive: true,
@@ -286,7 +293,9 @@ class InternationalLicensesLocalDataSource {
         );
 
         if (newInternationalLicenseId <= 0) {
-          throw StateError('Failed to create the new international license.');
+          throw const DatabaseQueryException(
+            'Failed to create the new international license.',
+          );
         }
 
         return (
@@ -294,12 +303,6 @@ class InternationalLicensesLocalDataSource {
           interLocalLicenseID: newInternationalLicenseId,
         );
       });
-    } on LocalDataException {
-      rethrow;
-    } catch (e) {
-      throw LocalDataException(
-        'Failed to create the new international license: $e',
-      );
-    }
+    }, fallbackMessage: 'Failed to create the new international license.');
   }
 }
