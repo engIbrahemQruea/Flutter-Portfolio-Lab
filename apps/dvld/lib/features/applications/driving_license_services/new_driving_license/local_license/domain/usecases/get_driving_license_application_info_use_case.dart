@@ -67,13 +67,13 @@ class GetDrivingLicenseApplicationInfoUseCase {
             final resultUser = await _userRepository.getUserInfoByUserID(
               userID: appEntity.createdByUserId,
             );
-            return resultUser.fold((failure) => Left(failure), (
+            return resultUser.fold((failure) => Left(failure as Failure), (
               userEntity,
             ) async {
               final resultPerson = await _peopleRepos.getInfoPeopleById(
                 personID: appEntity.applicantPersonId,
               );
-              return resultPerson.fold((failure) => Left(failure), (
+              return resultPerson.fold((failure) => Left(failure as Failure), (
                 personEntity,
               ) async {
                 final resultApplicationType = await _applicationTypesRepository
