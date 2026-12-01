@@ -1,5 +1,5 @@
 import 'package:dartz/dartz.dart';
-import 'package:dvld/core/error/failure.dart';
+import 'package:dvld/core/error/error_handler.dart';
 import 'package:dvld/features/applications/applications_core/domain/use_cases/get_application_info_by_id_use_case.dart';
 import 'package:dvld/features/applications/driving_license_services/new_driving_license/local_license/domain/repository/local_driving_license_application_repository.dart';
 import 'package:dvld/features/licenses/licenses_core/domain/repositories/license_repository.dart';
