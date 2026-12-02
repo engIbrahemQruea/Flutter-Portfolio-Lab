@@ -1,6 +1,6 @@
 import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/features/licenses/licenses_core/ui/license_history_screen/ui/screens/widgets/person_license_history_content.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PersonLicenseHistoryScreen extends StatelessWidget {
   const PersonLicenseHistoryScreen({super.key, this.personId});

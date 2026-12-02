@@ -6,7 +6,7 @@ import 'package:dvld/features/applications/replace_license/ui/screen/widgets/rep
 import 'package:dvld/features/applications/replace_license/ui/screen/widgets/save_close_button_renew_license_widget.dart';
 import 'package:dvld/features/licenses/licenses_core/domain/entities/issue_reason.dart';
 import 'package:dvld/features/licenses/licenses_core/ui/control_widgets/driver_license_info_with_filter/driver_license_info_with_filter_selector.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ReplaceLicenseScreen extends StatelessWidget {

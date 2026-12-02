@@ -1,5 +1,5 @@
 import 'package:dvld/core/theming/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 abstract final class AppTextStyles {
   static const String fontFamily =

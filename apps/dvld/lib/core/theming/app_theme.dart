@@ -1,7 +1,7 @@
 import 'package:dvld/core/theming/app_colors.dart';
 import 'package:dvld/core/theming/app_semantic_colors.dart';
 import 'package:dvld/core/theming/app_text_styles.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 abstract final class AppTheme {
   static ThemeData get light {

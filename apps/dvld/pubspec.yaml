@@ -40,13 +40,19 @@ dependencies:
   get_it: ^9.2.1
   go_router: ^17.3.0
   image_picker: ^1.2.3
+  material_ui: ^1.12.0
   path_provider: ^2.1.6
   shared_preferences: ^2.5.5
   sqflite: 2.4.2+1
   sqflite_common_ffi: 2.4.0+3
-  syncfusion_flutter_datagrid: ^33.2.10
+  syncfusion_flutter_datagrid: ^35.2.15
   uuid: ^4.6.0
 
+  path: any
+  intl: any
+  sqflite_common: any
+  bloc: any
+  meta: any
 dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_test:

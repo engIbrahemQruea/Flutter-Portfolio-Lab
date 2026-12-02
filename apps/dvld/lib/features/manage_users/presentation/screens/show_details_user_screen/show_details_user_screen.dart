@@ -3,7 +3,7 @@ import 'package:dvld/core/theming/app_semantic_colors.dart';
 import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/core/widgets/app_button.dart';
 import 'package:dvld/features/manage_users/presentation/screens/shared_user_widgets/user_information_card_widget/user_information_card_widget.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 class ShowDetailsUserScreen extends StatelessWidget {

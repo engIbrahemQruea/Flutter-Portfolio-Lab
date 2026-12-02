@@ -1,7 +1,7 @@
 import 'package:dvld/core/helpers/spacing.dart';
 import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/features/licenses/licenses_core/domain/entities/issue_reason.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ReplacementTypeSelector extends StatelessWidget {
   const ReplacementTypeSelector({

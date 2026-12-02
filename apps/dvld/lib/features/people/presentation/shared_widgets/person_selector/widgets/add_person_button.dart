@@ -1,7 +1,7 @@
 import 'package:dvld/core/routing/routes.dart';
 import 'package:dvld/core/widgets/app_button.dart';
 import 'package:dvld/features/people/domain/entities/people_entity.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 class AddPersonButton extends StatelessWidget {

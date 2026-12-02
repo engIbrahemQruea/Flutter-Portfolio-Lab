@@ -5,7 +5,7 @@ import 'package:dvld/features/people/presentation/logic/cubit/get_all_people_cub
 import 'package:dvld/features/people/presentation/screens/people_screen_widgets/people_data_source.dart';
 import 'package:dvld/features/people/presentation/screens/people_screen_widgets/people_grid_columns.dart';
 import 'package:dvld/features/people/presentation/screens/people_screen_widgets/person_menu_action.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:syncfusion_flutter_datagrid/datagrid.dart';

@@ -6,7 +6,7 @@ import 'package:dvld/features/tests/take_test/ui/logic/take_test_cubit/take_test
 import 'package:dvld/features/tests/take_test/ui/screens/widgets/save_close_take_test_widget.dart';
 import 'package:dvld/features/tests/take_test/ui/screens/widgets/scheduled_test_info_card.dart';
 import 'package:dvld/features/tests/take_test/ui/screens/widgets/take_test_info.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class BlocConsumerTakeTest extends StatelessWidget {

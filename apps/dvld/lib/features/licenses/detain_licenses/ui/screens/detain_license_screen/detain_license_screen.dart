@@ -3,7 +3,7 @@ import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/features/licenses/detain_licenses/ui/screens/detain_license_screen/logic/detain_license_cubit/detain_license_cubit.dart';
 import 'package:dvld/features/licenses/detain_licenses/ui/screens/detain_license_screen/widgets/detain_license_info.dart';
 import 'package:dvld/features/licenses/licenses_core/ui/control_widgets/driver_license_info_with_filter/driver_license_info_with_filter_selector.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class DetainLicenseScreen extends StatelessWidget {
