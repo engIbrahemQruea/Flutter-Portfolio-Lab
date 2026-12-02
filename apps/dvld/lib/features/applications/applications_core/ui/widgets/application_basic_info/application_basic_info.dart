@@ -9,7 +9,7 @@ import 'package:dvld/features/applications/applications_core/application_helper/
 import 'package:dvld/features/applications/applications_core/domain/entities/application_entity.dart';
 import 'package:dvld/features/manage_users/domain/entities/user_entity.dart';
 import 'package:dvld/features/people/domain/entities/people_entity.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ApplicationBasicInfo extends StatelessWidget {
   const ApplicationBasicInfo({

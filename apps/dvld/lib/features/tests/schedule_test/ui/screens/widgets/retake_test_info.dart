@@ -2,7 +2,7 @@
 import 'package:dvld/core/widgets/info_item_row_widget.dart';
 import 'package:dvld/features/tests/schedule_test/domain/entities/schedule_test_creation_mode.dart';
 import 'package:dvld/features/tests/schedule_test/domain/entities/schedule_test_info_entity.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class RetakeTestInfo extends StatelessWidget {
   const RetakeTestInfo({super.key, this.info});

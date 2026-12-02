@@ -2,7 +2,7 @@ import 'package:dvld/core/theming/app_semantic_colors.dart';
 import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/features/licenses/licenses_core/ui/control_widgets/driver_license_info/driver_license_info.dart';
 import 'package:dvld/features/licenses/licenses_core/ui/show_license_info_screen/logic/show_license_info_cubit/show_license_info_cubit.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class BlocBuilderDriverLicenseInfo extends StatelessWidget {

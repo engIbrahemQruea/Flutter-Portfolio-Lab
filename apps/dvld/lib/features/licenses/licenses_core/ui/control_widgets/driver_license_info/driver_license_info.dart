@@ -8,7 +8,7 @@ import 'package:dvld/core/widgets/info_tile_widget.dart';
 import 'package:dvld/features/licenses/licenses_core/domain/entities/issue_reason.dart';
 import 'package:dvld/features/licenses/licenses_core/domain/entities/license_details_entity.dart';
 import 'package:dvld/features/licenses/licenses_core/ui/control_widgets/driver_license_info/widgets/status_pill_widget.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class DriverLicenseInfo extends StatelessWidget {
   const DriverLicenseInfo({super.key, required this.licenseDetails});

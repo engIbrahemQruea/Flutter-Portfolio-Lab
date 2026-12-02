@@ -3,7 +3,7 @@ import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/core/widgets/person_avatar.dart';
 import 'package:dvld/features/people/domain/entities/people_entity.dart';
 import 'package:dvld/features/people/presentation/shared_widgets/person_information_card/helepers/type_def.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PersonHeaderInfo extends StatelessWidget {
   const PersonHeaderInfo({super.key, required this.person, this.onEdit});

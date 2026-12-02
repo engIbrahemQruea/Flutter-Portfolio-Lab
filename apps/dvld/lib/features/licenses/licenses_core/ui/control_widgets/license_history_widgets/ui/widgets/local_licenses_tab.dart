@@ -2,7 +2,7 @@ import 'package:dvld/core/helpers/extensions_x/date_time_extensions_x.dart';
 import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/features/licenses/licenses_core/domain/entities/read_entity/local_license_history_entity.dart';
 import 'package:dvld/features/licenses/licenses_core/ui/control_widgets/license_history_widgets/ui/widgets/license_status_badge.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum _LocalLicenseMenuAction { viewInfo }
 

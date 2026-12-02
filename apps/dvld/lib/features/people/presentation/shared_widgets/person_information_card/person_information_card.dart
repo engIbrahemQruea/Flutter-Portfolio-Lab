@@ -4,7 +4,7 @@ import 'package:dvld/features/people/domain/entities/people_entity.dart';
 import 'package:dvld/features/people/presentation/shared_widgets/person_information_card/helepers/type_def.dart';
 import 'package:dvld/features/people/presentation/shared_widgets/person_information_card/widgets/person_field_grid.dart';
 import 'package:dvld/features/people/presentation/shared_widgets/person_information_card/widgets/person_header_info.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PersonInformationCard extends StatelessWidget {
   const PersonInformationCard({

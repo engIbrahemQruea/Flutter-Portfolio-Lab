@@ -3,7 +3,7 @@ import 'package:dvld/core/theming/app_semantic_colors.dart';
 import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/features/tests/schedule_test/domain/entities/schedule_test_type.dart';
 import 'package:dvld/features/tests/test_appointments/ui/widgets/menu_test_appointment/test_appointment_menu_action.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_context_menu/flutter_context_menu.dart';
 
 extension TestAppointmentContextMenuX on BuildContext {

@@ -4,7 +4,7 @@ import 'package:dvld/features/manage_users/presentation/logic/change_password_us
 import 'package:dvld/features/manage_users/presentation/screens/change_password_user_screen/widgets/change_password_form_field_widget.dart';
 import 'package:dvld/features/manage_users/presentation/screens/change_password_user_screen/widgets/save_close_row_button_widget.dart';
 import 'package:dvld/features/manage_users/presentation/screens/shared_user_widgets/user_information_card_widget/user_information_card_widget.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ChangePasswordUserScreen extends StatelessWidget {

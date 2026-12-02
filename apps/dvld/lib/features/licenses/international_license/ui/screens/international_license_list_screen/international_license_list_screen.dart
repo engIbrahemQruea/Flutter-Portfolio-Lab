@@ -6,7 +6,7 @@ import 'package:dvld/features/licenses/international_license/ui/screens/internat
 import 'package:dvld/features/licenses/international_license/ui/screens/international_license_list_screen/widgets/international_license_list_enums.dart';
 import 'package:dvld/features/licenses/international_license/ui/screens/international_license_list_screen/widgets/international_license_list_filter_bar.dart';
 import 'package:dvld/features/licenses/international_license/ui/screens/international_license_list_screen/widgets/international_license_list_table.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class InternationalLicenseListScreen extends StatelessWidget {

@@ -3,7 +3,7 @@ import 'package:dvld/features/tests/schedule_test/domain/entities/schedule_test_
 import 'package:dvld/features/tests/schedule_test/domain/entities/schedule_test_info_entity.dart';
 import 'package:dvld/features/tests/schedule_test/ui/logic/schedule_test/schedule_test_cubit.dart';
 import 'package:dvld/features/tests/schedule_test/ui/screens/bloc_consumer_schedule_test.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ScheduleTestWidgetScreen extends StatelessWidget {

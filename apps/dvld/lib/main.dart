@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:dvld/core/di/dependency_injection.dart';
 import 'package:dvld/core/simple_bloc_observer.dart';
 import 'package:dvld/dvld_app.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 

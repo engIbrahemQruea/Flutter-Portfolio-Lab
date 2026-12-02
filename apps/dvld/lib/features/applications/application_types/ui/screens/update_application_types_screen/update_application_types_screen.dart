@@ -3,7 +3,7 @@ import 'package:dvld/core/helpers/spacing.dart';
 import 'package:dvld/features/applications/application_types/ui/logic/update_application_types_screen_cubit/update_application_types_screen_cubit.dart';
 import 'package:dvld/features/applications/application_types/ui/widgets/helper/update_app_types_screen_controllers.dart';
 import 'package:dvld/features/applications/application_types/ui/widgets/index_app_types_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class UpdateApplicationTypesScreen extends StatefulWidget {

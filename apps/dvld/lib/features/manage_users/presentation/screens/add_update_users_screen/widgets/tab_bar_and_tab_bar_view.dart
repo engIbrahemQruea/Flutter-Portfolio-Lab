@@ -6,7 +6,7 @@ import 'package:dvld/features/manage_users/presentation/screens/add_update_users
 import 'package:dvld/features/manage_users/presentation/screens/add_update_users_screen/widgets/login_info_tab.dart';
 import 'package:dvld/features/manage_users/presentation/screens/add_update_users_screen/widgets/person_info_tab.dart';
 import 'package:dvld/features/people/presentation/shared_widgets/person_selector/cubit/person_selector_cubit.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class TabBarAndTabBarView extends StatefulWidget {

@@ -5,7 +5,7 @@ import 'package:dvld/features/people/domain/entities/people_entity.dart';
 import 'package:dvld/features/people/presentation/logic/cubit/get_all_people_cubit.dart';
 import 'package:dvld/features/people/presentation/screens/people_screen_widgets/custom_row_filter_widget.dart';
 import 'package:dvld/features/people/presentation/screens/people_screen_widgets/people_grid_view.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class PeopleScreen extends StatelessWidget {

@@ -1,7 +1,7 @@
 import 'package:dvld/core/routing/routing.dart';
 import 'package:dvld/features/applications/application_types/ui/logic/application_types_screen_cubit/application_types_screen_cubit.dart';
 import 'package:dvld/features/applications/application_types/ui/widgets/application_types_screen_widgets/application_types_data_source.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:syncfusion_flutter_datagrid/datagrid.dart';
 
