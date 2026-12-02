@@ -9,7 +9,7 @@ import 'package:dvld/features/people/presentation/screens/sub_screens/widgets_ad
 import 'package:dvld/features/people/presentation/screens/sub_screens/widgets_add_update_people_screen/person_id_section.dart';
 import 'package:dvld/features/people/presentation/screens/sub_screens/widgets_add_update_people_screen/save_close_button_section/save_close_button.dart';
 import 'package:dvld/features/people/presentation/screens/sub_screens/widgets_add_update_people_screen/set_remove_image_picker_section/set_remove_image_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class BodyAddUpdateScreen extends StatefulWidget {

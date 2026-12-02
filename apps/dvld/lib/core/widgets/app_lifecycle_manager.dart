@@ -1,7 +1,7 @@
 import 'package:dvld/core/di/dependency_injection.dart';
 import 'package:dvld/core/helpers/constance.dart';
 import 'package:dvld/core/helpers/shared_pref_helper.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppLifecycleManager extends StatefulWidget {
   final Widget child;

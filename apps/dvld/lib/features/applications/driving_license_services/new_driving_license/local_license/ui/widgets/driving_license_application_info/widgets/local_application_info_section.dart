@@ -6,7 +6,7 @@ import 'package:dvld/core/widgets/info_tile.dart';
 import 'package:dvld/features/applications/driving_license_services/new_driving_license/local_license/domain/entities/license_class_entity.dart';
 import 'package:dvld/features/applications/driving_license_services/new_driving_license/local_license/domain/entities/local_driving_license_application_entity.dart';
 import 'package:dvld/features/applications/driving_license_services/new_driving_license/local_license/ui/widgets/driving_license_application_info/widgets/tests_progress_bar.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class DrivingLicenseApplicationInfoSection extends StatelessWidget {
   const DrivingLicenseApplicationInfoSection({

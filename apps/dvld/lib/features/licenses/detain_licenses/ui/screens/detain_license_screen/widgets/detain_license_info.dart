@@ -9,7 +9,7 @@ import 'package:dvld/core/widgets/info_tile_widget.dart';
 import 'package:dvld/features/licenses/detain_licenses/ui/screens/detain_license_screen/logic/detain_license_cubit/detain_license_cubit.dart';
 import 'package:dvld/features/licenses/detain_licenses/ui/screens/detain_license_screen/widgets/fine_fees_field.dart';
 import 'package:dvld/features/licenses/detain_licenses/ui/screens/detain_license_screen/widgets/validatoin_fine_fees_field.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 

@@ -1,6 +1,6 @@
 import 'package:dvld/core/helpers/extensions_x/date_time_extensions_x.dart';
 import 'package:dvld/features/applications/driving_license_services/new_driving_license/local_license/domain/entities/local_driving_license_application_item_entity.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:syncfusion_flutter_datagrid/datagrid.dart';
 
 class ListLocalDLAppDataSource extends DataGridSource {

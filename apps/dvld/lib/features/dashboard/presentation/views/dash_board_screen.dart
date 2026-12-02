@@ -1,6 +1,6 @@
 import 'package:dvld/core/routing/routing.dart';
 import 'package:dvld/core/theming/app_text_styles.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SubMenuItem {
   const SubMenuItem({

@@ -3,7 +3,7 @@ import 'package:dvld/features/people/presentation/shared_widgets/person_selector
 import 'package:dvld/features/people/presentation/shared_widgets/person_selector/widgets/filter_input.dart';
 import 'package:dvld/features/people/presentation/shared_widgets/person_selector/widgets/search_button.dart';
 import 'package:dvld/features/people/presentation/shared_widgets/person_selector/widgets/selected_filter.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PersonFilter extends StatelessWidget {
   const PersonFilter({super.key});

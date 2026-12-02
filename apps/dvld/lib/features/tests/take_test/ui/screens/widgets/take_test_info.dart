@@ -1,7 +1,7 @@
 import 'package:dvld/core/widgets/app_text_field.dart';
 import 'package:dvld/features/tests/take_test/ui/logic/take_test_cubit/take_test_cubit.dart';
 import 'package:dvld/features/tests/take_test/ui/screens/widgets/bloc_builder_result_widget.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class TakeTestInfo extends StatefulWidget {

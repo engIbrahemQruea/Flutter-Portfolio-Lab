@@ -8,7 +8,7 @@ import 'package:dvld/features/tests/schedule_test/ui/logic/schedule_test/schedul
 import 'package:dvld/features/tests/schedule_test/ui/screens/schedule_test_info.dart';
 import 'package:dvld/features/tests/schedule_test/ui/screens/widgets/retake_test_info.dart';
 import 'package:dvld/features/tests/schedule_test/ui/screens/widgets/schedule_test_save_button.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class BlocConsumerScheduleTest extends StatelessWidget {

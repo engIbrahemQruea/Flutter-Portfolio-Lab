@@ -3,7 +3,7 @@ import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/features/applications/release_detained_license/ui/logic/release_detained_license_cubit/release_detained_license_cubit.dart';
 import 'package:dvld/features/applications/release_detained_license/ui/screen/widgets/release_detained_license_info.dart';
 import 'package:dvld/features/licenses/licenses_core/ui/control_widgets/driver_license_info_with_filter/driver_license_info_with_filter_selector.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ReleaseDetainedLicenseScreen extends StatelessWidget {

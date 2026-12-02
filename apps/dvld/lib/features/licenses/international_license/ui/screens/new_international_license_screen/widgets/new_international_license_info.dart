@@ -8,7 +8,7 @@ import 'package:dvld/core/widgets/app_button.dart';
 import 'package:dvld/core/widgets/info_tile_widget.dart';
 import 'package:dvld/features/licenses/international_license/domain/entities/read_entity/new_international_license_read_entity.dart';
 import 'package:dvld/features/licenses/international_license/ui/screens/new_international_license_screen/logic/new_international_license_cubit/new_international_license_cubit.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class NewInternationalLicenseInfo extends StatelessWidget {

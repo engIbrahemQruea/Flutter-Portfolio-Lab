@@ -2,7 +2,7 @@ import 'package:dvld/core/helpers/spacing.dart';
 import 'package:dvld/core/theming/app_semantic_colors.dart';
 import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/features/manage_users/presentation/screens/shared_user_widgets/user_information_card_widget/widgets/bloc_builder_row_login_info_widget.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class LoginInformationUserWidget extends StatelessWidget {
   const LoginInformationUserWidget({super.key});

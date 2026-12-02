@@ -1,5 +1,5 @@
 import 'package:dvld/core/theming/app_text_styles.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class InfoLinkButton extends StatelessWidget {
   const InfoLinkButton({super.key, required this.label, required this.onTap});

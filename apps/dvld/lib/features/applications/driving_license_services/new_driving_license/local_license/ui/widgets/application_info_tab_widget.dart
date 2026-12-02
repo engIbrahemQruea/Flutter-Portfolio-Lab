@@ -6,7 +6,7 @@ import 'package:dvld/features/applications/driving_license_services/new_driving_
 import 'package:dvld/features/applications/driving_license_services/new_driving_license/local_license/ui/widgets/application_info_tab/created_by_text_form_field_widget.dart';
 import 'package:dvld/features/applications/driving_license_services/new_driving_license/local_license/ui/widgets/application_info_tab/drop_down_menu_license_class_widget.dart';
 import 'package:dvld/features/applications/driving_license_services/new_driving_license/local_license/ui/widgets/application_info_tab/local_d_l_applicaions_id_text_form.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ApplicationInfoTabWidget extends StatelessWidget {

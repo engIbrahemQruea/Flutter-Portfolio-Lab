@@ -1,5 +1,5 @@
 import 'package:dvld/core/theming/app_semantic_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 extension BuildContextThemeX on BuildContext {
   ThemeData get theme => Theme.of(this);

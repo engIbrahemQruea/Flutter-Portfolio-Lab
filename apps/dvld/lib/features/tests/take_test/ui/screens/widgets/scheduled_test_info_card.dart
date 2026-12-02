@@ -2,7 +2,7 @@ import 'package:dvld/core/helpers/extensions_x/extensions_x.dart';
 import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/core/widgets/info_item_row_widget.dart';
 import 'package:dvld/features/tests/take_test/domain/entities/take_test_info_read_entity.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ScheduledTestInfoCard extends StatelessWidget {
   const ScheduledTestInfoCard({super.key, required this.takeTestInfo});
