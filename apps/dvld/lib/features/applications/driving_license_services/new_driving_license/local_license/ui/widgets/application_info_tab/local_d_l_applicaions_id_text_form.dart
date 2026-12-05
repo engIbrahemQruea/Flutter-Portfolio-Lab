@@ -3,10 +3,7 @@ import 'package:dvld/features/applications/driving_license_services/new_driving_
 import 'package:material_ui/material_ui.dart';
 
 class LocalDLApplicationIDTextForm extends StatelessWidget {
-  const LocalDLApplicationIDTextForm({
-    super.key,
-    required this.controllers,
-  });
+  const LocalDLApplicationIDTextForm({super.key, required this.controllers});
 
   final AddUpdateLocalDrivingLicenseApplicationScreenControllers controllers;
 

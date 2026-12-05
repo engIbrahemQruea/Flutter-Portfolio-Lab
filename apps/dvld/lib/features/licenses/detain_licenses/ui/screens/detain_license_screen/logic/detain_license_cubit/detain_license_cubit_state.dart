@@ -48,9 +48,7 @@ final class DetainLicenseCubitSuccess extends DetainLicenseCubitState {
 
 final class DetainLicenseCubitProcessing extends DetainLicenseCubitState {
   final DetainLicenseCubitLoaded detainLicensePrevious;
-  const DetainLicenseCubitProcessing(
-    this.detainLicensePrevious,
-  );
+  const DetainLicenseCubitProcessing(this.detainLicensePrevious);
 }
 
 final class DetainLicenseCubitFailure extends DetainLicenseCubitState {

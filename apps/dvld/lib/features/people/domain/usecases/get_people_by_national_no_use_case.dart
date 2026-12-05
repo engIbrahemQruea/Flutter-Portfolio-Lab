@@ -4,7 +4,8 @@ import 'package:dvld/core/error/error_handler.dart';
 import 'package:dvld/features/people/domain/entities/people_entity.dart';
 import 'package:dvld/features/people/domain/repos/people_repos.dart';
 
-class GetPeopleByNationalNoUseCase extends BaseUseCase<List<PeopleEntity?>, String> {
+class GetPeopleByNationalNoUseCase
+    extends BaseUseCase<List<PeopleEntity?>, String> {
   final PeopleRepos _repos;
 
   GetPeopleByNationalNoUseCase(this._repos);

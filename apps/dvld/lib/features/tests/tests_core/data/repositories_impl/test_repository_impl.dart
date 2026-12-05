@@ -12,9 +12,7 @@ class TestRepositoryImpl implements TestRepository {
   final TestLocalDataSource _testLocalDataSource;
 
   @override
-  Future<Either<Failure, int>> addNewTest({
-    required TestEntity testEntity,
-  }) {
+  Future<Either<Failure, int>> addNewTest({required TestEntity testEntity}) {
     return RepositoryGuard.run(() async {
       final model = TestModel.fromEntity(testEntity);
       return _testLocalDataSource.addNewTest(testModel: model);
@@ -63,17 +61,14 @@ class TestRepositoryImpl implements TestRepository {
     required int localDLApplicationID,
   }) {
     return RepositoryGuard.run(() async {
-      return _testLocalDataSource
-          .getPassedTestsCountByLocalDLApplicationID(
-            localDLApplicationID: localDLApplicationID,
-          );
+      return _testLocalDataSource.getPassedTestsCountByLocalDLApplicationID(
+        localDLApplicationID: localDLApplicationID,
+      );
     });
   }
 
   @override
-  Future<Either<Failure, TestEntity>> getTestInfoByID({
-    required int testID,
-  }) {
+  Future<Either<Failure, TestEntity>> getTestInfoByID({required int testID}) {
     return RepositoryGuard.run(() async {
       final model = await _testLocalDataSource.getTestInfoByID(testID: testID);
       return model.mapToEntity();
@@ -120,9 +115,7 @@ class TestRepositoryImpl implements TestRepository {
   }
 
   @override
-  Future<Either<Failure, bool>> updateTest({
-    required TestEntity testEntity,
-  }) {
+  Future<Either<Failure, bool>> updateTest({required TestEntity testEntity}) {
     return RepositoryGuard.run(() async {
       final model = TestModel.fromEntity(testEntity);
       return _testLocalDataSource.updateTest(testModel: model);

@@ -5,12 +5,9 @@ import 'package:dvld/core/widgets/app_text_field.dart';
 import 'package:dvld/features/people/presentation/logic/controllers/add_update_people_form_controllers.dart';
 
 class PersonIDSection extends StatelessWidget {
-  const PersonIDSection({
-    super.key,
-    required this.controllers,
-  });
+  const PersonIDSection({super.key, required this.controllers});
 
-final AddUpdatePeopleFormControllers controllers;
+  final AddUpdatePeopleFormControllers controllers;
 
   @override
   Widget build(BuildContext context) {

@@ -8,8 +8,7 @@ class GenderFormFieldsGroup extends StatelessWidget {
   final ValueChanged<String?> onGenderChanged;
   final FormFieldValidator<String>? validator;
 
-   final AddUpdatePeopleFormControllers controllers;
-
+  final AddUpdatePeopleFormControllers controllers;
 
   const GenderFormFieldsGroup({
     super.key,

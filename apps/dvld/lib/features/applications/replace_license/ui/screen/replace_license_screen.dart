@@ -31,11 +31,7 @@ class ReplaceLicenseScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 10,
             children: [
-              BlocSelector<
-                ReplaceLicenseCubit,
-                ReplaceLicenseCubitState,
-                bool
-              >(
+              BlocSelector<ReplaceLicenseCubit, ReplaceLicenseCubitState, bool>(
                 selector: (state) {
                   if (state is ReplaceLicenseCubitSuccess) {
                     return state.filterWidgetEnable;

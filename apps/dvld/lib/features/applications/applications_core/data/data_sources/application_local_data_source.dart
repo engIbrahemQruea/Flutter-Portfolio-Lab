@@ -24,160 +24,133 @@ class ApplicationLocalDataSource {
   Future<ApplicationModel> getApplicationInfoByID({
     required int applicationId,
   }) {
-    return _guard(
-      () async {
-        final db = await _appDatabase.database;
-        final result = await db.query(
-          ApplicationTable.tableName,
-          where: '${ApplicationTable.colId} = ?',
-          whereArgs: [applicationId],
-          limit: 1,
+    return _guard(() async {
+      final db = await _appDatabase.database;
+      final result = await db.query(
+        ApplicationTable.tableName,
+        where: '${ApplicationTable.colId} = ?',
+        whereArgs: [applicationId],
+        limit: 1,
+      );
+
+      final firstRow = result.firstOrNull;
+      if (firstRow == null) {
+        throw RecordNotFoundException(
+          'Application with ID $applicationId does not exist.',
         );
+      }
 
-        final firstRow = result.firstOrNull;
-        if (firstRow == null) {
-          throw RecordNotFoundException(
-            'Application with ID $applicationId does not exist.',
-          );
-        }
-
-        return ApplicationModel.fromMap(firstRow);
-      },
-      fallbackMessage: 'Failed to get application by ID.',
-    );
+      return ApplicationModel.fromMap(firstRow);
+    }, fallbackMessage: 'Failed to get application by ID.');
   }
 
   Future<List<ApplicationModel>> getAllApplications() {
-    return _guard(
-      () async {
-        final db = await _appDatabase.database;
-        final result = await db.query(ApplicationTable.tableName);
-        return result.map(ApplicationModel.fromMap).toList();
-      },
-      fallbackMessage: 'Failed to get all applications.',
-    );
+    return _guard(() async {
+      final db = await _appDatabase.database;
+      final result = await db.query(ApplicationTable.tableName);
+      return result.map(ApplicationModel.fromMap).toList();
+    }, fallbackMessage: 'Failed to get all applications.');
   }
 
-  Future<int> addNewApplication({
-    required ApplicationModel applicationModel,
-  }) {
-    return _guard(
-      () async {
-        final db = await _appDatabase.database;
-        final id = await db.insert(
-          ApplicationTable.tableName,
-          applicationModel.toMap(),
+  Future<int> addNewApplication({required ApplicationModel applicationModel}) {
+    return _guard(() async {
+      final db = await _appDatabase.database;
+      final id = await db.insert(
+        ApplicationTable.tableName,
+        applicationModel.toMap(),
+      );
+
+      if (id <= 0) {
+        throw const DatabaseQueryException(
+          'Failed to add new application in database.',
         );
+      }
 
-        if (id <= 0) {
-          throw const DatabaseQueryException(
-            'Failed to add new application in database.',
-          );
-        }
-
-        return id;
-      },
-      fallbackMessage: 'Failed to add new application in database.',
-    );
+      return id;
+    }, fallbackMessage: 'Failed to add new application in database.');
   }
 
-  Future<bool> updateApplication({
-    required ApplicationModel applicationModel,
-  }) {
-    return _guard(
-      () async {
-        final id = applicationModel.applicationId;
-        if (id == null) {
-          throw const DatabaseQueryException(
-            'Cannot update application without applicationId.',
-          );
-        }
-
-        final db = await _appDatabase.database;
-        final rowsUpdated = await db.update(
-          ApplicationTable.tableName,
-          applicationModel.toMap(),
-          where: '${ApplicationTable.colId} = ?',
-          whereArgs: [id],
+  Future<bool> updateApplication({required ApplicationModel applicationModel}) {
+    return _guard(() async {
+      final id = applicationModel.applicationId;
+      if (id == null) {
+        throw const DatabaseQueryException(
+          'Cannot update application without applicationId.',
         );
+      }
 
-        if (rowsUpdated == 0) {
-          throw RecordNotFoundException(
-            'Application with ID $id not found to update.',
-          );
-        }
+      final db = await _appDatabase.database;
+      final rowsUpdated = await db.update(
+        ApplicationTable.tableName,
+        applicationModel.toMap(),
+        where: '${ApplicationTable.colId} = ?',
+        whereArgs: [id],
+      );
 
-        return true;
-      },
-      fallbackMessage: 'Failed to update application.',
-    );
+      if (rowsUpdated == 0) {
+        throw RecordNotFoundException(
+          'Application with ID $id not found to update.',
+        );
+      }
+
+      return true;
+    }, fallbackMessage: 'Failed to update application.');
   }
 
   Future<bool> deleteApplication({required int applicationId}) {
-    return _guard(
-      () async {
-        final db = await _appDatabase.database;
-        final rowsDeleted = await db.delete(
-          ApplicationTable.tableName,
-          where: '${ApplicationTable.colId} = ?',
-          whereArgs: [applicationId],
+    return _guard(() async {
+      final db = await _appDatabase.database;
+      final rowsDeleted = await db.delete(
+        ApplicationTable.tableName,
+        where: '${ApplicationTable.colId} = ?',
+        whereArgs: [applicationId],
+      );
+
+      if (rowsDeleted == 0) {
+        throw RecordNotFoundException(
+          'Application with ID $applicationId not found to delete.',
         );
+      }
 
-        if (rowsDeleted == 0) {
-          throw RecordNotFoundException(
-            'Application with ID $applicationId not found to delete.',
-          );
-        }
-
-        return true;
-      },
-      fallbackMessage: 'Failed to delete application.',
-    );
+      return true;
+    }, fallbackMessage: 'Failed to delete application.');
   }
 
   Future<bool> isApplicationExist({required int applicationId}) {
-    return _guard(
-      () async {
-        final db = await _appDatabase.database;
-        final result = await db.query(
-          ApplicationTable.tableName,
-          columns: [ApplicationTable.colId],
-          where: '${ApplicationTable.colId} = ?',
-          whereArgs: [applicationId],
-          limit: 1,
-        );
-        return result.isNotEmpty;
-      },
-      fallbackMessage: 'Failed to check if application exists.',
-    );
+    return _guard(() async {
+      final db = await _appDatabase.database;
+      final result = await db.query(
+        ApplicationTable.tableName,
+        columns: [ApplicationTable.colId],
+        where: '${ApplicationTable.colId} = ?',
+        whereArgs: [applicationId],
+        limit: 1,
+      );
+      return result.isNotEmpty;
+    }, fallbackMessage: 'Failed to check if application exists.');
   }
 
   Future<int> getActiveApplicationID({
     required int personId,
     required int applicationTypeId,
   }) {
-    return _guard(
-      () async {
-        final db = await _appDatabase.database;
-        final result = await db.query(
-          ApplicationTable.tableName,
-          columns: [ApplicationTable.colId],
-          where:
-              '${ApplicationTable.colApplicantPersonId} = ? AND ${ApplicationTable.colApplicationTypeId} = ? AND ${ApplicationTable.colApplicationStatus} = ?',
-          whereArgs: [personId, applicationTypeId, 1],
-          limit: 1,
-        );
+    return _guard(() async {
+      final db = await _appDatabase.database;
+      final result = await db.query(
+        ApplicationTable.tableName,
+        columns: [ApplicationTable.colId],
+        where:
+            '${ApplicationTable.colApplicantPersonId} = ? AND ${ApplicationTable.colApplicationTypeId} = ? AND ${ApplicationTable.colApplicationStatus} = ?',
+        whereArgs: [personId, applicationTypeId, 1],
+        limit: 1,
+      );
 
-        if (result case [{ApplicationTable.colId: final int applicationId}]) {
-          return applicationId;
-        }
+      if (result case [{ApplicationTable.colId: final int applicationId}]) {
+        return applicationId;
+      }
 
-        throw const RecordNotFoundException(
-          'Active application does not exist.',
-        );
-      },
-      fallbackMessage: 'Failed to get active application ID.',
-    );
+      throw const RecordNotFoundException('Active application does not exist.');
+    }, fallbackMessage: 'Failed to get active application ID.');
   }
 
   Future<int> getActiveApplicationIDForLicenseClass({
@@ -185,7 +158,8 @@ class ApplicationLocalDataSource {
     required int applicationTypeId,
     required int licenseClassId,
   }) {
-    const query = '''
+    const query =
+        '''
       SELECT App.${ApplicationTable.colId}
       FROM ${ApplicationTable.tableName} App
       INNER JOIN ${LocalDrivingLicenseApplicationTable.tableName} LocalApp
@@ -220,50 +194,43 @@ class ApplicationLocalDataSource {
     required int applicationId,
     required int status,
   }) {
-    return _guard(
-      () async {
-        final db = await _appDatabase.database;
-        final rowsUpdated = await db.update(
-          ApplicationTable.tableName,
-          {
-            ApplicationTable.colApplicationStatus: status,
-            ApplicationTable.colApplicationDate:
-                DateTime.now().toIso8601String(),
-          },
-          where: '${ApplicationTable.colId} = ?',
-          whereArgs: [applicationId],
+    return _guard(() async {
+      final db = await _appDatabase.database;
+      final rowsUpdated = await db.update(
+        ApplicationTable.tableName,
+        {
+          ApplicationTable.colApplicationStatus: status,
+          ApplicationTable.colApplicationDate: DateTime.now().toIso8601String(),
+        },
+        where: '${ApplicationTable.colId} = ?',
+        whereArgs: [applicationId],
+      );
+
+      if (rowsUpdated == 0) {
+        throw RecordNotFoundException(
+          'Application with ID $applicationId not found to update status.',
         );
+      }
 
-        if (rowsUpdated == 0) {
-          throw RecordNotFoundException(
-            'Application with ID $applicationId not found to update status.',
-          );
-        }
-
-        return true;
-      },
-      fallbackMessage: 'Failed to update application status.',
-    );
+      return true;
+    }, fallbackMessage: 'Failed to update application status.');
   }
 
   Future<bool> doesPersonHaveActiveApplication({
     required int personId,
     required int applicationTypeId,
   }) {
-    return _guard(
-      () async {
-        final db = await _appDatabase.database;
-        final result = await db.query(
-          ApplicationTable.tableName,
-          columns: [ApplicationTable.colId],
-          where:
-              '${ApplicationTable.colApplicantPersonId} = ? AND ${ApplicationTable.colApplicationTypeId} = ? AND ${ApplicationTable.colApplicationStatus} = ?',
-          whereArgs: [personId, applicationTypeId, 1],
-          limit: 1,
-        );
-        return result.isNotEmpty;
-      },
-      fallbackMessage: 'Failed to check if person has an active application.',
-    );
+    return _guard(() async {
+      final db = await _appDatabase.database;
+      final result = await db.query(
+        ApplicationTable.tableName,
+        columns: [ApplicationTable.colId],
+        where:
+            '${ApplicationTable.colApplicantPersonId} = ? AND ${ApplicationTable.colApplicationTypeId} = ? AND ${ApplicationTable.colApplicationStatus} = ?',
+        whereArgs: [personId, applicationTypeId, 1],
+        limit: 1,
+      );
+      return result.isNotEmpty;
+    }, fallbackMessage: 'Failed to check if person has an active application.');
   }
 }

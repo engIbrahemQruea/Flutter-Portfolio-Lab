@@ -74,7 +74,7 @@ class AddUpdateUserFormCubit extends Cubit<AddUpdateUserFormCubitState> {
               error: () => null,
             ),
             isActive: user.isActive,
-            
+
             isEnabledTab: false,
           ),
         );
@@ -171,7 +171,6 @@ class AddUpdateUserFormCubit extends Cubit<AddUpdateUserFormCubitState> {
             nextButtonStatus: NextButtonStatus.notExist,
             selectedTabIndex: 1,
             isEnabledTab: false,
-
           ),
         );
       }

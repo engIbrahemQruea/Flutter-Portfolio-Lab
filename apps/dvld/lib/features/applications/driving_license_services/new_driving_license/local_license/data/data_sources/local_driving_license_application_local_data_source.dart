@@ -30,54 +30,48 @@ class LocalDrivingLicenseApplicationLocalDataSource {
   getLocalDrivingLicenseApplicationInfoByID({
     required int localDriLiceApplicationId,
   }) {
-    return _guard(
-      () async {
-        final db = await appDatabase.database;
-        final result = await db.query(
-          LocalDrivingLicenseApplicationTable.tableName,
-          where: '${LocalDrivingLicenseApplicationTable.colId} = ?',
-          whereArgs: [localDriLiceApplicationId],
-          limit: 1,
+    return _guard(() async {
+      final db = await appDatabase.database;
+      final result = await db.query(
+        LocalDrivingLicenseApplicationTable.tableName,
+        where: '${LocalDrivingLicenseApplicationTable.colId} = ?',
+        whereArgs: [localDriLiceApplicationId],
+        limit: 1,
+      );
+
+      final firstRow = result.firstOrNull;
+      if (firstRow == null) {
+        throw RecordNotFoundException(
+          'Local driving license application ID $localDriLiceApplicationId does not exist.',
         );
+      }
 
-        final firstRow = result.firstOrNull;
-        if (firstRow == null) {
-          throw RecordNotFoundException(
-            'Local driving license application ID $localDriLiceApplicationId does not exist.',
-          );
-        }
-
-        return LocalDrivingLicenseApplicationModel.fromMap(firstRow);
-      },
-      fallbackMessage: 'Failed to get Local Application by ID.',
-    );
+      return LocalDrivingLicenseApplicationModel.fromMap(firstRow);
+    }, fallbackMessage: 'Failed to get Local Application by ID.');
   }
 
   Future<LocalDrivingLicenseApplicationModel>
   getLocalDrivingLicenseApplicationInfoByApplicationID({
     required int applicationId,
   }) {
-    return _guard(
-      () async {
-        final db = await appDatabase.database;
-        final result = await db.query(
-          LocalDrivingLicenseApplicationTable.tableName,
-          where: '${LocalDrivingLicenseApplicationTable.colApplicationId} = ?',
-          whereArgs: [applicationId],
-          limit: 1,
+    return _guard(() async {
+      final db = await appDatabase.database;
+      final result = await db.query(
+        LocalDrivingLicenseApplicationTable.tableName,
+        where: '${LocalDrivingLicenseApplicationTable.colApplicationId} = ?',
+        whereArgs: [applicationId],
+        limit: 1,
+      );
+
+      final firstRow = result.firstOrNull;
+      if (firstRow == null) {
+        throw RecordNotFoundException(
+          'Local driving license application with Application ID $applicationId does not exist.',
         );
+      }
 
-        final firstRow = result.firstOrNull;
-        if (firstRow == null) {
-          throw RecordNotFoundException(
-            'Local driving license application with Application ID $applicationId does not exist.',
-          );
-        }
-
-        return LocalDrivingLicenseApplicationModel.fromMap(firstRow);
-      },
-      fallbackMessage: 'Failed to get Local Application by Application ID.',
-    );
+      return LocalDrivingLicenseApplicationModel.fromMap(firstRow);
+    }, fallbackMessage: 'Failed to get Local Application by Application ID.');
   }
 
   Future<List<LocalDrivingLicenseApplicationItemModel>>
@@ -95,72 +89,62 @@ class LocalDrivingLicenseApplicationLocalDataSource {
             .map(LocalDrivingLicenseApplicationItemModel.fromMap)
             .toList();
       },
-      fallbackMessage: 'Failed to fetch all local driving license applications.',
+      fallbackMessage:
+          'Failed to fetch all local driving license applications.',
     );
   }
 
   Future<List<LicenseClassModel>> getAllLicenseClasses() {
-    return _guard(
-      () async {
-        final db = await appDatabase.database;
-        final result = await db.query(LicenseClassTable.tableName);
-        return result.map(LicenseClassModel.fromMap).toList();
-      },
-      fallbackMessage: 'Failed to fetch license classes.',
-    );
+    return _guard(() async {
+      final db = await appDatabase.database;
+      final result = await db.query(LicenseClassTable.tableName);
+      return result.map(LicenseClassModel.fromMap).toList();
+    }, fallbackMessage: 'Failed to fetch license classes.');
   }
 
-  Future<int> getInfoLicenseClassByName({
-    required String nameLicenseClass,
-  }) {
-    return _guard(
-      () async {
-        final db = await appDatabase.database;
-        final result = await db.query(
-          LicenseClassTable.tableName,
-          columns: [LicenseClassTable.colId],
-          where: '${LicenseClassTable.colName} = ?',
-          whereArgs: [nameLicenseClass],
-          limit: 1,
+  Future<int> getInfoLicenseClassByName({required String nameLicenseClass}) {
+    return _guard(() async {
+      final db = await appDatabase.database;
+      final result = await db.query(
+        LicenseClassTable.tableName,
+        columns: [LicenseClassTable.colId],
+        where: '${LicenseClassTable.colName} = ?',
+        whereArgs: [nameLicenseClass],
+        limit: 1,
+      );
+
+      final id = result.firstOrNull?[LicenseClassTable.colId];
+      if (id is! int) {
+        throw RecordNotFoundException(
+          'License class "$nameLicenseClass" does not exist.',
         );
+      }
 
-        final id = result.firstOrNull?[LicenseClassTable.colId];
-        if (id is! int) {
-          throw RecordNotFoundException(
-            'License class "$nameLicenseClass" does not exist.',
-          );
-        }
-
-        return id;
-      },
-      fallbackMessage: 'Failed to get license class ID by name.',
-    );
+      return id;
+    }, fallbackMessage: 'Failed to get license class ID by name.');
   }
 
   Future<LicenseClassModel> getLicenseClassByLicenseClassID({
     required int licenseClassId,
   }) {
-    return _guard(
-      () async {
-        final db = await appDatabase.database;
-        final result = await db.query(
-          LicenseClassTable.tableName,
-          where: '${LicenseClassTable.colId} = ?',
-          whereArgs: [licenseClassId],
-          limit: 1,
+    return _guard(() async {
+      final db = await appDatabase.database;
+      final result = await db.query(
+        LicenseClassTable.tableName,
+        where: '${LicenseClassTable.colId} = ?',
+        whereArgs: [licenseClassId],
+        limit: 1,
+      );
+
+      final firstRow = result.firstOrNull;
+      if (firstRow == null) {
+        throw RecordNotFoundException(
+          'License class ID $licenseClassId does not exist.',
         );
+      }
 
-        final firstRow = result.firstOrNull;
-        if (firstRow == null) {
-          throw RecordNotFoundException(
-            'License class ID $licenseClassId does not exist.',
-          );
-        }
-
-        return LicenseClassModel.fromMap(firstRow);
-      },
-      fallbackMessage: 'Failed to get License Class info.',
-    );
+      return LicenseClassModel.fromMap(firstRow);
+    }, fallbackMessage: 'Failed to get License Class info.');
   }
 
   Future<int> addNewLocalDrivingLicenseApplication({
@@ -184,34 +168,30 @@ class LocalDrivingLicenseApplicationLocalDataSource {
     required LocalDrivingLicenseApplicationModel
     localDrivingLicenseApplicationModel,
   }) {
-    return _guard(
-      () async {
-        final appId = localDrivingLicenseApplicationModel.localDrLiAppId;
-        if (appId == null) {
-          throw const DatabaseQueryException(
-            'Cannot update application without localDrLiAppId.',
-          );
-        }
-
-        final db = await appDatabase.database;
-        final rowsUpdated = await db.update(
-          LocalDrivingLicenseApplicationTable.tableName,
-          localDrivingLicenseApplicationModel.toMap(),
-          where: '${LocalDrivingLicenseApplicationTable.colId} = ?',
-          whereArgs: [appId],
+    return _guard(() async {
+      final appId = localDrivingLicenseApplicationModel.localDrLiAppId;
+      if (appId == null) {
+        throw const DatabaseQueryException(
+          'Cannot update application without localDrLiAppId.',
         );
+      }
 
-        if (rowsUpdated == 0) {
-          throw RecordNotFoundException(
-            'No application found with ID $appId to update.',
-          );
-        }
+      final db = await appDatabase.database;
+      final rowsUpdated = await db.update(
+        LocalDrivingLicenseApplicationTable.tableName,
+        localDrivingLicenseApplicationModel.toMap(),
+        where: '${LocalDrivingLicenseApplicationTable.colId} = ?',
+        whereArgs: [appId],
+      );
 
-        return true;
-      },
-      fallbackMessage:
-          'Failed to update local driving license application.',
-    );
+      if (rowsUpdated == 0) {
+        throw RecordNotFoundException(
+          'No application found with ID $appId to update.',
+        );
+      }
+
+      return true;
+    }, fallbackMessage: 'Failed to update local driving license application.');
   }
 
   Future<bool> deleteLocalDrivingLicenseApplication({
@@ -227,8 +207,7 @@ class LocalDrivingLicenseApplicationLocalDataSource {
         );
         return rowsDeleted > 0;
       },
-      fallbackMessage:
-          'Failed to delete application with ID $localDrLiAppId.',
+      fallbackMessage: 'Failed to delete application with ID $localDrLiAppId.',
     );
   }
 
@@ -245,18 +224,14 @@ class LocalDrivingLicenseApplicationLocalDataSource {
             applicationModel.toMap(),
           );
 
-          return txn.insert(
-            LocalDrivingLicenseApplicationTable.tableName,
-            {
-              LocalDrivingLicenseApplicationTable.colApplicationId: applicationId,
-              LocalDrivingLicenseApplicationTable.colLicenseClassId:
-                  licenseClassId,
-            },
-          );
+          return txn.insert(LocalDrivingLicenseApplicationTable.tableName, {
+            LocalDrivingLicenseApplicationTable.colApplicationId: applicationId,
+            LocalDrivingLicenseApplicationTable.colLicenseClassId:
+                licenseClassId,
+          });
         });
       },
-      fallbackMessage:
-          'Transaction failed while creating driving application.',
+      fallbackMessage: 'Transaction failed while creating driving application.',
     );
   }
 
@@ -265,33 +240,29 @@ class LocalDrivingLicenseApplicationLocalDataSource {
     required int localDLApplicationId,
     required int licenseClassId,
   }) {
-    return _guard(
-      () async {
-        final db = await appDatabase.database;
-        return db.transaction<bool>((txn) async {
-          final appRowsUpdated = await txn.update(
-            ApplicationTable.tableName,
-            applicationModel.toMap(),
-            where: '${ApplicationTable.colId} = ?',
-            whereArgs: [applicationModel.applicationId],
-          );
+    return _guard(() async {
+      final db = await appDatabase.database;
+      return db.transaction<bool>((txn) async {
+        final appRowsUpdated = await txn.update(
+          ApplicationTable.tableName,
+          applicationModel.toMap(),
+          where: '${ApplicationTable.colId} = ?',
+          whereArgs: [applicationModel.applicationId],
+        );
 
-          final localAppRowsUpdated = await txn.update(
-            LocalDrivingLicenseApplicationTable.tableName,
-            {
-              LocalDrivingLicenseApplicationTable.colLicenseClassId:
-                  licenseClassId,
-            },
-            where: '${LocalDrivingLicenseApplicationTable.colId} = ?',
-            whereArgs: [localDLApplicationId],
-          );
+        final localAppRowsUpdated = await txn.update(
+          LocalDrivingLicenseApplicationTable.tableName,
+          {
+            LocalDrivingLicenseApplicationTable.colLicenseClassId:
+                licenseClassId,
+          },
+          where: '${LocalDrivingLicenseApplicationTable.colId} = ?',
+          whereArgs: [localDLApplicationId],
+        );
 
-          return appRowsUpdated > 0 && localAppRowsUpdated > 0;
-        });
-      },
-      fallbackMessage:
-          'Failed to update local driving license application.',
-    );
+        return appRowsUpdated > 0 && localAppRowsUpdated > 0;
+      });
+    }, fallbackMessage: 'Failed to update local driving license application.');
   }
 
   Future<bool> deleteLocalDrLiApplicationAndApplication({

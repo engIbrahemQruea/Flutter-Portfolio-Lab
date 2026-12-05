@@ -1,7 +1,5 @@
-
-
 typedef ReleaseDetainedLicenseParam = ({
-   int detainId,
-   int releaseByUserId,
-   double applicationTypeFees
+  int detainId,
+  int releaseByUserId,
+  double applicationTypeFees,
 });

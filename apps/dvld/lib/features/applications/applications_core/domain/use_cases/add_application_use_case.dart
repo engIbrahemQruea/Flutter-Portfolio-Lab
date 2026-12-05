@@ -4,8 +4,7 @@ import 'package:dvld/core/error/error_handler.dart';
 import 'package:dvld/features/applications/applications_core/domain/entities/application_entity.dart';
 import 'package:dvld/features/applications/applications_core/domain/repositories/applications_repository.dart';
 
-class AddApplicationUseCase
-    extends BaseUseCase<int, ApplicationEntity> {
+class AddApplicationUseCase extends BaseUseCase<int, ApplicationEntity> {
   final ApplicationsRepository applicationsRepository;
   AddApplicationUseCase(this.applicationsRepository);
   @override

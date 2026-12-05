@@ -4,7 +4,7 @@ import 'package:dvld/core/error/error_handler.dart';
 abstract class IssueFirstLicenseRepository {
   Future<Either<Failure, int>> issueFirstLicense({
     required int localDLApplicationId,
-     String? notes,
+    String? notes,
     required int createdByUserId,
   });
 }

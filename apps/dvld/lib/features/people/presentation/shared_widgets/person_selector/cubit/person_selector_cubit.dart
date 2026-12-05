@@ -68,7 +68,7 @@ class PersonSelectorCubit extends Cubit<PersonSelectorCubitState> {
   }
 
   Future<void> loadInfoPersonByPersonID({required int? personID}) async {
-    if (personID == null ) {
+    if (personID == null) {
       emit(
         state.copyWith(
           searchStatus: EnRequestStatus.failure,

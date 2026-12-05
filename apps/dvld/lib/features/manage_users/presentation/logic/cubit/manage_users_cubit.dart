@@ -87,7 +87,7 @@ class ManageUsersCubit extends Cubit<ManageUsersCubitState> {
       state.copyWith(
         selectedFilterOption: filterOption,
         filteredUsers: state.users,
-        searchQuery: ()=>'',
+        searchQuery: () => '',
       ),
     );
   }
@@ -98,7 +98,7 @@ class ManageUsersCubit extends Cubit<ManageUsersCubitState> {
   }
 
   void onSearchQueryChanged(String query) {
-    emit(state.copyWith(searchQuery:()=> query));
+    emit(state.copyWith(searchQuery: () => query));
 
     _debounceTimer?.cancel();
     _debounceTimer = Timer(const Duration(milliseconds: 500), () {
@@ -208,7 +208,7 @@ class ManageUsersCubit extends Cubit<ManageUsersCubitState> {
   void clearSearch() {
     emit(
       state.copyWith(
-        searchQuery: ()=>'',
+        searchQuery: () => '',
         filteredUsers: state.users,
         usersStatus: EnManageUsersStatus.success,
       ),

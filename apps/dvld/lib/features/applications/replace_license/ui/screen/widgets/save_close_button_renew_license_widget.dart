@@ -90,11 +90,7 @@ class SaveCloseButtonReplaceLicenseWidget extends StatelessWidget {
               children: [
                 AppButton.icon(
                   label: 'Close',
-                  icon: Icon(
-                    Icons.close,
-                    size: 20,
-                    color: semantic.error,
-                  ),
+                  icon: Icon(Icons.close, size: 20, color: semantic.error),
                   onPressed: () {
                     if (!isLoading && context.canPop()) {
                       context.pop(isSuccess);

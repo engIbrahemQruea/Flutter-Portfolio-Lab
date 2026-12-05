@@ -1,4 +1,5 @@
-import'package:dvld/features/manage_users/domain/usecases/use_case.dart';
+import 'package:dvld/features/manage_users/domain/usecases/use_case.dart';
+
 class UpdateUserUseCase extends BaseUseCase<UserEntity?, UserEntity> {
   final UserRepository userRepository;
 

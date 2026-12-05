@@ -30,9 +30,9 @@ class ApplicationTypeTable implements AppTable {
   ''';
 
   @override
-  Future<void> onCreate(Database db, int version)async {
-  await db.execute(createTableQuery);
-  await db.execute(seedApplicationTypesQuery);
+  Future<void> onCreate(Database db, int version) async {
+    await db.execute(createTableQuery);
+    await db.execute(seedApplicationTypesQuery);
   }
 
   @override

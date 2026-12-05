@@ -22,10 +22,7 @@ class DetainLicenseScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          'Detain License',
-          style: AppTextStyles.titleLarge(context),
-        ),
+        title: Text('Detain License', style: AppTextStyles.titleLarge(context)),
         centerTitle: true,
       ),
       body: SafeArea(

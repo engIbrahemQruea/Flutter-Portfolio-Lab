@@ -30,72 +30,77 @@ class NewInternationalLicenseScreen extends StatelessWidget {
         centerTitle: true,
       ),
       body: SafeArea(
-        child: BlocConsumer<
-          NewInternationalLicenseCubit,
-          NewInternationalLicenseCubitState
-        >(
-          listenWhen: (previous, current) => previous != current,
-          buildWhen: (previous, current) =>
-              previous != current && _isUiRelevantState(current),
-          listener: (context, state) {
-            switch (state) {
-              case NewInternationalLicenseCubitLoading():
-                AppDialogs.showLoading(context: context);
-              case NewInternationalLicenseCubitLoaded(:final message):
-                AppDialogs.dismiss(context);
-                if (message != null && message.isNotEmpty) {
-                  AppDialogs.showWarning(
-                    context: context,
-                    title: 'Warning',
-                    buttonText: 'OK',
-                    message: message,
-                  );
+        child:
+            BlocConsumer<
+              NewInternationalLicenseCubit,
+              NewInternationalLicenseCubitState
+            >(
+              listenWhen: (previous, current) => previous != current,
+              buildWhen: (previous, current) =>
+                  previous != current && _isUiRelevantState(current),
+              listener: (context, state) {
+                switch (state) {
+                  case NewInternationalLicenseCubitLoading():
+                    AppDialogs.showLoading(context: context);
+                  case NewInternationalLicenseCubitLoaded(:final message):
+                    AppDialogs.dismiss(context);
+                    if (message != null && message.isNotEmpty) {
+                      AppDialogs.showWarning(
+                        context: context,
+                        title: 'Warning',
+                        buttonText: 'OK',
+                        message: message,
+                      );
+                    }
+                  case NewInternationalLicenseCubitFailure(:final message):
+                    AppDialogs.dismiss(context);
+                    AppDialogs.showFailure(
+                      context: context,
+                      title: 'Failure',
+                      buttonText: 'OK',
+                      message: message,
+                    );
+                  case NewInternationalLicenseCubitSuccess():
+                    AppDialogs.dismiss(context);
+                    AppDialogs.showSuccess(
+                      context: context,
+                      title: 'Success',
+                      buttonText: 'OK',
+                      message: 'License released successfully',
+                    );
+                  default:
+                    break;
                 }
-              case NewInternationalLicenseCubitFailure(:final message):
-                AppDialogs.dismiss(context);
-                AppDialogs.showFailure(
-                  context: context,
-                  title: 'Failure',
-                  buttonText: 'OK',
-                  message: message,
-                );
-              case NewInternationalLicenseCubitSuccess():
-                AppDialogs.dismiss(context);
-                AppDialogs.showSuccess(
-                  context: context,
-                  title: 'Success',
-                  buttonText: 'OK',
-                  message: 'License released successfully',
-                );
-              default:
-                break;
-            }
-          },
-          builder: (context, state) {
-            final isSuccess = state is NewInternationalLicenseCubitSuccess;
-            final isProcessing = state is NewInternationalLicenseCubitProcessing;
+              },
+              builder: (context, state) {
+                final isSuccess = state is NewInternationalLicenseCubitSuccess;
+                final isProcessing =
+                    state is NewInternationalLicenseCubitProcessing;
 
-            return PopScope(
-              canPop: !isProcessing,
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    DriverLicenseInfoWithFilterSelector(
-                      filterEnabled: !isSuccess && !isProcessing,
-                      onLicenseSelected: (value) {
-                        licenseCubit.onSelectedLicenseID(licenseId: value);
-                      },
+                return PopScope(
+                  canPop: !isProcessing,
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
                     ),
-                    const SizedBox(height: 16),
-                    const NewInternationalLicenseInfo(),
-                  ],
-                ),
-              ),
-            );
-          },
-        ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        DriverLicenseInfoWithFilterSelector(
+                          filterEnabled: !isSuccess && !isProcessing,
+                          onLicenseSelected: (value) {
+                            licenseCubit.onSelectedLicenseID(licenseId: value);
+                          },
+                        ),
+                        const SizedBox(height: 16),
+                        const NewInternationalLicenseInfo(),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
       ),
     );
   }

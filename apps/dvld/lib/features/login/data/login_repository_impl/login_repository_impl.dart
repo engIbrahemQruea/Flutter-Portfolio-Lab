@@ -8,10 +8,7 @@ import 'package:dvld/features/login/domain/entities/login_entity.dart';
 import 'package:dvld/features/login/domain/login_repository/login_repository.dart';
 
 class LoginRepositoryImpl extends LoginRepository {
-  LoginRepositoryImpl(
-    this._loginLocalDataSource,
-    this._sharedPrefHelper,
-  );
+  LoginRepositoryImpl(this._loginLocalDataSource, this._sharedPrefHelper);
 
   final LoginLocalDataSource _loginLocalDataSource;
   final SharedPrefHelper _sharedPrefHelper;

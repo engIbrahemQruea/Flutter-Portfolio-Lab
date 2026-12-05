@@ -29,7 +29,7 @@
 
 //     return await resultLocalDrLiApplication.fold(
 //       (failure) async => Left(failure),
-      
+
 //       (localDrLiAppEntity) async {
 //         final resultApplication = await _applicationsRepository
 //             .getApplicationInfoByID(applicationId: applicationId);

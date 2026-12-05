@@ -177,6 +177,6 @@ class DriversTable extends StatelessWidget {
             ),
           ),
         ),
-      ];
-    }
+    ];
+  }
 }

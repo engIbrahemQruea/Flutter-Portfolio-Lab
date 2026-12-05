@@ -27,9 +27,9 @@ List<GridColumn> buildPeopleGridColumns(BuildContext context) {
         alignment: Alignment.center,
         child: Text(
           entry.value,
-          style: AppTextStyles.bodyMedium(context).copyWith(
-            fontWeight: FontWeight.w600,
-          ),
+          style: AppTextStyles.bodyMedium(
+            context,
+          ).copyWith(fontWeight: FontWeight.w600),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),

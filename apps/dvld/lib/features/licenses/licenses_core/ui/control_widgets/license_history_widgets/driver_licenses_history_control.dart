@@ -108,9 +108,9 @@ class _DriverLicensesHistoryControlState
                         child: Text(
                           failureMessage,
                           textAlign: TextAlign.center,
-                          style: AppTextStyles.bodyMedium(context).copyWith(
-                            color: semantic.error,
-                          ),
+                          style: AppTextStyles.bodyMedium(
+                            context,
+                          ).copyWith(color: semantic.error),
                         ),
                       ),
                     ),
@@ -121,9 +121,9 @@ class _DriverLicensesHistoryControlState
                         child: Text(
                           message,
                           textAlign: TextAlign.center,
-                          style: AppTextStyles.bodyMedium(context).copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
+                          style: AppTextStyles.bodyMedium(
+                            context,
+                          ).copyWith(color: colorScheme.onSurfaceVariant),
                         ),
                       ),
                     ),
@@ -161,9 +161,9 @@ class _DriverLicensesHistoryControlState
                   _ => Center(
                     child: Text(
                       'Select a person to view license history',
-                      style: AppTextStyles.bodyMedium(context).copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
+                      style: AppTextStyles.bodyMedium(
+                        context,
+                      ).copyWith(color: colorScheme.onSurfaceVariant),
                     ),
                   ),
                 },

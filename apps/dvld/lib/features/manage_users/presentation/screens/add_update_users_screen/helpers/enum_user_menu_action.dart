@@ -8,6 +8,6 @@ enum EnUserMenuAction {
   phoneCall('Phone Call');
 
   final String label;
-  
+
   const EnUserMenuAction(this.label);
 }

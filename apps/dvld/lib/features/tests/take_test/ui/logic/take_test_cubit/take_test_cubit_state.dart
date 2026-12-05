@@ -17,7 +17,7 @@ enum TakeTestStatus {
 final class TakeTestCubitState extends Equatable {
   const TakeTestCubitState({
     this.takeTestStatus = TakeTestStatus.initial,
-     this.takeTestInfoEntity,
+    this.takeTestInfoEntity,
     this.selectedResultTest = false,
     this.isLucked = false,
     this.notes,

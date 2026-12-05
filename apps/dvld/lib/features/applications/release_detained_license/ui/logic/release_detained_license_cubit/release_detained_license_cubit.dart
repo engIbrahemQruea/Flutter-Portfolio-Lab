@@ -70,11 +70,7 @@ class ReleaseDetainedLicenseCubit
       return;
     }
 
-    emit(
-      ReleaseDetainedLicenseCubitProcessing(
-        releaseDetLiPrevState: state,
-      ),
-    );
+    emit(ReleaseDetainedLicenseCubitProcessing(releaseDetLiPrevState: state));
     final param = (
       detainId:
           state.releaseDetLiReadEntity!.detainLicensesEntity.detainLicenseID!,

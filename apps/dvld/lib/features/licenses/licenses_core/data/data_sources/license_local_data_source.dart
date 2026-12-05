@@ -1,7 +1,6 @@
 import 'package:dvld/features/licenses/licenses_core/data/models/license_details_model.dart';
 import 'package:dvld/features/licenses/licenses_core/data/models/license_model.dart';
 
-
 abstract class LicenseLocalDataSource {
   Future<List<LicenseModel>> fetchAllLicenses();
   Future<LicenseModel> fetchLicenseInfoById({required int licenseId});

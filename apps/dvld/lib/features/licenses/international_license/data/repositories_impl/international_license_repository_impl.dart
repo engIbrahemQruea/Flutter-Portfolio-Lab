@@ -87,9 +87,7 @@ class InternationalLicenseRepositoryImpl
 
   @override
   Future<Either<Failure, IssueInternationalLicenseResult>>
-  issueInternationalLicense({
-    required IssueInternationalLicenseParam param,
-  }) {
+  issueInternationalLicense({required IssueInternationalLicenseParam param}) {
     return RepositoryGuard.run(() async {
       return _internationalLicenseLocalDataSource.issueInternationalLicense(
         param: param,

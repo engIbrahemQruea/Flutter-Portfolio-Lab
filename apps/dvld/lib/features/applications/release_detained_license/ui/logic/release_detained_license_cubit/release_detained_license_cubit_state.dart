@@ -20,7 +20,7 @@ final class ReleaseDetainedLicenseCubitLoaded
   final bool canRelease;
 
   const ReleaseDetainedLicenseCubitLoaded({
-     this.releaseDetLiReadEntity,
+    this.releaseDetLiReadEntity,
     this.errorMessage,
     this.canRelease = false,
   });

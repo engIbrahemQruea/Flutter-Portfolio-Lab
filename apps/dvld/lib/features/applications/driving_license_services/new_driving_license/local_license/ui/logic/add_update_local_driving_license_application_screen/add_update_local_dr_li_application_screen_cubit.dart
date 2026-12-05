@@ -204,31 +204,29 @@ class AddUpdateLocalDrLiApplicationScreenCubit
       ),
     );
 
-    // /// Check if the person already has a license for the selected license class
-    // final isLicenseExistResult = await _isLicenseExistUseCase.call(
-    //   localDrLApp: state.localDriLiceApplicationId!,
-    //   //personId: state.personSelectedId!,
-    //   // licenseClassId: state.selectedLicenseClassId,
-    // );
+    /// Check if the person already has a license for the selected license class
+    final isLicenseExistResult = await _isLicenseExistUseCase.call(
+      localDrLApp: state.localDriLiceApplicationId!,
+      //personId: state.personSelectedId!,
+      // licenseClassId: state.selectedLicenseClassId,
+    );
 
-    // bool hasLicenseError = false;
-    // bool isLicenseExist = false;
+    bool hasLicenseError = false;
+    bool isLicenseExist = false;
 
-    // isLicenseExistResult.fold((failure) {
-    //   hasLicenseError = true;
-    //   _emitFailure(
-    //     failure.message ?? 'Failed to check existing licenses for this person.',
-    //   );
-    // }, (exists) => isLicenseExist = exists);
+    isLicenseExistResult.fold((failure) {
+      hasLicenseError = true;
+      _emitFailure(failure.message);
+    }, (exists) => isLicenseExist = exists);
 
-    // if (hasLicenseError) return;
+    if (hasLicenseError) return;
 
-    // if (isLicenseExist) {
-    //   _emitFailure(
-    //     'Person already has a license with the same applied driving class, Choose diffrent driving class.',
-    //   );
-    //   return;
-    // }
+    if (isLicenseExist) {
+      _emitFailure(
+        'Person already has a license with the same applied driving class, Choose diffrent driving class.',
+      );
+      return;
+    }
 
     /// Check for active application for the same person and license class
     final activeAppResult = await _getActiveApplicationIDForLicenseClassUseCase
@@ -243,9 +241,7 @@ class AddUpdateLocalDrLiApplicationScreenCubit
 
     activeAppResult.fold((failure) {
       hasError = true;
-      _emitFailure(
-        failure.message ?? 'Failed to check available applications.',
-      );
+      _emitFailure(failure.message);
     }, (id) => activeApplicationID = id);
 
     if (hasError) return;
@@ -293,21 +289,18 @@ class AddUpdateLocalDrLiApplicationScreenCubit
       params,
     );
 
-    result.fold(
-      (failure) => _emitFailure(
-        failure.message ?? 'An error occurred while saving the application.',
-      ),
-      (newLocalDrLiAppId) {
-        emit(
-          state.copyWith(
-            saveButtonStatus: const SaveButtonState(
-              saveStatus: RequestStatus.success,
-            ),
-            localDriLiceApplicationId: () => newLocalDrLiAppId,
+    result.fold((failure) => _emitFailure(failure.message), (
+      newLocalDrLiAppId,
+    ) {
+      emit(
+        state.copyWith(
+          saveButtonStatus: const SaveButtonState(
+            saveStatus: RequestStatus.success,
           ),
-        );
-      },
-    );
+          localDriLiceApplicationId: () => newLocalDrLiAppId,
+        ),
+      );
+    });
   }
 
   Future<void> _executeUpdateApplication(
@@ -321,20 +314,15 @@ class AddUpdateLocalDrLiApplicationScreenCubit
 
     final result = await _updateLocalDrivingLicenseClassUseCase.call(params);
 
-    result.fold(
-      (failure) => _emitFailure(
-        failure.message ?? 'An error occurred while updating the application.',
-      ),
-      (_) {
-        emit(
-          state.copyWith(
-            saveButtonStatus: const SaveButtonState(
-              saveStatus: RequestStatus.success,
-            ),
+    result.fold((failure) => _emitFailure(failure.message), (_) {
+      emit(
+        state.copyWith(
+          saveButtonStatus: const SaveButtonState(
+            saveStatus: RequestStatus.success,
           ),
-        );
-      },
-    );
+        ),
+      );
+    });
   }
 
   void _emitFailure(String message) {

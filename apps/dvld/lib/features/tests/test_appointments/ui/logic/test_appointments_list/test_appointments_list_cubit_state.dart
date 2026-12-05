@@ -1,12 +1,17 @@
 part of 'test_appointments_list_cubit.dart';
 
+enum CanPrescheduleTestStatus {
+  initial,
+  loading,
+  success,
+  failure;
 
-enum CanPrescheduleTestStatus { initial, loading, success, failure;
-bool get isInitial => this == CanPrescheduleTestStatus.initial;
+  bool get isInitial => this == CanPrescheduleTestStatus.initial;
   bool get isLoading => this == CanPrescheduleTestStatus.loading;
   bool get isSuccess => this == CanPrescheduleTestStatus.success;
   bool get isFailure => this == CanPrescheduleTestStatus.failure;
- }
+}
+
 final class TestAppointmentsListCubitState extends Equatable {
   const TestAppointmentsListCubitState({
     this.testAppointmentState = RequestStatus.initial,
@@ -36,9 +41,12 @@ final class TestAppointmentsListCubitState extends Equatable {
       testAppointmentState: testAppointmentState ?? this.testAppointmentState,
       testAppointmentItems: testAppointmentItems ?? this.testAppointmentItems,
       testAppointments: testAppointments ?? this.testAppointments,
-      canPrescheduleTestStatus: canPrescheduleTestStatus ?? this.canPrescheduleTestStatus,
+      canPrescheduleTestStatus:
+          canPrescheduleTestStatus ?? this.canPrescheduleTestStatus,
       errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
-      errorMessageCanPrescheduleTest: errorMessageCanPrescheduleTest != null ? errorMessageCanPrescheduleTest() : this.errorMessageCanPrescheduleTest,
+      errorMessageCanPrescheduleTest: errorMessageCanPrescheduleTest != null
+          ? errorMessageCanPrescheduleTest()
+          : this.errorMessageCanPrescheduleTest,
     );
   }
 

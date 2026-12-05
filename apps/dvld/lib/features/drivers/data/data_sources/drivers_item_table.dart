@@ -6,7 +6,7 @@ import 'package:sqflite/sqflite.dart';
 
 /// كلاس إدارة عرض السائقين (Drivers_View).
 /// تم استخدام `abstract final class` من Dart 3 لمنع إنشاء كائن أو وراثته.
- final class DriversView implements AppTable {
+final class DriversView implements AppTable {
   static const String viewName = 'Drivers_View';
 
   static const String colDriverID = 'DriverID';

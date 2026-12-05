@@ -15,6 +15,7 @@ enum AppButtonStyle {
       AppButtonStyle.secondary => theme.colorScheme.secondaryContainer,
     };
   }
+
   Color getForegroundColor(ThemeData theme, bool isDisabled) {
     if (isDisabled) return theme.colorScheme.onSurface.withValues(alpha: 0.38);
     return switch (this) {

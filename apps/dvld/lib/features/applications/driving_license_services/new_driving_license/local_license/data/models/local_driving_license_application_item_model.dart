@@ -30,8 +30,7 @@ class LocalDrivingLicenseApplicationItemModel
     return LocalDrivingLicenseApplicationItemModel(
       localDrLiAppViewId:
           map[LocalDrivingLicenseApplicationViewTable.colId] as int,
-      personId:
-          map[LocalDrivingLicenseApplicationViewTable.colPersonId] as int,
+      personId: map[LocalDrivingLicenseApplicationViewTable.colPersonId] as int,
       className:
           map[LocalDrivingLicenseApplicationViewTable.colClassName] as String,
       nationalNo:
