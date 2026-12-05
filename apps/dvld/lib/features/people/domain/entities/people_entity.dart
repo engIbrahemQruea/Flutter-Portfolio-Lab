@@ -15,7 +15,7 @@ class PeopleEntity extends Equatable {
   final int nationalityCountryId;
   final String? imagePath;
 
-  PeopleEntity({
+  const PeopleEntity({
     this.personId,
     required this.nationalNo,
     required this.firstName,

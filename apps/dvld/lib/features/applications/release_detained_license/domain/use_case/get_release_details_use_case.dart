@@ -54,7 +54,7 @@ class GetReleaseDetailsUseCase {
     );
 
     if (userResult.isLeft()) {
-      return Left(userResult.fold((l) => l as Failure, (r) => throw ''));
+      return Left(userResult.fold((l) => l, (r) => throw ''));
     }
 
     final user = userResult.getOrElse(() => throw '');

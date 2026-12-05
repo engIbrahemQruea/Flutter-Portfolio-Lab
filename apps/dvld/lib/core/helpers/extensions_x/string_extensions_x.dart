@@ -1,4 +1,5 @@
 /// Extensions for [String]
+library;
 
 extension StringExtensionX on String {
   String get capitalize =>

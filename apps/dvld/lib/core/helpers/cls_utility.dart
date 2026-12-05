@@ -15,7 +15,7 @@ class ClsUtility {
       try {
         Directory(folderPath).createSync(recursive: true);
         return true;
-      } on Exception catch (e) {
+      } on Exception {
         return false;
       }
     }
@@ -37,7 +37,7 @@ class ClsUtility {
     try {
       File(sourceFile).copy(destinationFile);
       return destinationFile;
-    } on Exception catch (e) {
+    } on Exception {
       return null;
     }
   }
