@@ -13,7 +13,9 @@ typedef GetLastTestParams = ({
 class GetLastTestByPersonIDAndTestTypeIDAndLicenseClassIDUseCase
     extends BaseUseCase<TestEntity, GetLastTestParams> {
   final TestRepository _testRepository;
-  GetLastTestByPersonIDAndTestTypeIDAndLicenseClassIDUseCase(this._testRepository);
+  GetLastTestByPersonIDAndTestTypeIDAndLicenseClassIDUseCase(
+    this._testRepository,
+  );
   @override
   Future<Either<Failure, TestEntity>> call(GetLastTestParams params) async {
     return await _testRepository

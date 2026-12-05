@@ -14,11 +14,11 @@ final class DetainLicensesEntity extends Equatable {
   final int? releasedByApplicationID;
 
   const DetainLicensesEntity({
-     this.detainLicenseID,
+    this.detainLicenseID,
     required this.licenseID,
     required this.fineFees,
     required this.detainDate,
-     this.isReleased,
+    this.isReleased,
     required this.createdByUserID,
     this.releaseDate,
     this.releasedByUserID,

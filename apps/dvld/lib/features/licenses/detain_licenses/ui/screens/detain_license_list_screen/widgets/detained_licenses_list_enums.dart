@@ -1,6 +1,11 @@
 enum FilterInputType { none, text, booleanDropdown }
 
-enum DetainedRowAction { personDetails, licenseDetails, licenseHistory, release }
+enum DetainedRowAction {
+  personDetails,
+  licenseDetails,
+  licenseHistory,
+  release,
+}
 
 enum DetainedListFilterColumn {
   none('None', null, FilterInputType.none),

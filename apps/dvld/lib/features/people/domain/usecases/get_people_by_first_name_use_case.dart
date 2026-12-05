@@ -4,7 +4,8 @@ import 'package:dvld/core/error/error_handler.dart';
 import 'package:dvld/features/people/domain/entities/people_entity.dart';
 import 'package:dvld/features/people/domain/repos/people_repos.dart';
 
-class GetPeopleByFirstNameUseCase extends BaseUseCase<List<PeopleEntity?>, String> {
+class GetPeopleByFirstNameUseCase
+    extends BaseUseCase<List<PeopleEntity?>, String> {
   final PeopleRepos _repos;
 
   GetPeopleByFirstNameUseCase(this._repos);

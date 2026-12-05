@@ -15,12 +15,10 @@ final class DriverLicensesHistoryControlCubitLoading
 
 final class DriverLicensesHistoryControlCubitEmpty
     extends DriverLicensesHistoryControlCubitState {
-      final String message;
+  final String message;
 
-      const DriverLicensesHistoryControlCubitEmpty({
-        required this.message,
-      });
-    }
+  const DriverLicensesHistoryControlCubitEmpty({required this.message});
+}
 
 final class DriverLicensesHistoryControlCubitLoaded
     extends DriverLicensesHistoryControlCubitState {
@@ -41,7 +39,8 @@ final class DriverLicensesHistoryControlCubitLoaded
   }) {
     return DriverLicensesHistoryControlCubitLoaded(
       localLicenses: localLicenses ?? this.localLicenses,
-      internationalLicenses: internationalLicenses ?? this.internationalLicenses,
+      internationalLicenses:
+          internationalLicenses ?? this.internationalLicenses,
     );
   }
 

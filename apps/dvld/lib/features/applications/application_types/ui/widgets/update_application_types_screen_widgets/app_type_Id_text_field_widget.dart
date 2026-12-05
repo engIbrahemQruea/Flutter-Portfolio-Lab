@@ -24,8 +24,8 @@ class AppTypeIdTextFieldWidget extends StatelessWidget {
         return SizedBox(
           width: 250,
           child: AppTextField(
-         //   initialValue: state.applicationTypeId.toString(),
-         controller: appTypeIdController,
+            //   initialValue: state.applicationTypeId.toString(),
+            controller: appTypeIdController,
             label: 'App Type ID',
             hintText: 'Auto Generated',
             keyboardType: TextInputType.number,

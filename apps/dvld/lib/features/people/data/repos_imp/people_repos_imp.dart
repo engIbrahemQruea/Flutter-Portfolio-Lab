@@ -1,6 +1,6 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'package:dartz/dartz.dart';
-import 'package:dvld/core/error/error_handler.dart' ;
+import 'package:dvld/core/error/error_handler.dart';
 import 'package:dvld/core/error/repository_guard.dart';
 import 'package:dvld/features/people/data/data_sources/local_data_sources/local_data_source.dart';
 import 'package:dvld/features/people/data/models/people_models.dart';
@@ -58,7 +58,7 @@ class PeopleReposImp extends PeopleRepos {
   @override
   Future<Either<Failure, bool>> addPeople({
     required PeopleEntity peopleEntity,
-  }) async{
+  }) async {
     return RepositoryGuard.run(() async {
       final peopleModel = PeopleModels.fromEntity(peopleEntity);
       final newPeopleId = await _dbHelper.addNewPeople(peopleModel);

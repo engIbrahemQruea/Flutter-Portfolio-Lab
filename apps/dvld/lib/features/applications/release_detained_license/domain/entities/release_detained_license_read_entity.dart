@@ -14,7 +14,7 @@ class ReleaseDetainedLicenseReadEntity extends Equatable {
     required this.detainLicensesEntity,
     required this.applicationTypeEntity,
     required this.loginEntity,
-    required this.userEntity
+    required this.userEntity,
   });
 
   double get totalFees =>
@@ -24,14 +24,14 @@ class ReleaseDetainedLicenseReadEntity extends Equatable {
     DetainLicensesEntity? detainLicensesEntity,
     ApplicationTypeEntity? applicationTypeEntity,
     LoginEntity? loginEntity,
-    UserEntity? userEntity
+    UserEntity? userEntity,
   }) {
     return ReleaseDetainedLicenseReadEntity(
       detainLicensesEntity: detainLicensesEntity ?? this.detainLicensesEntity,
       applicationTypeEntity:
           applicationTypeEntity ?? this.applicationTypeEntity,
       loginEntity: loginEntity ?? this.loginEntity,
-      userEntity: userEntity??this.userEntity
+      userEntity: userEntity ?? this.userEntity,
     );
   }
 
@@ -40,6 +40,6 @@ class ReleaseDetainedLicenseReadEntity extends Equatable {
     detainLicensesEntity,
     applicationTypeEntity,
     loginEntity,
-    userEntity
+    userEntity,
   ];
 }

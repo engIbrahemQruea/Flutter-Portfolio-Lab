@@ -1,7 +1,3 @@
-
-
-
-
 import 'package:sqflite/sqflite.dart';
 import 'package:dvld/core/database/app_table.dart';
 
@@ -13,7 +9,7 @@ class PeopleTable implements AppTable {
     await db.execute(PersonTable.createTableQuery);
     await db.execute(PersonTable.seedPeopleQuery);
   }
-  
+
   @override
   Future<void> onUpgrade(Database db, int oldVersion, int newVersion) {
     // TODO: implement onUpgrade

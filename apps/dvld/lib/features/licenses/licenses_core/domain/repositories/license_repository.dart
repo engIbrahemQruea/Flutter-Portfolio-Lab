@@ -18,7 +18,9 @@ abstract class LicenseRepository {
     required int licenseClassId,
   });
 
-  Future<Either<Failure, int?>> fetchLicenseIdByLocalAppId({ required int localDLAppId});
+  Future<Either<Failure, int?>> fetchLicenseIdByLocalAppId({
+    required int localDLAppId,
+  });
   Future<Either<Failure, bool>> deactivateLicense({required int licenseId});
   Future<Either<Failure, int>> addNewLicense({
     required LicenseEntity licenseEntity,

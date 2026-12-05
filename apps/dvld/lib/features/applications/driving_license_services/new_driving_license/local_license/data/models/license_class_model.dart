@@ -59,7 +59,7 @@ class LicenseClassModel extends DataMapper<LicenseClassEntity> {
     double? classFees,
   }) {
     return LicenseClassModel(
-      licenseClassId: id ?? this.licenseClassId,
+      licenseClassId: id ?? licenseClassId,
       className: className ?? this.className,
       classDescription: classDescription ?? this.classDescription,
       minimumAllowedAge: minimumAllowedAge ?? this.minimumAllowedAge,

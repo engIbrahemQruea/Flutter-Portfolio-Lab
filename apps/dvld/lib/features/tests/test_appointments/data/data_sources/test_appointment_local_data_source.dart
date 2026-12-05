@@ -39,6 +39,6 @@ abstract class TestAppointmentLocalDataSource {
   });
 
   Future<int> createScheduleAndRetakeApplicationTestAppointment({
-    required CreateScheduleAndRetakeTestApplicationParams createdTestAppParams
+    required CreateScheduleAndRetakeTestApplicationParams createdTestAppParams,
   });
 }

@@ -34,14 +34,12 @@ final class ScheduleTestInfoEntity extends Equatable {
     required this.constraint,
   });
 
-  
   double get totalFees => testFees + retakeFees;
 
   bool get canSchedule => constraint is NoConstraintViolated;
 
   int get currentUserId => loginEntity?.userId ?? 0;
 
-  
   ScheduleTestInfoEntity copyWith({
     TestAppointmentEntity? testAppointment,
     TestTypeEntity? testType,

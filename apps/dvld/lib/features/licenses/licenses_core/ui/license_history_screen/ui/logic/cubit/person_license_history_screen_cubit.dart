@@ -9,7 +9,7 @@ class PersonLicenseHistoryScreenCubit
     : super(PersonLicenseHistoryScreenCubitInitial());
 
   void onPersonSelected(int personId) {
-    if (personId <= 0 || personId == null) {
+    if (personId <= 0) {
       emit(PersonNoSelectedLicenseHistoryScreenCubit());
       return;
     }

@@ -3,8 +3,8 @@ import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/features/tests/test_types/ui/logic/update_test_types_screen_cubit/update_test_types_screen_cubit.dart';
 import 'package:dvld/features/tests/test_types/ui/widgets/index_test_types_widgets.dart';
 import 'package:dvld/features/tests/test_types/ui/widgets/update_test_types_screen/helper/update_test_types_screen_controllers.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 class UpdateTestTypesScreen extends StatefulWidget {
   const UpdateTestTypesScreen({super.key});
@@ -33,8 +33,8 @@ class _UpdateTestTypesScreenState extends State<UpdateTestTypesScreen> {
     _controllers.testTypeTitleController.text = state.testTypeTitle.value;
     _controllers.testTypeDescriptionController.text =
         state.testTypeDescription.value;
-    _controllers.testTypeFeeController.text =
-        state.testTypeFee.value?.toString() ?? '';
+    _controllers.testTypeFeeController.text = state.testTypeFee.value
+        .toString();
   }
 
   void _onLoadStateChanged(

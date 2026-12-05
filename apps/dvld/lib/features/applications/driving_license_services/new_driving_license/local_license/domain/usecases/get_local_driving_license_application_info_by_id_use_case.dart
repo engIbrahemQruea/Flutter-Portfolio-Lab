@@ -47,18 +47,16 @@ class GetLocalDrivingLicenseApplicationInfoByIdUseCase
             userID: applicationEntity.createdByUserId,
           );
 
-          return await resultUser.fold(
-            (failure) async => Left(failure ),
+          return await resultUser.fold((failure) async => Left(failure), (
+            userEntity,
+          ) async {
+            final updatedLocalDrLiAppEntity = localDrLiAppEntity.copyWith(
+              applicationEntity: applicationEntity,
+              userEntity: userEntity,
+            );
 
-            (userEntity) async {
-              final updatedLocalDrLiAppEntity = localDrLiAppEntity.copyWith(
-                applicationEntity: applicationEntity,
-                userEntity: userEntity,
-              );
-
-              return Right(updatedLocalDrLiAppEntity);
-            },
-          );
+            return Right(updatedLocalDrLiAppEntity);
+          });
         });
       },
     );

@@ -3,8 +3,8 @@ import 'package:dvld/core/helpers/spacing.dart';
 import 'package:dvld/features/applications/applications_core/ui/widgets/application_basic_info/application_basic_info.dart';
 import 'package:dvld/features/applications/driving_license_services/new_driving_license/local_license/ui/widgets/driving_license_application_info/logic/driving_license_application_info_cubit/driving_license_application_info_cubit.dart';
 import 'package:dvld/features/applications/driving_license_services/new_driving_license/local_license/ui/widgets/driving_license_application_info/widgets/local_application_info_section.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 class DrivingLicenseApplicationInfo extends StatelessWidget {
   const DrivingLicenseApplicationInfo({super.key});
@@ -49,7 +49,7 @@ class DrivingLicenseApplicationInfo extends StatelessWidget {
 
         if (status.isSuccess) {
           final details = state.localDrLiApplicationDetailsReadEntity;
-          if (details == null || details.localApplicationEntity == null) {
+          if (details == null) {
             AppDialogs.showFailure(
               context: context,
               title: 'Error',

@@ -37,9 +37,7 @@ class _InternationalLicenseListFilterBarState
   }
 
   @override
-  void didUpdateWidget(
-    covariant InternationalLicenseListFilterBar oldWidget,
-  ) {
+  void didUpdateWidget(covariant InternationalLicenseListFilterBar oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.textValue != widget.textValue &&
         _searchController.text != widget.textValue) {
@@ -60,9 +58,9 @@ class _InternationalLicenseListFilterBarState
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final fieldStyle = AppTextStyles.bodyMedium(context);
-    final hintStyle = AppTextStyles.bodySmall(context).copyWith(
-      color: colorScheme.onSurfaceVariant,
-    );
+    final hintStyle = AppTextStyles.bodySmall(
+      context,
+    ).copyWith(color: colorScheme.onSurfaceVariant);
 
     final dropdownDecoration = BoxDecoration(
       color: colorScheme.surfaceContainerLow,

@@ -31,120 +31,118 @@ class ReleaseDetainedLicenseDataSource {
   Future<int> releaseDetainLicense({
     required ReleaseDetainedLicenseParam param,
   }) {
-    return _guard(
-      () async {
-        final db = await _appDatabase.database;
+    return _guard(() async {
+      final db = await _appDatabase.database;
 
-        return db.transaction<int>((txn) async {
-          // 1. Load the detain record.
-          final detainLicenseRows = await txn.query(
-            DetainedLicensesTable.tableName,
-            where: '${DetainedLicensesTable.colDetainID} = ?',
-            whereArgs: [param.detainId],
-            limit: 1,
+      return db.transaction<int>((txn) async {
+        // 1. Load the detain record.
+        final detainLicenseRows = await txn.query(
+          DetainedLicensesTable.tableName,
+          where: '${DetainedLicensesTable.colDetainID} = ?',
+          whereArgs: [param.detainId],
+          limit: 1,
+        );
+
+        final detainRow = detainLicenseRows.firstOrNull;
+        if (detainRow == null) {
+          throw const RecordNotFoundException('Detain record not found.');
+        }
+
+        final detainLicense = DetainedLicensesModel.fromMap(detainRow);
+
+        if (detainLicense.isReleased == 1) {
+          throw const DatabaseQueryException(
+            'This license has already been released.',
           );
+        }
 
-          final detainRow = detainLicenseRows.firstOrNull;
-          if (detainRow == null) {
-            throw const RecordNotFoundException('Detain record not found.');
-          }
+        // 2. Load the license.
+        final licenseRows = await txn.query(
+          LicenseTable.tableName,
+          where: '${LicenseTable.colId} = ?',
+          whereArgs: [detainLicense.licenseID],
+          limit: 1,
+        );
 
-          final detainLicense = DetainedLicensesModel.fromMap(detainRow);
+        final licenseRow = licenseRows.firstOrNull;
+        if (licenseRow == null) {
+          throw const RecordNotFoundException('License not found.');
+        }
 
-          if (detainLicense.isReleased == 1) {
-            throw const DatabaseQueryException(
-              'This license has already been released.',
-            );
-          }
+        final licenseModel = LicenseModel.fromMap(licenseRow);
 
-          // 2. Load the license.
-          final licenseRows = await txn.query(
-            LicenseTable.tableName,
-            where: '${LicenseTable.colId} = ?',
-            whereArgs: [detainLicense.licenseID],
-            limit: 1,
+        // 3. Load the driver.
+        final driverRows = await txn.query(
+          DriversTable.tableName,
+          where: '${DriversTable.colDriverID} = ?',
+          whereArgs: [licenseModel.driverId],
+          limit: 1,
+        );
+
+        final driverRow = driverRows.firstOrNull;
+        if (driverRow == null) {
+          throw const RecordNotFoundException('Driver not found.');
+        }
+
+        final personId = driverRow[DriversTable.colPersonID];
+        if (personId is! int || personId <= 0) {
+          throw const DatabaseQueryException(
+            'The driver does not have a valid person ID.',
           );
+        }
 
-          final licenseRow = licenseRows.firstOrNull;
-          if (licenseRow == null) {
-            throw const RecordNotFoundException('License not found.');
-          }
+        // 4. Create the release application.
+        final now = DateTime.now();
 
-          final licenseModel = LicenseModel.fromMap(licenseRow);
+        final applicationModel = ApplicationModel(
+          applicantPersonId: personId,
+          applicationDate: now,
+          applicationTypeId:
+              EnumApplicationTypes.releaseDetainedLocalDrivingLicense.value,
+          applicationStatus: ApplicationStatus.completed,
+          lastStatusDate: now,
+          paidFees: param.applicationTypeFees,
+          createdByUserId: param.releaseByUserId,
+        );
 
-          // 3. Load the driver.
-          final driverRows = await txn.query(
-            DriversTable.tableName,
-            where: '${DriversTable.colDriverID} = ?',
-            whereArgs: [licenseModel.driverId],
-            limit: 1,
+        final applicationId = await txn.insert(
+          ApplicationTable.tableName,
+          applicationModel.toMap(),
+        );
+
+        if (applicationId <= 0) {
+          throw const DatabaseQueryException(
+            'Failed to create the release application.',
           );
+        }
 
-          final driverRow = driverRows.firstOrNull;
-          if (driverRow == null) {
-            throw const RecordNotFoundException('Driver not found.');
-          }
+        // 5. Mark the detain record as released.
+        final updateValues = {
+          DetainedLicensesTable.colIsReleased: 1,
+          DetainedLicensesTable.colReleaseDate: now.toIso8601String(),
+          DetainedLicensesTable.colReleasedByUserID: param.releaseByUserId,
+          DetainedLicensesTable.colReleaseApplicationID: applicationId,
+        };
 
-          final personId = driverRow[DriversTable.colPersonID];
-          if (personId is! int || personId <= 0) {
-            throw const DatabaseQueryException(
-              'The driver does not have a valid person ID.',
-            );
-          }
-
-          // 4. Create the release application.
-          final now = DateTime.now();
-
-          final applicationModel = ApplicationModel(
-            applicantPersonId: personId,
-            applicationDate: now,
-            applicationTypeId:
-                EnumApplicationTypes.releaseDetainedLocalDrivingLicense.value,
-            applicationStatus: ApplicationStatus.completed,
-            lastStatusDate: now,
-            paidFees: param.applicationTypeFees,
-            createdByUserId: param.releaseByUserId,
-          );
-
-          final applicationId = await txn.insert(
-            ApplicationTable.tableName,
-            applicationModel.toMap(),
-          );
-
-          if (applicationId <= 0) {
-            throw const DatabaseQueryException(
-              'Failed to create the release application.',
-            );
-          }
-
-          // 5. Mark the detain record as released.
-          final updateValues = {
-            DetainedLicensesTable.colIsReleased: 1,
-            DetainedLicensesTable.colReleaseDate: now.toIso8601String(),
-            DetainedLicensesTable.colReleasedByUserID: param.releaseByUserId,
-            DetainedLicensesTable.colReleaseApplicationID: applicationId,
-          };
-
-          final rowsAffected = await txn.update(
-            DetainedLicensesTable.tableName,
-            updateValues,
-            where: '''
+        final rowsAffected = await txn.update(
+          DetainedLicensesTable.tableName,
+          updateValues,
+          where:
+              '''
               ${DetainedLicensesTable.colDetainID} = ?
               AND ${DetainedLicensesTable.colIsReleased} = 0
             ''',
-            whereArgs: [detainLicense.detainLicenseID],
+          whereArgs: [detainLicense.detainLicenseID],
+        );
+
+        if (rowsAffected <= 0) {
+          throw const DatabaseQueryException(
+            'Failed to update detain license.',
           );
+        }
 
-          if (rowsAffected <= 0) {
-            throw const DatabaseQueryException(
-              'Failed to update detain license.',
-            );
-          }
-
-          return applicationId;
-        });
-      },
-      fallbackMessage: 'Failed to release the detained license.',
-    );
+        return applicationId;
+      });
+    }, fallbackMessage: 'Failed to release the detained license.');
   }
 }

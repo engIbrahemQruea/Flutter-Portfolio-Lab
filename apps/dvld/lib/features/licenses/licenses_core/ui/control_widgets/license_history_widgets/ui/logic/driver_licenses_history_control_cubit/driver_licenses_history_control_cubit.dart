@@ -43,7 +43,7 @@ class DriverLicensesHistoryControlCubit
         }
       },
       (driverInfo) {
-        resolvedDriverId = driverInfo?.driverID;
+        resolvedDriverId = driverInfo.driverID;
       },
     );
 

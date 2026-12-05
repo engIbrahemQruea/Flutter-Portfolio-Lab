@@ -6,8 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class DatePackerFromField extends StatelessWidget {
-  const DatePackerFromField({Key? key, required this.controllers})
-    : super(key: key);
+  const DatePackerFromField({super.key, required this.controllers});
 
   final AddUpdatePeopleFormControllers controllers;
 
@@ -58,8 +57,6 @@ class DatePackerFromField extends StatelessWidget {
     );
   }
 }
-
-
 
 // class DatePackerFromField extends StatelessWidget {
 //   const DatePackerFromField({

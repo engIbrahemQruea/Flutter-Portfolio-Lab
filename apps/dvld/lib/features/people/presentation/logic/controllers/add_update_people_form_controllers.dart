@@ -17,7 +17,10 @@ class AddUpdatePeopleFormControllers {
   final imagePathController = TextEditingController();
   final addressController = TextEditingController();
 
-  void updateControllersFromModel({required PeopleEntity people,required String countryName}) {
+  void updateControllersFromModel({
+    required PeopleEntity people,
+    required String countryName,
+  }) {
     personIDController.text = people.personId.toString();
     nationalNoController.text = people.nationalNo;
     firstNameController.text = people.firstName;

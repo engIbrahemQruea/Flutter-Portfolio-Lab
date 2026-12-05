@@ -18,18 +18,15 @@ class DetainedTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final metaStyle = AppTextStyles.bodySmall(context).copyWith(
-      color: colorScheme.onSurfaceVariant,
-    );
+    final metaStyle = AppTextStyles.bodySmall(
+      context,
+    ).copyWith(color: colorScheme.onSurfaceVariant);
 
     return ListView.separated(
       padding: const EdgeInsets.symmetric(vertical: 6),
       itemCount: entries.length,
-      separatorBuilder: (_, _) => Divider(
-        height: 1,
-        thickness: 0.8,
-        color: colorScheme.outlineVariant,
-      ),
+      separatorBuilder: (_, _) =>
+          Divider(height: 1, thickness: 0.8, color: colorScheme.outlineVariant),
       itemBuilder: (context, index) {
         final entry = entries[index];
         final canRelease = !entry.isReleased;
@@ -47,9 +44,9 @@ class DetainedTable extends StatelessWidget {
             entry.fullName,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.titleSmall(context).copyWith(
-              fontWeight: FontWeight.w600,
-            ),
+            style: AppTextStyles.titleSmall(
+              context,
+            ).copyWith(fontWeight: FontWeight.w600),
           ),
           subtitle: Padding(
             padding: const EdgeInsets.only(top: 6),
@@ -66,10 +63,7 @@ class DetainedTable extends StatelessWidget {
                       color: colorScheme.onSurfaceVariant,
                     ),
                     const SizedBox(width: 4),
-                    Text(
-                      'National No: ${entry.nationalNo}',
-                      style: metaStyle,
-                    ),
+                    Text('National No: ${entry.nationalNo}', style: metaStyle),
                   ],
                 ),
                 Text(
@@ -214,10 +208,9 @@ class ReleaseBadge extends StatelessWidget {
       ),
       child: Text(
         badgeText,
-        style: AppTextStyles.labelSmall(context).copyWith(
-          color: statusColor,
-          fontWeight: FontWeight.w700,
-        ),
+        style: AppTextStyles.labelSmall(
+          context,
+        ).copyWith(color: statusColor, fontWeight: FontWeight.w700),
       ),
     );
   }

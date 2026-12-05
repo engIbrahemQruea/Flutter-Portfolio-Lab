@@ -53,14 +53,8 @@ class PeopleDataSource extends DataGridSource {
           columnName: 'date_of_birth',
           value: person.dateOfBirth ?? '---',
         ),
-        DataGridCell<String>(
-          columnName: 'email',
-          value: person.email ?? '---',
-        ),
-        DataGridCell<String>(
-          columnName: 'phone',
-          value: person.phone ?? '---',
-        ),
+        DataGridCell<String>(columnName: 'email', value: person.email ?? '---'),
+        DataGridCell<String>(columnName: 'phone', value: person.phone ?? '---'),
       ],
     );
   }
@@ -95,9 +89,9 @@ class PeopleDataSource extends DataGridSource {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: isIdColumn
-                ? AppTextStyles.bodyMedium(_context).copyWith(
-                    fontWeight: FontWeight.w600,
-                  )
+                ? AppTextStyles.bodyMedium(
+                    _context,
+                  ).copyWith(fontWeight: FontWeight.w600)
                 : AppTextStyles.bodyRegular(_context),
           ),
         );

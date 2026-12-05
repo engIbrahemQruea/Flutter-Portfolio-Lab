@@ -17,7 +17,7 @@ class ShowInternationalLicenseInfoCubit
   Future<void> getInternationalLicenseDetailsByInternationalId({
     required int internationalLicenseId,
   }) async {
-    if (internationalLicenseId == null || internationalLicenseId == 0) {
+    if (internationalLicenseId == 0) {
       emit(
         ShowInternationalLicenseInfoCubitFailure(
           message: 'international License ID is null ',

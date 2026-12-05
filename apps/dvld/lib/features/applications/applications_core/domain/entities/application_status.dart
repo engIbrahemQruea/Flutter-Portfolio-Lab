@@ -11,8 +11,7 @@ enum ApplicationStatus {
       1 => ApplicationStatus.newApp,
       2 => ApplicationStatus.cancelled,
       3 => ApplicationStatus.completed,
-      _ => ApplicationStatus.newApp, 
+      _ => ApplicationStatus.newApp,
     };
   }
 }
-

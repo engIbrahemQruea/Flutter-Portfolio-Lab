@@ -12,5 +12,9 @@ class ApplicationTypeEntity extends Equatable {
   final double applicationTypeFees;
 
   @override
-  List<Object?> get props => [applicationTypeId, applicationTypeTitle, applicationTypeFees];
+  List<Object?> get props => [
+    applicationTypeId,
+    applicationTypeTitle,
+    applicationTypeFees,
+  ];
 }

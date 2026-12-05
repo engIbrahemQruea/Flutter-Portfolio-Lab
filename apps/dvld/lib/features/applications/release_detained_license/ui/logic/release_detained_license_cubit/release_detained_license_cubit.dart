@@ -22,7 +22,7 @@ class ReleaseDetainedLicenseCubit
   final ReleaseDetainedLicenseUseCase _releaseDetainedLicenseUseCase;
 
   Future<void> getReleaseDetails(int licenseId) async {
-    if (licenseId == 0 || licenseId == null) {
+    if (licenseId == 0) {
       return;
     }
 
@@ -70,11 +70,7 @@ class ReleaseDetainedLicenseCubit
       return;
     }
 
-    emit(
-      ReleaseDetainedLicenseCubitProcessing(
-        releaseDetLiPrevState: state,
-      ),
-    );
+    emit(ReleaseDetainedLicenseCubitProcessing(releaseDetLiPrevState: state));
     final param = (
       detainId:
           state.releaseDetLiReadEntity!.detainLicensesEntity.detainLicenseID!,

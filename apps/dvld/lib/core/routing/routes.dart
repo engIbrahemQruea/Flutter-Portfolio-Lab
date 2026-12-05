@@ -15,8 +15,8 @@ abstract class DRoutes {
   static const String showLocalDrLiApplicationsInfoScreen =
       '$applications/showLocalDrLiApplicationsInfoScreen';
 
-/// Features Manage Applications / International License
-        static const String newInternationalLicenseScreen =
+  /// Features Manage Applications / International License
+  static const String newInternationalLicenseScreen =
       '$applications/newInternationalLicenseScreen';
 
   static const String internationalLicenseListScreen =
@@ -35,7 +35,6 @@ abstract class DRoutes {
 
   static const String listLocalDrLiApplicationsScreen =
       '$applications/listLocalDrLiApplicationsScreen';
-
 
   static const String issueFirstLicenseScreen =
       '$applications/issueFirstLicenseScreen';

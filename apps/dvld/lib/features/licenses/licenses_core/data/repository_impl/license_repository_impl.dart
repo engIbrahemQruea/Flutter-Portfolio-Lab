@@ -23,9 +23,7 @@ class LicenseRepositoryImpl implements LicenseRepository {
   }
 
   @override
-  Future<Either<Failure, bool>> deactivateLicense({
-    required int licenseId,
-  }) {
+  Future<Either<Failure, bool>> deactivateLicense({required int licenseId}) {
     return RepositoryGuard.run(() async {
       return _localDataSource.deactivateLicense(licenseId: licenseId);
     });

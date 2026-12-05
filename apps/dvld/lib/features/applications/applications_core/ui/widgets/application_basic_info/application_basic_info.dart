@@ -47,7 +47,7 @@ class ApplicationBasicInfo extends StatelessWidget {
     final String statusDateText =
         application?.lastStatusDate.toFormattedDate ?? _missingDate;
     final String createdByText = createdByUser?.userName ?? _missingText;
-    final String feesText = application?.paidFees?.toString() ?? _missingText;
+    final String feesText = application?.paidFees.toString() ?? _missingText;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

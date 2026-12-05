@@ -21,9 +21,7 @@ final class GetAllPeopleFailure extends GetAllPeopleState {
 
 final class DeletePeopleLoading extends GetAllPeopleState {}
 
-final class DeletePeopleSuccess extends GetAllPeopleState {
-  
-}
+final class DeletePeopleSuccess extends GetAllPeopleState {}
 
 final class DeletePeopleFailure extends GetAllPeopleState {
   final String errMessage;

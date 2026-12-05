@@ -30,6 +30,6 @@ final class LocalDrivingLicenseApplicationListItemEntity extends Equatable {
     applicationDate,
     passedTestCount,
     status,
-    personId
+    personId,
   ];
 }

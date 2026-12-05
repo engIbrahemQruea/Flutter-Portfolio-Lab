@@ -78,7 +78,7 @@ final class ReplaceLicenseCubitSuccess extends ReplaceLicenseCubitState {
 
   const ReplaceLicenseCubitSuccess({
     required this.replaceLicenseResult,
-required this.replaceLicensePrevious,
+    required this.replaceLicensePrevious,
     this.filterWidgetEnable = false,
   });
 }

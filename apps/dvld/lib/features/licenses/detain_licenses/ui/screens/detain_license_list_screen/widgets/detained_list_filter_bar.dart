@@ -56,9 +56,9 @@ class _DetainedListFilterBarState extends State<DetainedListFilterBar> {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final fieldStyle = AppTextStyles.bodyMedium(context);
-    final hintStyle = AppTextStyles.bodySmall(context).copyWith(
-      color: colorScheme.onSurfaceVariant,
-    );
+    final hintStyle = AppTextStyles.bodySmall(
+      context,
+    ).copyWith(color: colorScheme.onSurfaceVariant);
 
     final dropdownDecoration = BoxDecoration(
       color: colorScheme.surfaceContainerLow,

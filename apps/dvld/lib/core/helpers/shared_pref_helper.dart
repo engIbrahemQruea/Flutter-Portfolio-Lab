@@ -33,11 +33,11 @@ class SharedPrefHelper {
     return _sharedPreferences.getBool(key) ?? defaultValue;
   }
 
-/// Gets an object from SharedPreferences with given [key].
+  /// Gets an object from SharedPreferences with given [key].
   Map<String, dynamic>? getObject(String key) {
     debugPrint('SharedPrefHelper : getObject with key : $key');
     final jsonString = _sharedPreferences.getString(key);
-    
+
     if (jsonString != null && jsonString.isNotEmpty) {
       return jsonDecode(jsonString) as Map<String, dynamic>;
     }

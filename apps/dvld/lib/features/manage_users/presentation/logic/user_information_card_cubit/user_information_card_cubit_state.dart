@@ -25,7 +25,7 @@ final class UserInformationCardCubitState extends Equatable {
     return UserInformationCardCubitState(
       userInformationCardStatus: showDetailsUserScreenStatus != null
           ? showDetailsUserScreenStatus()
-          : this.userInformationCardStatus,
+          : userInformationCardStatus,
       userEntity: userEntity != null ? userEntity() : this.userEntity,
       peopleEntity: peopleEntity != null ? peopleEntity() : this.peopleEntity,
       countryName: countryName != null ? countryName() : this.countryName,

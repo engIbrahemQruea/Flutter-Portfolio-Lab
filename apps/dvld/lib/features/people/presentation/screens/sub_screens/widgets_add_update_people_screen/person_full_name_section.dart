@@ -55,8 +55,9 @@ class PersonFullNameSection extends StatelessWidget {
                 maxLength: 30,
                 isValid: state.secondName.isValid,
                 validator: (p0) {
-                  if (state.secondName.value.isEmpty)
+                  if (state.secondName.value.isEmpty) {
                     return 'required Second Name';
+                  }
                   return state.secondName.error;
                 },
                 onChanged: (p0) =>

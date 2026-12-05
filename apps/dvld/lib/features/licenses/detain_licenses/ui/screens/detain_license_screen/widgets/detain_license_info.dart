@@ -69,9 +69,9 @@ class _DetainInfoState extends State<DetainLicenseInfo> {
 
         final int? licenseId = loadedState?.licenseID;
         final DateTime? detainDate =
-            loadedState?.detainNoLicenseCubit?.detainDate;
+            loadedState?.detainNoLicenseCubit.detainDate;
         final String? createdByUser =
-            loadedState?.detainNoLicenseCubit?.loginEntity.userName;
+            loadedState?.detainNoLicenseCubit.loginEntity.userName;
 
         final bool isFormEnabled = canDetain && !isProcessing && !isSuccess;
 

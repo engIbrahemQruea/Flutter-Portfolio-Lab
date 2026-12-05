@@ -32,78 +32,80 @@ class ReleaseDetainedLicenseScreen extends StatelessWidget {
         centerTitle: true,
       ),
       body: SafeArea(
-        child: BlocConsumer<
-          ReleaseDetainedLicenseCubit,
-          ReleaseDetainedLicenseCubitState
-        >(
-          listenWhen: (previous, current) => previous != current,
-          buildWhen: (previous, current) =>
-              previous != current && _shouldRebuild(current),
-          listener: (context, state) {
-            switch (state) {
-              case ReleaseDetainedLicenseCubitLoading():
-                AppDialogs.showLoading(context: context);
-              case ReleaseDetainedLicenseCubitLoaded(:final errorMessage):
-                AppDialogs.dismiss(context);
-                if (errorMessage != null && errorMessage.isNotEmpty) {
-                  AppDialogs.showWarning(
-                    context: context,
-                    title: 'Warning',
-                    buttonText: 'OK',
-                    message: errorMessage,
-                  );
+        child:
+            BlocConsumer<
+              ReleaseDetainedLicenseCubit,
+              ReleaseDetainedLicenseCubitState
+            >(
+              listenWhen: (previous, current) => previous != current,
+              buildWhen: (previous, current) =>
+                  previous != current && _shouldRebuild(current),
+              listener: (context, state) {
+                switch (state) {
+                  case ReleaseDetainedLicenseCubitLoading():
+                    AppDialogs.showLoading(context: context);
+                  case ReleaseDetainedLicenseCubitLoaded(:final errorMessage):
+                    AppDialogs.dismiss(context);
+                    if (errorMessage != null && errorMessage.isNotEmpty) {
+                      AppDialogs.showWarning(
+                        context: context,
+                        title: 'Warning',
+                        buttonText: 'OK',
+                        message: errorMessage,
+                      );
+                    }
+                  case ReleaseDetainedLicenseCubitFailure(:final message):
+                    AppDialogs.dismiss(context);
+                    AppDialogs.showFailure(
+                      context: context,
+                      title: 'Error',
+                      buttonText: 'OK',
+                      message: message,
+                    );
+                  case ReleaseDetainedLicenseCubitSuccess():
+                    AppDialogs.dismiss(context);
+                    AppDialogs.showSuccess(
+                      context: context,
+                      title: 'Success',
+                      buttonText: 'OK',
+                      message: 'License released successfully',
+                    );
+                  default:
+                    break;
                 }
-              case ReleaseDetainedLicenseCubitFailure(:final message):
-                AppDialogs.dismiss(context);
-                AppDialogs.showFailure(
-                  context: context,
-                  title: 'Error',
-                  buttonText: 'OK',
-                  message: message,
-                );
-              case ReleaseDetainedLicenseCubitSuccess():
-                AppDialogs.dismiss(context);
-                AppDialogs.showSuccess(
-                  context: context,
-                  title: 'Success',
-                  buttonText: 'OK',
-                  message: 'License released successfully',
-                );
-              default:
-                break;
-            }
-          },
-          builder: (context, state) {
-            final bool isSuccess = state is ReleaseDetainedLicenseCubitSuccess;
-            final bool isProcessing =
-                state is ReleaseDetainedLicenseCubitProcessing;
-            final bool isFilterEnabled =
-                !isSuccess && !isProcessing && licenseId == null;
+              },
+              builder: (context, state) {
+                final bool isSuccess =
+                    state is ReleaseDetainedLicenseCubitSuccess;
+                final bool isProcessing =
+                    state is ReleaseDetainedLicenseCubitProcessing;
+                final bool isFilterEnabled =
+                    !isSuccess && !isProcessing && licenseId == null;
 
-            return PopScope(
-              canPop: !isProcessing,
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 12,
-                  children: [
-                    DriverLicenseInfoWithFilterSelector(
-                      filterEnabled: isFilterEnabled,
-                      onLicenseSelected: (value) {
-                        releaseCubit.getReleaseDetails(value);
-                      },
+                return PopScope(
+                  canPop: !isProcessing,
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
                     ),
-                    const ReleaseDetainedLicenseInfo(),
-                  ],
-                ),
-              ),
-            );
-          },
-        ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 12,
+                      children: [
+                        DriverLicenseInfoWithFilterSelector(
+                          filterEnabled: isFilterEnabled,
+                          onLicenseSelected: (value) {
+                            releaseCubit.getReleaseDetails(value);
+                          },
+                        ),
+                        const ReleaseDetainedLicenseInfo(),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
       ),
     );
   }

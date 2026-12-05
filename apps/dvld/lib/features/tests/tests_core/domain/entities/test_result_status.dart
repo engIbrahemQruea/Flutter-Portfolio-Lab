@@ -1,4 +1,3 @@
-
 enum TestResult {
   fail(0, 'راسب', 'Fail'),
   pass(1, 'ناجح', 'Pass');

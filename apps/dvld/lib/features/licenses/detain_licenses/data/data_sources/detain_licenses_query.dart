@@ -1,7 +1,8 @@
 import 'package:dvld/features/licenses/detain_licenses/data/data_sources/detain_licenses_table.dart';
 
 class DetainLicensesQuery {
-  static const String isLicenseDetainedQuery = '''
+  static const String isLicenseDetainedQuery =
+      '''
     SELECT 1 AS IsDetained
     FROM ${DetainedLicensesTable.tableName}
     WHERE ${DetainedLicensesTable.colLicenseID} = ? 

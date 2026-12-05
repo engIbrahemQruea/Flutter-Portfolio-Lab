@@ -4,8 +4,7 @@ import 'package:dvld/core/error/error_handler.dart';
 import 'package:dvld/features/manage_users/domain/entities/user_entity.dart';
 import 'package:dvld/features/manage_users/domain/repositories/user_repository.dart';
 
-
-class GetUserInfoByUserNameUseCase extends BaseUseCase<UserEntity?,String> {
+class GetUserInfoByUserNameUseCase extends BaseUseCase<UserEntity?, String> {
   final UserRepository _userRepository;
   GetUserInfoByUserNameUseCase(this._userRepository);
   @override

@@ -5,5 +5,5 @@ typedef CreateScheduleAndRetakeTestApplicationParams = ({
   double paidFees,
   double testFees,
   int currentUserId,
-  DateTime selectedDate
+  DateTime selectedDate,
 });

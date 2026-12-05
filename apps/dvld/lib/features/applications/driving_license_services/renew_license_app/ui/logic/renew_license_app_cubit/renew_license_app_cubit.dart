@@ -1,5 +1,4 @@
 import 'package:dvld/core/helpers/extensions_x/extensions_x.dart';
-import 'package:dvld/features/applications/application_types/application_types_helper/enum_application_types.dart';
 import 'package:dvld/features/applications/driving_license_services/renew_license_app/domain/entities/params/type_def.dart';
 import 'package:dvld/features/applications/driving_license_services/renew_license_app/domain/entities/renew_license_entity.dart';
 import 'package:dvld/features/applications/driving_license_services/renew_license_app/domain/use_case/init_renew_license_app_use_case.dart';

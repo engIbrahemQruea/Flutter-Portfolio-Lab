@@ -83,7 +83,7 @@ class ScheduleTestInfo extends StatelessWidget {
         ),
         InfoItem(
           label: 'Trial',
-          value: currentInfo?.trialNumber?.toString() ?? 'N/A',
+          value: currentInfo?.trialNumber.toString() ?? 'N/A',
         ),
         Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
@@ -121,7 +121,7 @@ class ScheduleTestInfo extends StatelessWidget {
         ),
         InfoItem(
           label: 'Fees',
-          value: currentInfo?.testFees?.toStringAsFixed(2) ?? 'N/A',
+          value: currentInfo?.testFees.toStringAsFixed(2) ?? 'N/A',
         ),
       ],
     );

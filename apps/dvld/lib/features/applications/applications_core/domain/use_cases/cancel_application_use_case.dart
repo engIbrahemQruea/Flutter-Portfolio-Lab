@@ -5,7 +5,7 @@ import 'package:dvld/features/applications/applications_core/domain/repositories
 import 'package:dvld/features/applications/applications_core/domain/entities/application_status.dart';
 
 class CancelApplicationUseCase extends BaseUseCase<bool, int> {
-  CancelApplicationUseCase( this._applicationsRepository);
+  CancelApplicationUseCase(this._applicationsRepository);
 
   final ApplicationsRepository _applicationsRepository;
 

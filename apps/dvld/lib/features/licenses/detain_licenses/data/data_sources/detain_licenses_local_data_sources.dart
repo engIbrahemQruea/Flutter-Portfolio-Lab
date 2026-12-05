@@ -27,148 +27,125 @@ class DetainLicensesLocalDataSource {
   Future<int> addNewDetainLicense({
     required DetainedLicensesModel detainLicensesModel,
   }) {
-    return _guard(
-      () async {
-        final db = await _appDatabase.database;
-        return db.insert(
-          DetainedLicensesTable.tableName,
-          detainLicensesModel.toMap(),
-        );
-      },
-      fallbackMessage: 'Failed to add new detain license.',
-    );
+    return _guard(() async {
+      final db = await _appDatabase.database;
+      return db.insert(
+        DetainedLicensesTable.tableName,
+        detainLicensesModel.toMap(),
+      );
+    }, fallbackMessage: 'Failed to add new detain license.');
   }
 
   Future<bool> updateDetainLicense({
     required DetainedLicensesModel detainLicensesModel,
   }) {
-    return _guard(
-      () async {
-        final id = detainLicensesModel.detainLicenseID;
-        if (id == null) {
-          throw const DatabaseQueryException(
-            'Cannot update detain license without detainLicenseID.',
-          );
-        }
-
-        final db = await _appDatabase.database;
-        final rowsAffected = await db.update(
-          DetainedLicensesTable.tableName,
-          detainLicensesModel.toMap(),
-          where: '${DetainedLicensesTable.colDetainID} = ?',
-          whereArgs: [id],
+    return _guard(() async {
+      final id = detainLicensesModel.detainLicenseID;
+      if (id == null) {
+        throw const DatabaseQueryException(
+          'Cannot update detain license without detainLicenseID.',
         );
-        return rowsAffected > 0;
-      },
-      fallbackMessage: 'Failed to update detain license.',
-    );
+      }
+
+      final db = await _appDatabase.database;
+      final rowsAffected = await db.update(
+        DetainedLicensesTable.tableName,
+        detainLicensesModel.toMap(),
+        where: '${DetainedLicensesTable.colDetainID} = ?',
+        whereArgs: [id],
+      );
+      return rowsAffected > 0;
+    }, fallbackMessage: 'Failed to update detain license.');
   }
 
   Future<List<DetainLicenseItemModel>> getAllDetainLicenses() {
-    return _guard(
-      () async {
-        final db = await _appDatabase.database;
-        final results = await db.query(
-          DetainedLicensesView.viewName,
-          orderBy:
-              '${DetainedLicensesView.colIsReleased} DESC, ${DetainedLicensesView.colDetainID} DESC',
-        );
+    return _guard(() async {
+      final db = await _appDatabase.database;
+      final results = await db.query(
+        DetainedLicensesView.viewName,
+        orderBy:
+            '${DetainedLicensesView.colIsReleased} DESC, ${DetainedLicensesView.colDetainID} DESC',
+      );
 
-        return results.map(DetainLicenseItemModel.fromMap).toList();
-      },
-      fallbackMessage: 'Failed to fetch all detain licenses.',
-    );
+      return results.map(DetainLicenseItemModel.fromMap).toList();
+    }, fallbackMessage: 'Failed to fetch all detain licenses.');
   }
 
   Future<DetainedLicensesModel> getDetainLicenseInfoByDetainId({
     required int detainLicenseId,
   }) {
-    return _guard(
-      () async {
-        final db = await _appDatabase.database;
-        final result = await db.query(
-          DetainedLicensesTable.tableName,
-          where: '${DetainedLicensesTable.colDetainID} = ?',
-          whereArgs: [detainLicenseId],
-          limit: 1,
+    return _guard(() async {
+      final db = await _appDatabase.database;
+      final result = await db.query(
+        DetainedLicensesTable.tableName,
+        where: '${DetainedLicensesTable.colDetainID} = ?',
+        whereArgs: [detainLicenseId],
+        limit: 1,
+      );
+
+      final firstRow = result.firstOrNull;
+      if (firstRow == null) {
+        throw RecordNotFoundException(
+          'Detain license with ID $detainLicenseId not found.',
         );
+      }
 
-        final firstRow = result.firstOrNull;
-        if (firstRow == null) {
-          throw RecordNotFoundException(
-            'Detain license with ID $detainLicenseId not found.',
-          );
-        }
-
-        return DetainedLicensesModel.fromMap(firstRow);
-      },
-      fallbackMessage: 'Failed to get detain license by ID.',
-    );
+      return DetainedLicensesModel.fromMap(firstRow);
+    }, fallbackMessage: 'Failed to get detain license by ID.');
   }
 
   Future<DetainedLicensesModel> getDetainLicenseInfoByLicenseId({
     required int licenseId,
   }) {
-    return _guard(
-      () async {
-        final db = await _appDatabase.database;
-        final result = await db.query(
-          DetainedLicensesTable.tableName,
-          where: '${DetainedLicensesTable.colLicenseID} = ?',
-          whereArgs: [licenseId],
-          limit: 1,
+    return _guard(() async {
+      final db = await _appDatabase.database;
+      final result = await db.query(
+        DetainedLicensesTable.tableName,
+        where: '${DetainedLicensesTable.colLicenseID} = ?',
+        whereArgs: [licenseId],
+        limit: 1,
+      );
+
+      final firstRow = result.firstOrNull;
+      if (firstRow == null) {
+        throw RecordNotFoundException(
+          'Detain license with License ID $licenseId not found.',
         );
+      }
 
-        final firstRow = result.firstOrNull;
-        if (firstRow == null) {
-          throw RecordNotFoundException(
-            'Detain license with License ID $licenseId not found.',
-          );
-        }
-
-        return DetainedLicensesModel.fromMap(firstRow);
-      },
-      fallbackMessage: 'Failed to get detain license by License ID.',
-    );
+      return DetainedLicensesModel.fromMap(firstRow);
+    }, fallbackMessage: 'Failed to get detain license by License ID.');
   }
 
   Future<bool> releaseDetainLicense({
     required DetainLicenseParam detainLicenseParam,
   }) {
-    return _guard(
-      () async {
-        final db = await _appDatabase.database;
-        final rowsAffected = await db.rawUpdate(
-          DetainLicensesQuery.releaseDetainLicenseQuery,
-          [
+    return _guard(() async {
+      final db = await _appDatabase.database;
+      final rowsAffected = await db
+          .rawUpdate(DetainLicensesQuery.releaseDetainLicenseQuery, [
             detainLicenseParam.releaseDate,
             detainLicenseParam.releasedByUserId,
             detainLicenseParam.releaseApplicationID,
             detainLicenseParam.detainId,
-          ],
-        );
-        return rowsAffected > 0;
-      },
-      fallbackMessage: 'Failed to release detain license.',
-    );
+          ]);
+      return rowsAffected > 0;
+    }, fallbackMessage: 'Failed to release detain license.');
   }
 
   Future<bool> isLicenseDetained({required int licenseId}) {
-    return _guard(
-      () async {
-        final db = await _appDatabase.database;
-        final result = await db.rawQuery(
-          DetainLicensesQuery.isLicenseDetainedQuery,
-          [licenseId],
-        );
+    return _guard(() async {
+      final db = await _appDatabase.database;
+      final result = await db.rawQuery(
+        DetainLicensesQuery.isLicenseDetainedQuery,
+        [licenseId],
+      );
 
-        final value = result.firstOrNull?['IsDetained'];
-        return switch (value) {
-          1 || true => true,
-          _ => false,
-        };
-      },
-      fallbackMessage: 'Failed to check if license is detained.',
-    );
+      final value = result.firstOrNull?['IsDetained'];
+      return switch (value) {
+        1 || true => true,
+        _ => false,
+      };
+    }, fallbackMessage: 'Failed to check if license is detained.');
   }
 }

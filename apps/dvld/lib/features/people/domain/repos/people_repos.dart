@@ -20,17 +20,13 @@ abstract class PeopleRepos {
   });
 
   /// People Details & Mutations
-  Future<Either<Failure, bool>> addPeople({
-    required PeopleEntity peopleEntity,
-  });
+  Future<Either<Failure, bool>> addPeople({required PeopleEntity peopleEntity});
 
   Future<Either<Failure, bool>> updatePeople({
     required PeopleEntity peopleEntity,
   });
 
-  Future<Either<Failure, bool>> deletePeople({
-    required int personID,
-  });
+  Future<Either<Failure, bool>> deletePeople({required int personID});
 
   Future<Either<Failure, PeopleEntity?>> getInfoPeopleById({
     required int personID,
@@ -47,9 +43,7 @@ abstract class PeopleRepos {
   /// Country Queries
   Future<Either<Failure, List<CountyEntity>>> getAllCountries();
 
-  Future<Either<Failure, String?>> getCountryNameById({
-    required int countryId,
-  });
+  Future<Either<Failure, String?>> getCountryNameById({required int countryId});
 
   Future<Either<Failure, int?>> getCountryIdByName({
     required String countryName,

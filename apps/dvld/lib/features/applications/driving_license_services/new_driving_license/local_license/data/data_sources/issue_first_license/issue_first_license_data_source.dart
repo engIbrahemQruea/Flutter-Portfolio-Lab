@@ -1,7 +1,7 @@
 abstract class IssueFirstLicenseDataSource {
   Future<int> issueFirstLicense({
     required int localDLApplicationId,
-     String? notes,
+    String? notes,
     required int createdByUserId,
   });
 }

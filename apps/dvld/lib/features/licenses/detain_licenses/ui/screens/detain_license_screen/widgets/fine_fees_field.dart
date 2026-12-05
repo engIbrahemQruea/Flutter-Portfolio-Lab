@@ -41,9 +41,6 @@ class FineFeesField extends StatelessWidget {
 
     if (width == null) return field;
 
-    return SizedBox(
-      width: width,
-      child: field,
-    );
+    return SizedBox(width: width, child: field);
   }
 }

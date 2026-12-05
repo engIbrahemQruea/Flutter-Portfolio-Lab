@@ -82,8 +82,9 @@ class DetainLicenseCubit extends Cubit<DetainLicenseCubitState> {
   Future<void> detainLicense(double fineFees) async {
     final state = this.state;
 
-    if (state is! DetainLicenseCubitLoaded || !state.canDetain)
-    {  return ;}
+    if (state is! DetainLicenseCubitLoaded || !state.canDetain) {
+      return;
+    }
 
     emit(DetainLicenseCubitProcessing(state));
     final param = DetainLicensesEntity(

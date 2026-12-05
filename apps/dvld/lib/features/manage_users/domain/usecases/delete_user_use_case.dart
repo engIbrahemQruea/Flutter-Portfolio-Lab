@@ -5,6 +5,6 @@ class DeleteUserUseCase extends BaseUseCase<bool, int> {
   DeleteUserUseCase(this.userRepository);
   @override
   Future<Either<Failure, bool>> call([int? userId]) async {
-    return await userRepository.deleteUser(userID:userId!);
+    return await userRepository.deleteUser(userID: userId!);
   }
 }
