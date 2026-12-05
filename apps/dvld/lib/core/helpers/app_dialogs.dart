@@ -17,8 +17,8 @@ abstract final class AppDialogs {
   static Future<void> showSuccess({
     required BuildContext context,
     required String message,
-    String title = 'عملية ناجحة',
-    String buttonText = 'موافق',
+    String title = 'Success Operation',
+    String buttonText = 'OK',
     VoidCallback? onPressed,
   }) {
     final semantic = _semanticOf(context);
@@ -40,8 +40,8 @@ abstract final class AppDialogs {
   static Future<void> showFailure({
     required BuildContext context,
     required String message,
-    String title = 'حدث خطأ ما',
-    String buttonText = 'حاول مجدداً',
+    String title = ' An error occurred',
+    String buttonText = ' Try Again',
     VoidCallback? onPressed,
   }) {
     final semantic = _semanticOf(context);
@@ -63,8 +63,8 @@ abstract final class AppDialogs {
   static Future<void> showWarning({
     required BuildContext context,
     required String message,
-    String title = 'تحذير',
-    String buttonText = 'فهمت',
+    String title = 'Warning',
+    String buttonText = 'I Understand',
     VoidCallback? onPressed,
   }) {
     final semantic = _semanticOf(context);
@@ -90,9 +90,9 @@ abstract final class AppDialogs {
   static Future<bool?> showConfirmation({
     required BuildContext context,
     required String message,
-    String title = 'تأكيد الإجراء',
-    String confirmText = 'تأكيد',
-    String cancelText = 'إلغاء',
+    String title = 'Confirm Action',
+    String confirmText = 'Confirm',
+    String cancelText = 'Cancel',
     Color? confirmColor,
     Widget? icon,
     bool isDestructive = false,
@@ -126,10 +126,13 @@ abstract final class AppDialogs {
 
   static Future<void> showLoading({
     required BuildContext context,
-    String message = 'جاري التحميل...',
+    String message = 'Loading ...',
   }) {
     final colorScheme = Theme.of(context).colorScheme;
     final semantic = _semanticOf(context);
+    final loadingTextStyle = AppTextStyles.bodyMedium(
+      context,
+    ).copyWith(height: 1.4);
 
     return showDialog<void>(
       context: context,
@@ -156,7 +159,7 @@ abstract final class AppDialogs {
               Text(
                 message,
                 textAlign: TextAlign.center,
-                style: AppTextStyles.bodyMedium(context).copyWith(height: 1.4),
+                style: loadingTextStyle,
               ),
             ],
           ),
@@ -180,6 +183,20 @@ abstract final class AppDialogs {
     final colorScheme = Theme.of(context).colorScheme;
     final semantic = _semanticOf(context);
 
+    final titleStyle = AppTextStyles.titleLarge(
+      context,
+    ).copyWith(fontSize: 18, fontWeight: FontWeight.w700);
+    final messageStyle = AppTextStyles.bodyRegular(context).copyWith(
+      color: colorScheme.onSurface.withValues(alpha: 0.8),
+      height: 1.4,
+    );
+    final secondaryButtonStyle = AppTextStyles.bodyMedium(
+      context,
+    ).copyWith(fontWeight: FontWeight.w700);
+    final primaryButtonStyle = AppTextStyles.button(
+      context,
+    ).copyWith(fontWeight: FontWeight.w700, color: Colors.white);
+
     return showDialog<T>(
       context: context,
       barrierDismissible: barrierDismissible,
@@ -198,22 +215,9 @@ abstract final class AppDialogs {
             children: [
               icon,
               const SizedBox(height: 16),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: AppTextStyles.titleLarge(
-                  context,
-                ).copyWith(fontSize: 18, fontWeight: FontWeight.w700),
-              ),
+              Text(title, textAlign: TextAlign.center, style: titleStyle),
               const SizedBox(height: 12),
-              Text(
-                message,
-                textAlign: TextAlign.center,
-                style: AppTextStyles.bodyRegular(context).copyWith(
-                  color: colorScheme.onSurface.withValues(alpha: 0.8),
-                  height: 1.4,
-                ),
-              ),
+              Text(message, textAlign: TextAlign.center, style: messageStyle),
               const SizedBox(height: 20),
             ],
           ),
@@ -238,9 +242,7 @@ abstract final class AppDialogs {
                       onPressed: () => onSecondaryPressed?.call(dialogCtx),
                       child: Text(
                         secondaryButtonText,
-                        style: AppTextStyles.bodyMedium(
-                          context,
-                        ).copyWith(fontWeight: FontWeight.w700),
+                        style: secondaryButtonStyle,
                       ),
                     ),
                   ),
@@ -258,13 +260,7 @@ abstract final class AppDialogs {
                       elevation: 0,
                     ),
                     onPressed: () => onPrimaryPressed(dialogCtx),
-                    child: Text(
-                      primaryButtonText,
-                      style: AppTextStyles.button(context).copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
+                    child: Text(primaryButtonText, style: primaryButtonStyle),
                   ),
                 ),
               ],
