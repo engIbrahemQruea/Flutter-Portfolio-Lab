@@ -7,8 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class GenderAndPhoneFields extends StatelessWidget {
-  const GenderAndPhoneFields({Key? key, required this.controllers})
-    : super(key: key);
+  const GenderAndPhoneFields({super.key, required this.controllers});
 
   final AddUpdatePeopleFormControllers controllers;
 

@@ -7,8 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class NationalNoAndDateOfBirthField extends StatelessWidget {
-  const NationalNoAndDateOfBirthField({Key? key, required this.controllers})
-    : super(key: key);
+  const NationalNoAndDateOfBirthField({super.key, required this.controllers});
 
   final AddUpdatePeopleFormControllers controllers;
 
