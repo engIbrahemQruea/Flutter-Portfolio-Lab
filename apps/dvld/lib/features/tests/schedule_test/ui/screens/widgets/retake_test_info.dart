@@ -1,4 +1,3 @@
-// ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'package:dvld/core/widgets/info_item_row_widget.dart';
 import 'package:dvld/features/tests/schedule_test/domain/entities/schedule_test_creation_mode.dart';
 import 'package:dvld/features/tests/schedule_test/domain/entities/schedule_test_info_entity.dart';
@@ -19,8 +18,8 @@ class RetakeTestInfo extends StatelessWidget {
     final retakeAppIdText =
         currentInfo?.testAppointment?.retakeTestApplicationID?.toString() ??
         'N/A';
-    final totalFeesText = currentInfo?.totalFees?.toStringAsFixed(2) ?? 'N/A';
-    final retakeFeesText = currentInfo?.retakeFees?.toStringAsFixed(2) ?? 'N/A';
+    final totalFeesText = currentInfo?.totalFees.toStringAsFixed(2) ?? 'N/A';
+    final retakeFeesText = currentInfo?.retakeFees.toStringAsFixed(2) ?? 'N/A';
 
     return IgnorePointer(
       ignoring: !isRetake,

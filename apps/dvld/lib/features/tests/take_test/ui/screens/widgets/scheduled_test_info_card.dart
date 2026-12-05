@@ -18,14 +18,12 @@ class ScheduledTestInfoCard extends StatelessWidget {
     final dLAppId =
         localAppDetails.localApplicationEntity.localDrLiAppId?.toString() ??
         'N/A';
-    final licenseClass = localAppDetails.licenseClassEntity.className ?? 'N/A';
-    final personName = localAppDetails.personEntity.fullName ?? 'N/A';
-    final trialText = takeTestInfo.trialNumber?.toString() ?? 'N/A';
-    final formattedDate = appointment.appointmentDate?.toFormattedDate ?? 'N/A';
-    final feesText =
-        localAppDetails.applicationTypeEntity.applicationTypeFees
-            ?.toStringAsFixed(2) ??
-        'N/A';
+    final licenseClass = localAppDetails.licenseClassEntity.className;
+    final personName = localAppDetails.personEntity.fullName;
+    final trialText = takeTestInfo.trialNumber.toString();
+    final formattedDate = appointment.appointmentDate.toFormattedDate;
+    final feesText = localAppDetails.applicationTypeEntity.applicationTypeFees
+        .toStringAsFixed(2);
     final testIdText = takeTestInfo.isTaken
         ? (appointment.testAppointmentID?.toString() ?? 'N/A')
         : 'Not Taken Yet';

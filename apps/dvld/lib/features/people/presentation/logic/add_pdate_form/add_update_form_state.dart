@@ -227,7 +227,7 @@ class AddUpdateFormState extends Equatable {
       secondName: secondName ?? this.secondName,
       thirdName: thirdName ?? this.thirdName,
       lastName: lastName ?? this.lastName,
-      nationalNo: notionalNo ?? this.nationalNo,
+      nationalNo: notionalNo ?? nationalNo,
       dateOfBirth: dateOfBirth ?? this.dateOfBirth,
       phoneNumber: phoneNumber ?? this.phoneNumber,
       email: email ?? this.email,

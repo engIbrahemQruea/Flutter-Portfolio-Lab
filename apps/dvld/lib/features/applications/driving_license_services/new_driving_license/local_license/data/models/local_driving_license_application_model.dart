@@ -66,7 +66,7 @@ class LocalDrivingLicenseApplicationModel
     int? licenseClassId,
   }) {
     return LocalDrivingLicenseApplicationModel(
-      localDrLiAppId: id ?? this.localDrLiAppId,
+      localDrLiAppId: id ?? localDrLiAppId,
       applicationId: applicationId ?? this.applicationId,
       licenseClassId: licenseClassId ?? this.licenseClassId,
     );
