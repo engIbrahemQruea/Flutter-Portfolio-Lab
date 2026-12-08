@@ -6,7 +6,8 @@ import 'package:dvld/features/applications/driving_license_services/new_driving_
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockRepo extends Mock implements LocalDrivingLicenseApplicationRepository {}
+class MockRepo extends Mock
+    implements LocalDrivingLicenseApplicationRepository {}
 
 void main() {
   late MockRepo mockRepo;
@@ -20,8 +21,9 @@ void main() {
   group('GetAllLicenseClassesUseCase', () {
     test('success', () async {
       const list = <LicenseClassEntity>[];
-      when(() => mockRepo.getAllLicenseClasses())
-          .thenAnswer((_) async => const Right<Failure, List<LicenseClassEntity>>(list));
+      when(() => mockRepo.getAllLicenseClasses()).thenAnswer(
+        (_) async => const Right<Failure, List<LicenseClassEntity>>(list),
+      );
       final result = await useCase();
       expect(result, const Right<Failure, List<LicenseClassEntity>>(list));
       verify(() => mockRepo.getAllLicenseClasses()).called(1);
@@ -30,8 +32,9 @@ void main() {
 
     test('failure', () async {
       const failure = LocalDatabaseFailure();
-      when(() => mockRepo.getAllLicenseClasses())
-          .thenAnswer((_) async => const Left<Failure, List<LicenseClassEntity>>(failure));
+      when(() => mockRepo.getAllLicenseClasses()).thenAnswer(
+        (_) async => const Left<Failure, List<LicenseClassEntity>>(failure),
+      );
       final result = await useCase();
       expect(result, const Left<Failure, List<LicenseClassEntity>>(failure));
       verify(() => mockRepo.getAllLicenseClasses()).called(1);
