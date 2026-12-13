@@ -1,3 +1,5 @@
+import 'package:dvld/core/helpers/app_dialogs.dart';
+import 'package:dvld/core/helpers/cls_utility.dart';
 import 'package:dvld/core/routing/routes.dart';
 import 'package:dvld/core/theming/app_semantic_colors.dart';
 import 'package:dvld/features/people/domain/entities/people_entity.dart';
@@ -5,9 +7,9 @@ import 'package:dvld/features/people/presentation/logic/cubit/get_all_people_cub
 import 'package:dvld/features/people/presentation/screens/people_screen_widgets/people_data_source.dart';
 import 'package:dvld/features/people/presentation/screens/people_screen_widgets/people_grid_columns.dart';
 import 'package:dvld/features/people/presentation/screens/people_screen_widgets/person_menu_action.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:syncfusion_flutter_datagrid/datagrid.dart';
 
 class PeopleGridView extends StatelessWidget {
@@ -51,6 +53,9 @@ class PeopleGridView extends StatelessWidget {
     required PersonMenuAction action,
     required int personId,
   }) async {
+    final imagePersonPath = people
+        .firstWhere((person) => person.personId == personId)
+        .imagePath;
     switch (action) {
       case PersonMenuAction.add:
         final result = await context.pushNamed<bool>(
@@ -66,10 +71,25 @@ class PeopleGridView extends StatelessWidget {
         return result ?? false;
 
       case PersonMenuAction.delete:
-        await context.read<GetAllPeopleCubit>().deletePeople(
-          personID: personId,
+        final confirmDelete = await AppDialogs.showConfirmation(
+          context: context,
+          title: 'Confirm Deletion Person',
+          confirmText: 'Delete',
+          cancelText: 'Cancel',
+          confirmColor: Theme.of(context).colorScheme.error,
+          icon: Icon(Icons.delete, color: Theme.of(context).colorScheme.error),
+          message: 'Are you sure you want to delete this person?',
         );
-        return true;
+        if (confirmDelete == true && context.mounted) {
+          await context.read<GetAllPeopleCubit>().deletePeople(
+            personID: personId,
+          );
+          if (imagePersonPath != null && imagePersonPath.isNotEmpty) {
+            ClsUtility.deleteImageFileIfExists(imagePersonPath);
+          }
+          return true;
+        }
+        return false;
 
       case PersonMenuAction.showDetails:
         final result = await context.pushNamed<bool>(
@@ -79,7 +99,20 @@ class PeopleGridView extends StatelessWidget {
         return result ?? false;
 
       case PersonMenuAction.sendEmail:
+        await AppDialogs.showWarning(
+          context: context,
+          title: 'Send Email',
+          buttonText: 'OK',
+          message: 'This feature is not implemented yet.',
+        );
+        return false;
       case PersonMenuAction.phoneCall:
+        await AppDialogs.showWarning(
+          context: context,
+          title: 'Phone Call',
+          buttonText: 'OK',
+          message: 'This feature is not implemented yet.',
+        );
         return false;
     }
   }
