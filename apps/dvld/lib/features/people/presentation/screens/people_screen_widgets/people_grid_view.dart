@@ -56,6 +56,9 @@ class PeopleGridView extends StatelessWidget {
     final imagePersonPath = people
         .firstWhere((person) => person.personId == personId)
         .imagePath;
+    final personName = people
+        .firstWhere((person) => person.personId == personId)
+        .firstName;
     switch (action) {
       case PersonMenuAction.add:
         final result = await context.pushNamed<bool>(
@@ -78,18 +81,18 @@ class PeopleGridView extends StatelessWidget {
           cancelText: 'Cancel',
           confirmColor: Theme.of(context).colorScheme.error,
           icon: Icon(Icons.delete, color: Theme.of(context).colorScheme.error),
-          message: 'Are you sure you want to delete this person?',
+          message: 'Are you sure you want to delete this $personName ?',
         );
+        var result = false;
         if (confirmDelete == true && context.mounted) {
           await context.read<GetAllPeopleCubit>().deletePeople(
             personID: personId,
           );
           if (imagePersonPath != null && imagePersonPath.isNotEmpty) {
-            ClsUtility.deleteImageFileIfExists(imagePersonPath);
+            result = ClsUtility.deleteImageFileIfExists(imagePersonPath);
           }
-          return true;
         }
-        return false;
+        return result;
 
       case PersonMenuAction.showDetails:
         final result = await context.pushNamed<bool>(
