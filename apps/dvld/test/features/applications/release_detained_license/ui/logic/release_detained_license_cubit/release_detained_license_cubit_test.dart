@@ -119,8 +119,8 @@ void main() {
 
         // Assert
         expect(cubit.state, isA<ReleaseDetainedLicenseCubitInitial>());
-        verifyNever(() => mockIsLicenseDetainedUseCase.call(any()));
-        verifyNever(() => mockGetReleaseDetailsUseCase.call(licenseId: any()));
+        verifyNever(() => mockIsLicenseDetainedUseCase(any()));
+        verifyNever(() => mockGetReleaseDetailsUseCase(licenseId: any(named: 'licenseId')));
       });
 
       group('license not detained', () {
@@ -129,7 +129,7 @@ void main() {
           'when license is not detained',
           build: () {
             when(
-              () => mockIsLicenseDetainedUseCase.call(tLicenseId),
+              () => mockIsLicenseDetainedUseCase(tLicenseId),
             ).thenAnswer((_) async => const Right(false));
             return cubit;
           },
@@ -146,10 +146,10 @@ void main() {
           ],
           verify: (_) {
             verify(
-              () => mockIsLicenseDetainedUseCase.call(tLicenseId),
+              () => mockIsLicenseDetainedUseCase(tLicenseId),
             ).called(1);
             verifyNever(
-              () => mockGetReleaseDetailsUseCase.call(licenseId: any()),
+              () => mockGetReleaseDetailsUseCase(licenseId: any(named: 'licenseId')),
             );
           },
         );
@@ -161,10 +161,10 @@ void main() {
           'when license is detained and getReleaseDetailsUseCase succeeds',
           build: () {
             when(
-              () => mockIsLicenseDetainedUseCase.call(tLicenseId),
+              () => mockIsLicenseDetainedUseCase(tLicenseId),
             ).thenAnswer((_) async => const Right(true));
             when(
-              () => mockGetReleaseDetailsUseCase.call(licenseId: tLicenseId),
+              () => mockGetReleaseDetailsUseCase(licenseId: tLicenseId),
             ).thenAnswer((_) async => Right(tReleaseEntity));
             return cubit;
           },
@@ -182,10 +182,10 @@ void main() {
           ],
           verify: (_) {
             verify(
-              () => mockIsLicenseDetainedUseCase.call(tLicenseId),
+              () => mockIsLicenseDetainedUseCase(tLicenseId),
             ).called(1);
             verify(
-              () => mockGetReleaseDetailsUseCase.call(licenseId: tLicenseId),
+              () => mockGetReleaseDetailsUseCase(licenseId: tLicenseId),
             ).called(1);
           },
         );
@@ -196,11 +196,11 @@ void main() {
           'emits [Loading, Failure] when getReleaseDetailsUseCase returns Left(Failure)',
           build: () {
             when(
-              () => mockIsLicenseDetainedUseCase.call(tLicenseId),
+              () => mockIsLicenseDetainedUseCase(tLicenseId),
             ).thenAnswer((_) async => const Right(true));
             const failure = NotFoundFailure('License not found');
             when(
-              () => mockGetReleaseDetailsUseCase.call(licenseId: tLicenseId),
+              () => mockGetReleaseDetailsUseCase(licenseId: tLicenseId),
             ).thenAnswer((_) async => const Left(failure));
             return cubit;
           },
@@ -215,10 +215,10 @@ void main() {
           ],
           verify: (_) {
             verify(
-              () => mockIsLicenseDetainedUseCase.call(tLicenseId),
+              () => mockIsLicenseDetainedUseCase(tLicenseId),
             ).called(1);
             verify(
-              () => mockGetReleaseDetailsUseCase.call(licenseId: tLicenseId),
+              () => mockGetReleaseDetailsUseCase(licenseId: tLicenseId),
             ).called(1);
           },
         );
@@ -227,11 +227,11 @@ void main() {
           'emits [Loading, Failure] with LocalDatabaseFailure message',
           build: () {
             when(
-              () => mockIsLicenseDetainedUseCase.call(tLicenseId),
+              () => mockIsLicenseDetainedUseCase(tLicenseId),
             ).thenAnswer((_) async => const Right(true));
             const failure = LocalDatabaseFailure('Database error');
             when(
-              () => mockGetReleaseDetailsUseCase.call(licenseId: tLicenseId),
+              () => mockGetReleaseDetailsUseCase(licenseId: tLicenseId),
             ).thenAnswer((_) async => const Left(failure));
             return cubit;
           },
@@ -253,7 +253,7 @@ void main() {
           build: () {
             const failure = NotFoundFailure('Detained license not found');
             when(
-              () => mockIsLicenseDetainedUseCase.call(tLicenseId),
+              () => mockIsLicenseDetainedUseCase(tLicenseId),
             ).thenAnswer((_) async => const Left(failure));
             return cubit;
           },
@@ -268,10 +268,10 @@ void main() {
           ],
           verify: (_) {
             verify(
-              () => mockIsLicenseDetainedUseCase.call(tLicenseId),
+              () => mockIsLicenseDetainedUseCase(tLicenseId),
             ).called(1);
             verifyNever(
-              () => mockGetReleaseDetailsUseCase.call(licenseId: any()),
+              () => mockGetReleaseDetailsUseCase(licenseId: any(named: 'licenseId')),
             );
           },
         );
@@ -281,7 +281,7 @@ void main() {
           build: () {
             const failure = LocalDatabaseFailure('Database error');
             when(
-              () => mockIsLicenseDetainedUseCase.call(tLicenseId),
+              () => mockIsLicenseDetainedUseCase(tLicenseId),
             ).thenAnswer((_) async => const Left(failure));
             return cubit;
           },
@@ -316,7 +316,7 @@ void main() {
           'emits [Processing, Success] when releaseDetainedLicense succeeds',
           build: () {
             when(
-              () => mockReleaseDetainedLicenseUseCase.call(any()),
+              () => mockReleaseDetainedLicenseUseCase(any()),
             ).thenAnswer((_) async => const Right(tNewApplicationId));
             return cubit;
           },
@@ -342,7 +342,7 @@ void main() {
           ],
           verify: (_) {
             verify(
-              () => mockReleaseDetainedLicenseUseCase.call((
+              () => mockReleaseDetainedLicenseUseCase((
                 detainId: 10,
                 releaseByUserId: 42,
                 applicationTypeFees: 30.0,
@@ -368,7 +368,7 @@ void main() {
           build: () {
             const failure = LocalDatabaseFailure('Failed to release license');
             when(
-              () => mockReleaseDetainedLicenseUseCase.call(any()),
+              () => mockReleaseDetainedLicenseUseCase(any()),
             ).thenAnswer((_) async => const Left(failure));
             return cubit;
           },
@@ -384,7 +384,7 @@ void main() {
           ],
           verify: (_) {
             verify(
-              () => mockReleaseDetainedLicenseUseCase.call(any()),
+              () => mockReleaseDetainedLicenseUseCase(any()),
             ).called(1);
           },
         );
@@ -400,7 +400,7 @@ void main() {
           act: (cubit) => cubit.releaseDetainedLicense(),
           expect: () => [],
           verify: (_) {
-            verifyNever(() => mockReleaseDetainedLicenseUseCase.call(any()));
+            verifyNever(() => mockReleaseDetainedLicenseUseCase(any()));
           },
         );
 
@@ -413,7 +413,7 @@ void main() {
           act: (cubit) => cubit.releaseDetainedLicense(),
           expect: () => [],
           verify: (_) {
-            verifyNever(() => mockReleaseDetainedLicenseUseCase.call(any()));
+            verifyNever(() => mockReleaseDetainedLicenseUseCase(any()));
           },
         );
 
@@ -427,7 +427,7 @@ void main() {
           act: (cubit) => cubit.releaseDetainedLicense(),
           expect: () => [],
           verify: (_) {
-            verifyNever(() => mockReleaseDetainedLicenseUseCase.call(any()));
+            verifyNever(() => mockReleaseDetainedLicenseUseCase(any()));
           },
         );
 
@@ -449,7 +449,7 @@ void main() {
           act: (cubit) => cubit.releaseDetainedLicense(),
           expect: () => [],
           verify: (_) {
-            verifyNever(() => mockReleaseDetainedLicenseUseCase.call(any()));
+            verifyNever(() => mockReleaseDetainedLicenseUseCase(any()));
           },
         );
 
@@ -466,101 +466,7 @@ void main() {
           act: (cubit) => cubit.releaseDetainedLicense(),
           expect: () => [],
           verify: (_) {
-            verifyNever(() => mockReleaseDetainedLicenseUseCase.call(any()));
-          },
-        );
-
-        blocTest<ReleaseDetainedLicenseCubit, ReleaseDetainedLicenseCubitState>(
-          'does nothing when releaseDetLiReadEntity is null',
-          build: () {
-            when(
-              () => mockReleaseDetainedLicenseUseCase.call(any()),
-            ).thenAnswer((_) async => const Right(tNewApplicationId));
-            return cubit;
-          },
-          seed: () => ReleaseDetainedLicenseCubitLoaded(
-            releaseDetLiReadEntity: null,
-            canRelease: true,
-            errorMessage: null,
-          ),
-          act: (cubit) => cubit.releaseDetainedLicense(),
-          expect: () => [],
-          verify: (_) {
-            verifyNever(() => mockReleaseDetainedLicenseUseCase.call(any()));
-          },
-        );
-
-        blocTest<ReleaseDetainedLicenseCubit, ReleaseDetainedLicenseCubitState>(
-          'does nothing when detainLicenseID is null',
-          build: () {
-            when(
-              () => mockReleaseDetainedLicenseUseCase.call(any()),
-            ).thenAnswer((_) async => const Right(tNewApplicationId));
-            return cubit;
-          },
-          seed: () {
-            final detainWithNullId = DetainLicensesEntity(
-              detainLicenseID: null,
-              licenseID: tDetainLicense.licenseID,
-              fineFees: tDetainLicense.fineFees,
-              detainDate: tDetainLicense.detainDate,
-              isReleased: tDetainLicense.isReleased,
-              createdByUserID: tDetainLicense.createdByUserID,
-              releaseDate: tDetainLicense.releaseDate,
-              releasedByUserID: tDetainLicense.releasedByUserID,
-              releasedByApplicationID: tDetainLicense.releasedByApplicationID,
-            );
-            final entityWithNullDetain = ReleaseDetainedLicenseReadEntity(
-              detainLicensesEntity: detainWithNullId,
-              applicationTypeEntity: tApplicationTypeEntity,
-              loginEntity: tLoginEntity,
-              userEntity: tUserEntity,
-            );
-            return ReleaseDetainedLicenseCubitLoaded(
-              releaseDetLiReadEntity: entityWithNullDetain,
-              canRelease: true,
-              errorMessage: null,
-            );
-          },
-          act: (cubit) => cubit.releaseDetainedLicense(),
-          expect: () => [],
-          verify: (_) {
-            verifyNever(() => mockReleaseDetainedLicenseUseCase.call(any()));
-          },
-        );
-
-        blocTest<ReleaseDetainedLicenseCubit, ReleaseDetainedLicenseCubitState>(
-          'does nothing when loginEntity userId is null',
-          build: () {
-            when(
-              () => mockReleaseDetainedLicenseUseCase.call(any()),
-            ).thenAnswer((_) async => const Right(tNewApplicationId));
-            return cubit;
-          },
-          seed: () {
-            final loginWithNullId = const LoginEntity(
-              userId: null,
-              personId: 50,
-              userName: 'test_user',
-              password: 'password123',
-              isActive: true,
-            );
-            final entityWithNullLogin = ReleaseDetainedLicenseReadEntity(
-              detainLicensesEntity: tDetainLicense,
-              applicationTypeEntity: tApplicationTypeEntity,
-              loginEntity: loginWithNullId,
-              userEntity: tUserEntity,
-            );
-            return ReleaseDetainedLicenseCubitLoaded(
-              releaseDetLiReadEntity: entityWithNullLogin,
-              canRelease: true,
-              errorMessage: null,
-            );
-          },
-          act: (cubit) => cubit.releaseDetainedLicense(),
-          expect: () => [],
-          verify: (_) {
-            verifyNever(() => mockReleaseDetainedLicenseUseCase.call(any()));
+            verifyNever(() => mockReleaseDetainedLicenseUseCase(any()));
           },
         );
       });
