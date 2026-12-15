@@ -1,3 +1,4 @@
+import 'package:dvld/core/helpers/constance.dart';
 import 'package:dvld/core/routing/routing.dart';
 import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:material_ui/material_ui.dart';
@@ -194,6 +195,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
         body: Stack(
           children: [
+            Container(
+              width: double.infinity,
+              height: double.infinity,
+              decoration: BoxDecoration(
+                color: colorScheme.surfaceContainerLow,
+                border: Border(
+                  right: BorderSide(color: colorScheme.outlineVariant),
+                ),
+              ),
+              child: Image.asset(
+                imagePathWallPaper,
+                fit: BoxFit.fill,
+                width: double.infinity,
+                height: double.infinity,
+              ),
+            ),
             Row(
               children: [
                 Container(
