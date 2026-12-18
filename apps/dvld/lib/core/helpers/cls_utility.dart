@@ -41,4 +41,16 @@ class ClsUtility {
       return null;
     }
   }
+
+  static bool deleteImageFileIfExists(String filePath) {
+    if (File(filePath).existsSync()) {
+      try {
+        File(filePath).deleteSync();
+        return true;
+      } on Exception {
+        return false;
+      }
+    }
+    return false;
+  }
 }

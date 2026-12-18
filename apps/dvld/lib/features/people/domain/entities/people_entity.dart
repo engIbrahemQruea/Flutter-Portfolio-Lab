@@ -31,7 +31,12 @@ class PeopleEntity extends Equatable {
     this.imagePath,
   });
 
-  String get fullName => '$firstName $secondName ${thirdName ?? ''} $lastName';
+  String get fullName => [
+    firstName,
+    secondName,
+    thirdName,
+    lastName,
+  ].where((name) => name != null && name.isNotEmpty).join(' ');
 
   @override
   List<Object?> get props => [
