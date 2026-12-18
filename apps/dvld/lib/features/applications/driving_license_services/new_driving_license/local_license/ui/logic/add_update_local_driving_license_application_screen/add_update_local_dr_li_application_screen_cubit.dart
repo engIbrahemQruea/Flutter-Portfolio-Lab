@@ -205,27 +205,29 @@ class AddUpdateLocalDrLiApplicationScreenCubit
     );
 
     /// Check if the person already has a license for the selected license class
-    final isLicenseExistResult = await _isLicenseExistUseCase.call(
-      localDrLApp: state.localDriLiceApplicationId!,
-      //personId: state.personSelectedId!,
-      // licenseClassId: state.selectedLicenseClassId,
-    );
-
-    bool hasLicenseError = false;
-    bool isLicenseExist = false;
-
-    isLicenseExistResult.fold((failure) {
-      hasLicenseError = true;
-      _emitFailure(failure.message);
-    }, (exists) => isLicenseExist = exists);
-
-    if (hasLicenseError) return;
-
-    if (isLicenseExist) {
-      _emitFailure(
-        'Person already has a license with the same applied driving class, Choose diffrent driving class.',
+    if (state.isEditMode) {
+      final isLicenseExistResult = await _isLicenseExistUseCase.call(
+        localDrLApp: state.localDriLiceApplicationId!,
+        //personId: state.personSelectedId!,
+        // licenseClassId: state.selectedLicenseClassId,
       );
-      return;
+
+      bool hasLicenseError = false;
+      bool isLicenseExist = false;
+
+      isLicenseExistResult.fold((failure) {
+        hasLicenseError = true;
+        _emitFailure(failure.message);
+      }, (exists) => isLicenseExist = exists);
+
+      if (hasLicenseError) return;
+
+      if (isLicenseExist) {
+        _emitFailure(
+          'Person already has a license with the same applied driving class, Choose diffrent driving class.',
+        );
+        return;
+      }
     }
 
     /// Check for active application for the same person and license class

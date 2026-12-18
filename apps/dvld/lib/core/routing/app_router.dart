@@ -68,9 +68,9 @@ import 'package:dvld/features/tests/test_appointments/ui/screens/test_appointmen
 import 'package:dvld/features/tests/test_types/ui/logic/index_test_type_cubit.dart';
 import 'package:dvld/features/tests/test_types/ui/screens/index_test_types_screen.dart';
 import 'package:dvld/features/tests/test_types/ui/screens/update_test_types_screen.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 final _shellNavigatorDashboardKey = GlobalKey<NavigatorState>(
@@ -114,8 +114,7 @@ abstract class AppRouter {
               GoRoute(
                 path: DRoutes.dashboard,
                 name: DRoutes.dashboard,
-                builder: (context, state) =>
-                    const Center(child: Text('Dashboard Screen')),
+                builder: (context, state) => const Center(child: Text('')),
               ),
             ],
           ),
@@ -125,8 +124,7 @@ abstract class AppRouter {
               GoRoute(
                 path: DRoutes.applications,
                 name: DRoutes.applications,
-                builder: (context, state) =>
-                    const Center(child: Text('Applications Screen')),
+                builder: (context, state) => const Center(child: Text('')),
 
                 routes: [
                   GoRoute(
