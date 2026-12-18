@@ -6,6 +6,32 @@ project(runner LANGUAGES CXX)
 # work.
 #
 # Any new source files that you add to the application should be added here.
+# Configure flavor-specific settings.
+if(DEFINED FLUTTER_APP_FLAVOR)
+  if(FLUTTER_APP_FLAVOR STREQUAL "staging")
+    set(RUNNER_APP_ICON "staging.ico")
+    set(WINDOW_TITLE "Staging App")
+  elseif(FLUTTER_APP_FLAVOR STREQUAL "production")
+    set(RUNNER_APP_ICON "production.ico")
+    set(WINDOW_TITLE "Production App")
+  endif()
+else()
+  set(RUNNER_APP_ICON "app_icon.ico")
+  set(WINDOW_TITLE "${BINARY_NAME}")
+endif()
+
+configure_file(
+  "${CMAKE_CURRENT_SOURCE_DIR}/main.cpp.in"
+  "${CMAKE_CURRENT_SOURCE_DIR}/main.cpp"
+  @ONLY
+)
+
+configure_file(
+  "${CMAKE_CURRENT_SOURCE_DIR}/Runner.rc.in"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Runner.rc"
+  @ONLY
+)
+
 add_executable(${BINARY_NAME} WIN32
   "flutter_window.cpp"
   "main.cpp"
