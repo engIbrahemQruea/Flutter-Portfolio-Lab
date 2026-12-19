@@ -48,43 +48,65 @@ class _BodyAddUpdateScreenState extends State<BodyAddUpdateScreen> {
       padding: const EdgeInsets.all(16.0),
       child: Form(
         key: controllers.formKey,
-        // autovalidateMode: AutovalidateMode.onUserInteraction,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            PersonIDSection(controllers: controllers),
-            const SizedBox(height: 15),
-
-            PersonFullNameSection(controllers: controllers),
-            const SizedBox(height: 20),
-
-            Row(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final isMobile = constraints.maxWidth < 600;
+            if (isMobile) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  PersonIDSection(controllers: controllers),
+                  const SizedBox(height: 15),
+                  Center(child: SetRemoveImagePicker()),
+                  const SizedBox(height: 15),
+                  PersonFullNameSection(controllers: controllers),
+                  const SizedBox(height: 20),
+                  NationalNoAndDateOfBirthField(controllers: controllers),
+                  const SizedBox(height: 10),
+                  GenderAndPhoneFields(controllers: controllers),
+                  const SizedBox(height: 10),
+                  EmailAndCountriesFields(controllers: controllers),
+                  const SizedBox(height: 10),
+                  AddressField(controllers: controllers),
+                  const SizedBox(height: 30),
+                  SaveCloseButton(controllers: controllers),
+                ],
+              );
+            }
+            return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  flex: 3,
-                  child: Column(
-                    children: [
-                      NationalNoAndDateOfBirthField(controllers: controllers),
-                      const SizedBox(height: 10),
-                      GenderAndPhoneFields(controllers: controllers),
-                      const SizedBox(height: 10),
-                      EmailAndCountriesFields(controllers: controllers),
-                      const SizedBox(height: 10),
-                      AddressField(controllers: controllers),
-                    ],
-                  ),
+                PersonIDSection(controllers: controllers),
+                const SizedBox(height: 15),
+                PersonFullNameSection(controllers: controllers),
+                const SizedBox(height: 20),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: Column(
+                        children: [
+                          NationalNoAndDateOfBirthField(controllers: controllers),
+                          const SizedBox(height: 10),
+                          GenderAndPhoneFields(controllers: controllers),
+                          const SizedBox(height: 10),
+                          EmailAndCountriesFields(controllers: controllers),
+                          const SizedBox(height: 10),
+                          AddressField(controllers: controllers),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 20),
+                    SetRemoveImagePicker(),
+                    const SizedBox(width: 10),
+                  ],
                 ),
-                const SizedBox(width: 20),
-
-                SetRemoveImagePicker(),
-                const SizedBox(width: 10),
+                const SizedBox(height: 30),
+                SaveCloseButton(controllers: controllers),
               ],
-            ),
-            const SizedBox(height: 30),
-
-            SaveCloseButton(controllers: controllers),
-          ],
+            );
+          },
         ),
       ),
     );

@@ -153,28 +153,83 @@ class _DashboardScreenState extends State<DashboardScreen> {
   void _navigateTo(String? route) {
     if (route == null) return;
     setState(() => _isPanelOpen = false);
+    if (MediaQuery.sizeOf(context).width < 600 && Navigator.canPop(context)) {
+      Navigator.of(context).pop();
+    }
     context.pushNamed(route);
   }
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final isMobile = MediaQuery.sizeOf(context).width < 600;
     final double panelOpenLeft = _railOffset + _panelLeftMargin;
     final double panelClosedLeft = -(_panelWidth + _panelLeftMargin + 24);
     final double scrimLeft = panelOpenLeft + _panelWidth;
 
     return SafeArea(
       child: Scaffold(
+        drawer: isMobile
+            ? Drawer(
+                child: Column(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+                      decoration: BoxDecoration(
+                        color: colorScheme.primaryContainer.withValues(alpha: 0.55),
+                        border: Border(
+                          bottom: BorderSide(color: colorScheme.outlineVariant),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(Icons.app_registration, color: colorScheme.primary),
+                          const SizedBox(width: 10),
+                          Text(
+                            'Applications',
+                            style: AppTextStyles.titleSmall(context).copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: colorScheme.onSurface,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Expanded(
+                      child: ListView.builder(
+                        itemCount: applicationsSubMenu.length,
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        itemBuilder: (context, index) {
+                          return _buildSubMenuItem(
+                            applicationsSubMenu[index],
+                            0,
+                            colorScheme,
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            : null,
         appBar: AppBar(
           title: Text(
             'Vehicle Management System',
             style: AppTextStyles.titleLarge(context),
           ),
           centerTitle: true,
-          leading: IconButton(
-            tooltip: 'Applications Menu',
-            icon: const Icon(Icons.menu),
-            onPressed: () => setState(() => _isPanelOpen = !_isPanelOpen),
+          leading: Builder(
+            builder: (ctx) => IconButton(
+              tooltip: 'Applications Menu',
+              icon: const Icon(Icons.menu),
+              onPressed: () {
+                if (isMobile) {
+                  Scaffold.of(ctx).openDrawer();
+                } else {
+                  setState(() => _isPanelOpen = !_isPanelOpen);
+                }
+              },
+            ),
           ),
           actions: [
             CustomPopupMenuButton(colorScheme: colorScheme),
@@ -221,58 +276,60 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
             Row(
               children: [
-                Container(
-                  decoration: BoxDecoration(
-                    color: colorScheme.surfaceContainerLow,
-                    border: Border(
-                      right: BorderSide(color: colorScheme.outlineVariant),
+                if (!isMobile) ...[
+                  Container(
+                    decoration: BoxDecoration(
+                      color: colorScheme.surfaceContainerLow,
+                      border: Border(
+                        right: BorderSide(color: colorScheme.outlineVariant),
+                      ),
+                    ),
+                    child: NavigationRail(
+                      selectedIndex: _currentIndex,
+                      scrollable: true,
+                      backgroundColor: Colors.transparent,
+                      indicatorColor: colorScheme.secondaryContainer,
+                      indicatorShape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      onDestinationSelected: _onMainTap,
+                      labelType: NavigationRailLabelType.all,
+                      destinations: const [
+                        NavigationRailDestination(
+                          icon: Icon(Icons.dashboard_outlined),
+                          selectedIcon: Icon(Icons.dashboard),
+                          label: Text('Dashboard'),
+                        ),
+                        NavigationRailDestination(
+                          icon: Icon(Icons.app_registration_outlined),
+                          selectedIcon: Icon(Icons.app_registration),
+                          label: Text('Applications'),
+                        ),
+                        NavigationRailDestination(
+                          icon: Icon(Icons.people_outline),
+                          selectedIcon: Icon(Icons.people),
+                          label: Text('People'),
+                        ),
+                        NavigationRailDestination(
+                          icon: Icon(Icons.drive_eta_outlined),
+                          selectedIcon: Icon(Icons.drive_eta),
+                          label: Text('Drivers'),
+                        ),
+                        NavigationRailDestination(
+                          icon: Icon(Icons.person_outline),
+                          selectedIcon: Icon(Icons.person),
+                          label: Text('Users'),
+                        ),
+                      ],
                     ),
                   ),
-                  child: NavigationRail(
-                    selectedIndex: _currentIndex,
-                    scrollable: true,
-                    backgroundColor: Colors.transparent,
-                    indicatorColor: colorScheme.secondaryContainer,
-                    indicatorShape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    onDestinationSelected: _onMainTap,
-                    labelType: NavigationRailLabelType.all,
-                    destinations: const [
-                      NavigationRailDestination(
-                        icon: Icon(Icons.dashboard_outlined),
-                        selectedIcon: Icon(Icons.dashboard),
-                        label: Text('Dashboard'),
-                      ),
-                      NavigationRailDestination(
-                        icon: Icon(Icons.app_registration_outlined),
-                        selectedIcon: Icon(Icons.app_registration),
-                        label: Text('Applications'),
-                      ),
-                      NavigationRailDestination(
-                        icon: Icon(Icons.people_outline),
-                        selectedIcon: Icon(Icons.people),
-                        label: Text('People'),
-                      ),
-                      NavigationRailDestination(
-                        icon: Icon(Icons.drive_eta_outlined),
-                        selectedIcon: Icon(Icons.drive_eta),
-                        label: Text('Drivers'),
-                      ),
-                      NavigationRailDestination(
-                        icon: Icon(Icons.person_outline),
-                        selectedIcon: Icon(Icons.person),
-                        label: Text('Users'),
-                      ),
-                    ],
-                  ),
-                ),
-                const VerticalDivider(thickness: 1, width: 1),
+                  const VerticalDivider(thickness: 1, width: 1),
+                ],
                 Expanded(child: widget.navigationShell),
               ],
             ),
 
-            if (_isPanelOpen)
+            if (!isMobile && _isPanelOpen)
               Positioned(
                 top: 0,
                 bottom: 0,

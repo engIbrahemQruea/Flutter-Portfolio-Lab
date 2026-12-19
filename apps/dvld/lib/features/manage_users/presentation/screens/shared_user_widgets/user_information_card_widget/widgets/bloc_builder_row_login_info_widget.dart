@@ -1,4 +1,3 @@
-import 'package:dvld/core/helpers/spacing.dart';
 import 'package:dvld/core/theming/app_semantic_colors.dart';
 import 'package:dvld/core/theming/app_text_styles.dart';
 import 'package:dvld/features/manage_users/presentation/logic/user_information_card_cubit/user_information_card_cubit.dart';
@@ -44,47 +43,35 @@ class BlocBuilderRowLoginInfoWidget extends StatelessWidget {
           context,
         );
 
-        return Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        return Wrap(
+          spacing: 16,
+          runSpacing: 8,
+          alignment: WrapAlignment.center,
           children: [
-            Flexible(
-              child: Text(
-                'User ID : $userIdText',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.bodyMedium(
-                  context,
-                ).copyWith(fontWeight: FontWeight.w600),
-              ),
+            Text(
+              'User ID : $userIdText',
+              style: AppTextStyles.bodyMedium(
+                context,
+              ).copyWith(fontWeight: FontWeight.w600),
             ),
-            horizontalSpace(24),
-            Flexible(
-              child: Text(
-                'User Name : $userNameText',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.bodyRegular(context),
-              ),
+            Text(
+              'User Name : $userNameText',
+              style: AppTextStyles.bodyRegular(context),
             ),
-            horizontalSpace(24),
-            Flexible(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'is Active : ',
-                    style: AppTextStyles.bodyRegular(context),
-                  ),
-                  Text(
-                    activeText,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.bodyMedium(
-                      context,
-                    ).copyWith(color: activeColor, fontWeight: FontWeight.w600),
-                  ),
-                ],
-              ),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'is Active : ',
+                  style: AppTextStyles.bodyRegular(context),
+                ),
+                Text(
+                  activeText,
+                  style: AppTextStyles.bodyMedium(
+                    context,
+                  ).copyWith(color: activeColor, fontWeight: FontWeight.w600),
+                ),
+              ],
             ),
           ],
         );

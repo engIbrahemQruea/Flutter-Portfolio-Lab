@@ -13,49 +13,59 @@ class GenderAndPhoneFields extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // final _controller = context.read<AddUpdateScreenCubit>().controllers;
-    return Row(
-      mainAxisSize: .min,
-      textBaseline: .alphabetic,
-      crossAxisAlignment: .baseline,
-      children: [
-        Expanded(
-          child: GenderFormFieldsGroup(
-            label: 'Gender',
-            controllers: controllers,
-            onGenderChanged: (value) {
-              controllers.genderController.text = value!;
-            },
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: BlocBuilder<AddUpdateFormCubit, AddUpdateFormState>(
-            buildWhen: (previous, current) =>
-                previous.phoneNumber != current.phoneNumber,
-            builder: (context, state) {
-              return AppTextField(
-                label: 'Phone',
-                prefixIcon: Icons.phone,
-                controller: controllers.phoneController,
-                textInputAction: TextInputAction.next,
-                keyboardType: TextInputType.phone,
-                maxLength: 15,
-                isValid: state.phoneNumber.isValid,
-                onChanged: (value) => context
-                    .read<AddUpdateFormCubit>()
-                    .onChangePhoneNumber(value),
-                validator: (p0) {
-                  if (state.phoneNumber.value.isEmpty) {
-                    return 'required Phone Number';
-                  }
-                  return state.phoneNumber.error;
-                },
-              );
-            },
-          ),
-        ),
-      ],
+    final genderField = GenderFormFieldsGroup(
+      label: 'Gender',
+      controllers: controllers,
+      onGenderChanged: (value) {
+        controllers.genderController.text = value!;
+      },
+    );
+
+    final phoneField = BlocBuilder<AddUpdateFormCubit, AddUpdateFormState>(
+      buildWhen: (previous, current) => previous.phoneNumber != current.phoneNumber,
+      builder: (context, state) {
+        return AppTextField(
+          label: 'Phone',
+          prefixIcon: Icons.phone,
+          controller: controllers.phoneController,
+          textInputAction: TextInputAction.next,
+          keyboardType: TextInputType.phone,
+          maxLength: 15,
+          isValid: state.phoneNumber.isValid,
+          onChanged: (value) => context
+              .read<AddUpdateFormCubit>()
+              .onChangePhoneNumber(value),
+          validator: (p0) {
+            if (state.phoneNumber.value.isEmpty) {
+              return 'required Phone Number';
+            }
+            return state.phoneNumber.error;
+          },
+        );
+      },
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 600) {
+          return Column(
+            spacing: 10,
+            children: [
+              genderField,
+              phoneField,
+            ],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Expanded(child: genderField),
+            const SizedBox(width: 10),
+            Expanded(child: phoneField),
+          ],
+        );
+      },
     );
   }
 }

@@ -151,17 +151,19 @@ abstract final class AppDialogs {
             horizontal: 24,
             vertical: 20,
           ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              CircularProgressIndicator(color: colorScheme.primary),
-              const SizedBox(height: 16),
-              Text(
-                message,
-                textAlign: TextAlign.center,
-                style: loadingTextStyle,
-              ),
-            ],
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CircularProgressIndicator(color: colorScheme.primary),
+                const SizedBox(height: 16),
+                Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: loadingTextStyle,
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -210,16 +212,18 @@ abstract final class AppDialogs {
             side: BorderSide(color: semantic.border),
           ),
           contentPadding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              icon,
-              const SizedBox(height: 16),
-              Text(title, textAlign: TextAlign.center, style: titleStyle),
-              const SizedBox(height: 12),
-              Text(message, textAlign: TextAlign.center, style: messageStyle),
-              const SizedBox(height: 20),
-            ],
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                icon,
+                const SizedBox(height: 16),
+                Text(title, textAlign: TextAlign.center, style: titleStyle),
+                const SizedBox(height: 12),
+                Text(message, textAlign: TextAlign.center, style: messageStyle),
+                const SizedBox(height: 20),
+              ],
+            ),
           ),
           actionsPadding: const EdgeInsets.only(
             bottom: 16,

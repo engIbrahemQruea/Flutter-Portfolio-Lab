@@ -13,42 +13,56 @@ class NationalNoAndDateOfBirthField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // final _controller = context.read<AddUpdateScreenCubit>().controllers;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.baseline,
-      textBaseline: TextBaseline.alphabetic,
-      children: [
-        Expanded(
-          child: BlocBuilder<AddUpdateFormCubit, AddUpdateFormState>(
-            buildWhen: (previous, current) =>
-                previous.nationalNo != current.nationalNo,
-            builder: (context, state) {
-              return AppTextField(
-                label: 'National No',
-                prefixIcon: Icons.numbers_outlined,
-                controller: controllers.nationalNoController,
-                textInputAction: TextInputAction.next,
-                keyboardType: TextInputType.number,
-                maxLength: 15,
-                isReadOnly: state.screenStatusMode == ScreenStatus.update,
-                isChecking: state.nationalNo.isChecking,
-                isValid: state.nationalNo.isValid,
-                onChanged: (value) => context
-                    .read<AddUpdateFormCubit>()
-                    .onChangeNationalNo(value.trim()),
-                validator: (p0) {
-                  if (state.nationalNo.value.isEmpty) {
-                    return 'required National No';
-                  }
-                  return state.nationalNo.error;
-                },
-              );
-            },
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(child: DatePackerFromField(controllers: controllers)),
-      ],
+    final nationalField = BlocBuilder<AddUpdateFormCubit, AddUpdateFormState>(
+      buildWhen: (previous, current) =>
+          previous.nationalNo != current.nationalNo,
+      builder: (context, state) {
+        return AppTextField(
+          label: 'National No',
+          prefixIcon: Icons.numbers_outlined,
+          controller: controllers.nationalNoController,
+          textInputAction: TextInputAction.next,
+          keyboardType: TextInputType.number,
+          maxLength: 15,
+          isReadOnly: state.screenStatusMode == ScreenStatus.update,
+          isChecking: state.nationalNo.isChecking,
+          isValid: state.nationalNo.isValid,
+          onChanged: (value) => context
+              .read<AddUpdateFormCubit>()
+              .onChangeNationalNo(value.trim()),
+          validator: (p0) {
+            if (state.nationalNo.value.isEmpty) {
+              return 'required National No';
+            }
+            return state.nationalNo.error;
+          },
+        );
+      },
+    );
+
+    final dateField = DatePackerFromField(controllers: controllers);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 600) {
+          return Column(
+            spacing: 10,
+            children: [
+              nationalField,
+              dateField,
+            ],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Expanded(child: nationalField),
+            const SizedBox(width: 10),
+            Expanded(child: dateField),
+          ],
+        );
+      },
     );
   }
 }
