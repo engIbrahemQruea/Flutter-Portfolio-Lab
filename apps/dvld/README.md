@@ -3,8 +3,8 @@
 ![Dart SDK](https://img.shields.io/badge/Dart-%5E3.11.4-0175C2?logo=dart)
 ![Version](https://img.shields.io/badge/Version-1.0.0%2B1-blue)
 ![Architecture](https://img.shields.io/badge/Architecture-Clean%20Architecture-informational)
-![State Management](https://img.shields.io/badge/State%20Management-flutter__bloc%20(Cubit)-02569B)
-![Database](https://img.shields.io/badge/Database-SQLite%20(%2B%20FFI)-003B57)
+![State Management](<https://img.shields.io/badge/State%20Management-flutter__bloc%20(Cubit)-02569B>)
+![Database](<https://img.shields.io/badge/Database-SQLite%20(%2B%20FFI)-003B57>)
 
 A cross-platform Flutter application implementing a **Driving & Vehicle License Department (DVLD)** management system using **Clean Architecture**, **Cubit (`flutter_bloc`)**, **GetIt**, **GoRouter**, **Dartz (`Either<Failure, T>`)**, and local **SQLite** persistence (`sqflite` / `sqflite_common_ffi`).
 
@@ -70,6 +70,7 @@ It solves the problem of coordinating interdependent licensing workflows—perso
 Existing image assets in [`assets/`](assets/) are branding, wallpaper, and flavor icons (`assets/image/IconLogo.png`, `assets/image/LogoFinal.jpg`, `assets/image/wallpaper.jpg`, `assets/image/WallPaper2.jpg`, `assets/image/Cars48.png`, `assets/image/staging.png`, `assets/image/production.png`, `assets/staging/staging.svg`, `assets/production/production.svg`).
 
 Recommended screenshots to add under `docs/screenshots/`:
+
 1. Login screen (`LoginScreen`)
 2. Dashboard shell with the floating Applications navigation panel (`DashboardScreen`)
 3. People management grid and Add/Update Person form
@@ -83,29 +84,29 @@ Recommended screenshots to add under `docs/screenshots/`:
 
 Direct dependencies verified against [`pubspec.yaml`](pubspec.yaml) and actual imports in [`lib/`](lib/) and [`test/`](test/):
 
-| Package | Version Constraint | Category | Actual Usage |
-|---|---|---|---|
-| `flutter` | SDK (`dart: ^3.11.4`) | Framework | Core UI and application runtime |
-| `material_ui` | `^1.12.0` | UI Components | Primary UI widget library imported across screens and core widgets |
-| `flutter_bloc` / `bloc` | `^9.1.1` / `any` | State Management | `Cubit`, `BlocProvider`, `BlocBuilder`, `BlocObserver` (`SimpleBlocObserver`) |
-| `dartz` | `^0.10.1` | Functional Programming | `Either<Failure, T>` return types across repositories and use cases |
-| `equatable` | `^2.1.0` | Value Equality | Immutable entities, `Failure` classes, and Cubit states |
-| `get_it` | `^9.2.1` | Dependency Injection | Global service locator (`getIt`) in `dependency_injection.dart` |
-| `go_router` | `^17.3.0` | Navigation | `GoRouter`, `StatefulShellRoute.indexedStack`, query-parameter & `extra` routing |
-| `sqflite` / `sqflite_common_ffi` / `sqflite_common` | `2.4.2+1` / `2.4.0+3` / `any` | Local Database | SQLite persistence and desktop FFI initialization on Windows/Linux/macOS |
-| `shared_preferences` | `^2.5.5` | Local Storage | `SharedPrefHelper` for `REMEMBER_ME` and `CURRENT_USER` session persistence |
-| `formz` | `^0.8.0` | Form Validation | `FormzInput` validators (e.g., `UpdateTestTypesScreenCubit` inputs) |
-| `syncfusion_flutter_datagrid` | `^35.2.15` | Data Grid UI | Interactive tables for People, Users, Drivers, Applications, Licenses, Tests |
-| `flutter_context_menu` | `^0.4.2` | Desktop Context Menu | Row-level action context menus on data grids |
-| `image_picker` | `^1.2.3` | Media / Files | Selecting person profile images in `AddUpdatePeopleScreen` |
-| `uuid` | `^4.6.0` | Utilities | UUID v4 filenames when copying person images in `ClsUtility` |
-| `path` | `any` | Utilities | Cross-platform path joining (`AppDatabase`, `ClsUtility`) |
-| `intl` | `any` | Date Formatting | Date formatting helpers |
-| `window_manager` | `^0.7.2` | Desktop Windowing | Sets the native Windows window title per flavor in `bootstrapApp()` |
-| `cupertino_icons` | `^1.0.8` | Icons | Cupertino icon assets |
-| `mocktail` | `^1.0.5` | Testing & Mocking | Unit, Cubit, and widget flow test mocks (declared in `dependencies`) |
-| `bloc_test` | `^10.0.2` | Testing | `blocTest` assertions for Cubits (declared in `dependencies`) |
-| `flutter_lints` | `^6.0.0` | Static Analysis | Lint ruleset extended by `analysis_options.yaml` (`dev_dependencies`) |
+| Package                                             | Version Constraint            | Category               | Actual Usage                                                                     |
+| --------------------------------------------------- | ----------------------------- | ---------------------- | -------------------------------------------------------------------------------- |
+| `flutter`                                           | SDK (`dart: ^3.11.4`)         | Framework              | Core UI and application runtime                                                  |
+| `material_ui`                                       | `^1.12.0`                     | UI Components          | Primary UI widget library imported across screens and core widgets               |
+| `flutter_bloc` / `bloc`                             | `^9.1.1` / `any`              | State Management       | `Cubit`, `BlocProvider`, `BlocBuilder`, `BlocObserver` (`SimpleBlocObserver`)    |
+| `dartz`                                             | `^0.10.1`                     | Functional Programming | `Either<Failure, T>` return types across repositories and use cases              |
+| `equatable`                                         | `^2.1.0`                      | Value Equality         | Immutable entities, `Failure` classes, and Cubit states                          |
+| `get_it`                                            | `^9.2.1`                      | Dependency Injection   | Global service locator (`getIt`) in `dependency_injection.dart`                  |
+| `go_router`                                         | `^17.3.0`                     | Navigation             | `GoRouter`, `StatefulShellRoute.indexedStack`, query-parameter & `extra` routing |
+| `sqflite` / `sqflite_common_ffi` / `sqflite_common` | `2.4.2+1` / `2.4.0+3` / `any` | Local Database         | SQLite persistence and desktop FFI initialization on Windows/Linux/macOS         |
+| `shared_preferences`                                | `^2.5.5`                      | Local Storage          | `SharedPrefHelper` for `REMEMBER_ME` and `CURRENT_USER` session persistence      |
+| `formz`                                             | `^0.8.0`                      | Form Validation        | `FormzInput` validators (e.g., `UpdateTestTypesScreenCubit` inputs)              |
+| `syncfusion_flutter_datagrid`                       | `^35.2.15`                    | Data Grid UI           | Interactive tables for People, Users, Drivers, Applications, Licenses, Tests     |
+| `flutter_context_menu`                              | `^0.4.2`                      | Desktop Context Menu   | Row-level action context menus on data grids                                     |
+| `image_picker`                                      | `^1.2.3`                      | Media / Files          | Selecting person profile images in `AddUpdatePeopleScreen`                       |
+| `uuid`                                              | `^4.6.0`                      | Utilities              | UUID v4 filenames when copying person images in `ClsUtility`                     |
+| `path`                                              | `any`                         | Utilities              | Cross-platform path joining (`AppDatabase`, `ClsUtility`)                        |
+| `intl`                                              | `any`                         | Date Formatting        | Date formatting helpers                                                          |
+| `window_manager`                                    | `^0.7.2`                      | Desktop Windowing      | Sets the native Windows window title per flavor in `bootstrapApp()`              |
+| `cupertino_icons`                                   | `^1.0.8`                      | Icons                  | Cupertino icon assets                                                            |
+| `mocktail`                                          | `^1.0.5`                      | Testing & Mocking      | Unit, Cubit, and widget flow test mocks (declared in `dependencies`)             |
+| `bloc_test`                                         | `^10.0.2`                     | Testing                | `blocTest` assertions for Cubits (declared in `dependencies`)                    |
+| `flutter_lints`                                     | `^6.0.0`                      | Static Analysis        | Lint ruleset extended by `analysis_options.yaml` (`dev_dependencies`)            |
 
 > **Unused Declared Dependencies:** `awesome_dialog` (`^3.3.0`) and `path_provider` (`^2.1.6`) are listed in `pubspec.yaml` `dependencies` but are not currently imported anywhere in `lib/`. Dialogs are implemented with Material `AlertDialog` in [`AppDialogs`](lib/core/helpers/app_dialogs.dart).
 
@@ -122,6 +123,7 @@ DVLD implements **feature-first Clean Architecture** across `lib/features/` with
 - **Navigation:** `AppRouter` configures `GoRouter` with `LoginScreen` at `/` and a 5-branch `StatefulShellRoute.indexedStack` in `DashboardScreen`.
 
 For full layer analysis, state patterns, DI registrations, and navigation details, see:
+
 - [`docs/architecture/architecture-overview.md`](docs/architecture/architecture-overview.md)
 - [`docs/architecture/dependency-injection.md`](docs/architecture/dependency-injection.md)
 
@@ -227,24 +229,24 @@ apps/dvld/
 
 ### Feature Overview
 
-| Module | Status | Primary Screens | State Management |
-|---|---|---|---|
-| **Authentication (`login`)** | Implemented | `LoginScreen` | `LoginScreenCubit` |
-| **Dashboard Shell (`dashboard`)** | Partially Implemented* | `DashboardScreen` | Stateful widget (`_DashboardScreenState`) |
-| **People (`people`)** | Implemented | `PeopleScreen`, `AddUpdatePeopleScreen`, `PersonDetailsScreen` | `GetAllPeopleCubit`, `AddUpdateFormCubit`, `PersonDetailsCubit`, `PersonSelectorCubit` |
-| **Users (`manage_users`)** | Implemented | `ManageUsersScreen`, `AddUpdateUsersScreen`, `ShowDetailsUserScreen`, `ChangePasswordUserScreen` | `ManageUsersCubit`, `AddUpdateUserFormCubit`, `UserInformationCardCubit`, `ChangePasswordUserCubit` |
-| **Application Types (`application_types`)** | Implemented | `ApplicationTypesScreen`, `UpdateApplicationTypesScreen` | `ApplicationTypesScreenCubit`, `UpdateApplicationTypesScreenCubit` |
-| **Test Types (`test_types`)** | Implemented | `TestTypesScreen`, `UpdateTestTypesScreen` | `TestTypesScreenCubit`, `UpdateTestTypesScreenCubit` |
-| **Local License Apps (`local_license`)** | Implemented | `ListLocalDrivingLicenseApplicationsScreen`, `AddUpdateLocalDrivingLicenseApplicationScreen`, `ShowLocalDrivingLicenseApplicationInfoScreen`, `IssueFirstLicenseScreen` | `LocalDrivingLicenseApplicationsListScreenCubit`, `AddUpdateLocalDrLiApplicationScreenCubit`, `DrivingLicenseApplicationInfoCubit`, `IssueFirstLicenseCubit` |
-| **Test Scheduling & Taking (`tests`)** | Implemented | `TestAppointmentsListScreen`, `ScheduleTestWidgetScreen`, `TakeTestScreen` | `TestAppointmentsListCubit`, `ScheduleTestCubit`, `TakeTestCubit` |
-| **Drivers (`drivers`)** | Implemented | `DriversScreen` | `DriversScreenCubit` |
-| **Licenses Core & History (`licenses_core`)** | Implemented | `ShowLicenseInfoScreen`, `PersonLicenseHistoryScreen` | `ShowLicenseInfoCubit`, `DriverLicenseInfoWithFilterCubit`, `DriverLicensesHistoryControlCubit`, `PersonLicenseHistoryScreenCubit` |
-| **International Licenses (`international_license`)** | Implemented | `InternationalLicenseListScreen`, `NewInternationalLicenseScreen`, `ShowInternationalLicenseInfoScreen` | `InternationalLicenseListCubit`, `NewInternationalLicenseCubit`, `ShowInternationalLicenseInfoCubit` |
-| **Renew License (`renew_license_app`)** | Implemented | `RenewLicenseAppScreen` | `RenewLicenseAppCubit` |
-| **Replace License (`replace_license`)** | Implemented | `ReplaceLicenseScreen` | `ReplaceLicenseCubit` |
-| **Detain & Release (`detain_licenses`, `release_detained_license`)** | Implemented | `DetainLicenseListScreen`, `DetainLicenseScreen`, `ReleaseDetainedLicenseScreen` | `DetainedLicensesListCubit`, `DetainLicenseCubit`, `ReleaseDetainedLicenseCubit` |
+| Module                                                               | Status                  | Primary Screens                                                                                                                                                         | State Management                                                                                                                                             |
+| -------------------------------------------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Authentication (`login`)**                                         | Implemented             | `LoginScreen`                                                                                                                                                           | `LoginScreenCubit`                                                                                                                                           |
+| **Dashboard Shell (`dashboard`)**                                    | Partially Implemented\* | `DashboardScreen`                                                                                                                                                       | Stateful widget (`_DashboardScreenState`)                                                                                                                    |
+| **People (`people`)**                                                | Implemented             | `PeopleScreen`, `AddUpdatePeopleScreen`, `PersonDetailsScreen`                                                                                                          | `GetAllPeopleCubit`, `AddUpdateFormCubit`, `PersonDetailsCubit`, `PersonSelectorCubit`                                                                       |
+| **Users (`manage_users`)**                                           | Implemented             | `ManageUsersScreen`, `AddUpdateUsersScreen`, `ShowDetailsUserScreen`, `ChangePasswordUserScreen`                                                                        | `ManageUsersCubit`, `AddUpdateUserFormCubit`, `UserInformationCardCubit`, `ChangePasswordUserCubit`                                                          |
+| **Application Types (`application_types`)**                          | Implemented             | `ApplicationTypesScreen`, `UpdateApplicationTypesScreen`                                                                                                                | `ApplicationTypesScreenCubit`, `UpdateApplicationTypesScreenCubit`                                                                                           |
+| **Test Types (`test_types`)**                                        | Implemented             | `TestTypesScreen`, `UpdateTestTypesScreen`                                                                                                                              | `TestTypesScreenCubit`, `UpdateTestTypesScreenCubit`                                                                                                         |
+| **Local License Apps (`local_license`)**                             | Implemented             | `ListLocalDrivingLicenseApplicationsScreen`, `AddUpdateLocalDrivingLicenseApplicationScreen`, `ShowLocalDrivingLicenseApplicationInfoScreen`, `IssueFirstLicenseScreen` | `LocalDrivingLicenseApplicationsListScreenCubit`, `AddUpdateLocalDrLiApplicationScreenCubit`, `DrivingLicenseApplicationInfoCubit`, `IssueFirstLicenseCubit` |
+| **Test Scheduling & Taking (`tests`)**                               | Implemented             | `TestAppointmentsListScreen`, `ScheduleTestWidgetScreen`, `TakeTestScreen`                                                                                              | `TestAppointmentsListCubit`, `ScheduleTestCubit`, `TakeTestCubit`                                                                                            |
+| **Drivers (`drivers`)**                                              | Implemented             | `DriversScreen`                                                                                                                                                         | `DriversScreenCubit`                                                                                                                                         |
+| **Licenses Core & History (`licenses_core`)**                        | Implemented             | `ShowLicenseInfoScreen`, `PersonLicenseHistoryScreen`                                                                                                                   | `ShowLicenseInfoCubit`, `DriverLicenseInfoWithFilterCubit`, `DriverLicensesHistoryControlCubit`, `PersonLicenseHistoryScreenCubit`                           |
+| **International Licenses (`international_license`)**                 | Implemented             | `InternationalLicenseListScreen`, `NewInternationalLicenseScreen`, `ShowInternationalLicenseInfoScreen`                                                                 | `InternationalLicenseListCubit`, `NewInternationalLicenseCubit`, `ShowInternationalLicenseInfoCubit`                                                         |
+| **Renew License (`renew_license_app`)**                              | Implemented             | `RenewLicenseAppScreen`                                                                                                                                                 | `RenewLicenseAppCubit`                                                                                                                                       |
+| **Replace License (`replace_license`)**                              | Implemented             | `ReplaceLicenseScreen`                                                                                                                                                  | `ReplaceLicenseCubit`                                                                                                                                        |
+| **Detain & Release (`detain_licenses`, `release_detained_license`)** | Implemented             | `DetainLicenseListScreen`, `DetainLicenseScreen`, `ReleaseDetainedLicenseScreen`                                                                                        | `DetainedLicensesListCubit`, `DetainLicenseCubit`, `ReleaseDetainedLicenseCubit`                                                                             |
 
-*\*Dashboard note: The `NavigationRail`, floating Applications sub-menu, and route shell work as expected, while the top AppBar action icons (`Settings`, `Notifications`, `Profile`) currently have empty `onPressed: () {}` handlers and the root `/dashboard` and `/applications` branches render empty placeholder `Text('')` widgets over the wallpaper.*
+_\*Dashboard note: The `NavigationRail`, floating Applications sub-menu, and route shell work as expected, while the top AppBar action icons (`Settings`, `Notifications`, `Profile`) currently have empty `onPressed: () {}` handlers and the root `/dashboard` and `/applications` branches render empty placeholder `Text('')` widgets over the wallpaper._
 
 ### Core Module Summaries
 
@@ -263,26 +265,26 @@ DVLD uses local **SQLite** (`dvld_database.db`, version `1`) with `PRAGMA foreig
 
 ### Database Tables & Views
 
-| Table / View | Type | Primary Key | Key Relationships |
-|---|---|---|---|
-| `countries` | Table | `country_id` | Referenced by `people.nationality_country_id` |
-| `people` | Table | `person_id` | FK to `countries`; referenced by `users`, `applications`, `Drivers` |
-| `users` | Table | `user_id` | Unique FK to `people`; referenced as creator/releaser across transactional tables |
-| `application_types` | Table | `application_type_id` | Referenced by `applications.application_type_id` |
-| `test_types` | Table | `test_type_id` | Referenced by `TestAppointments.TestTypeID` |
-| `license_classes` | Table | `license_class_id` | Referenced by `local_driving_license_applications`, `licenses` |
-| `applications` | Table | `application_id` | FKs to `people`, `application_types`, `users` |
-| `local_driving_license_applications` | Table | `local_driving_license_application_id` | FKs to `applications`, `license_classes` |
-| `TestAppointments` | Table | `TestAppointmentID` | FKs to `test_types`, `local_driving_license_applications`, `users`, `applications` (nullable retake) |
-| `tests` | Table | `test_id` | FKs to `TestAppointments`, `users` |
-| `Drivers` | Table | `DriverID` | FKs to `people`, `users` |
-| `licenses` | Table | `license_id` | FKs to `applications`, `Drivers`, `license_classes`, `users` |
-| `InternationalLicenses` | Table | `InternationalLicenseID` | FKs to `applications`, `Drivers`, `licenses`, `users` |
-| `DetainedLicenses` | Table | `DetainID` | FKs to `licenses`, `users` (creator & optional releaser), `applications` (optional release) |
-| `local_driving_license_applications_view` | View | — | Joins local apps, applications, license classes, people, and passed test count |
-| `Drivers_View` | View | — | Joins drivers, people, and active license count |
-| `TestAppointments_View` | View | — | Joins appointments, test types, local apps, applications, people, license classes |
-| `DetainedLicenses_View` | View | — | Joins detained licenses, licenses, drivers, and people |
+| Table / View                              | Type  | Primary Key                            | Key Relationships                                                                                    |
+| ----------------------------------------- | ----- | -------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `countries`                               | Table | `country_id`                           | Referenced by `people.nationality_country_id`                                                        |
+| `people`                                  | Table | `person_id`                            | FK to `countries`; referenced by `users`, `applications`, `Drivers`                                  |
+| `users`                                   | Table | `user_id`                              | Unique FK to `people`; referenced as creator/releaser across transactional tables                    |
+| `application_types`                       | Table | `application_type_id`                  | Referenced by `applications.application_type_id`                                                     |
+| `test_types`                              | Table | `test_type_id`                         | Referenced by `TestAppointments.TestTypeID`                                                          |
+| `license_classes`                         | Table | `license_class_id`                     | Referenced by `local_driving_license_applications`, `licenses`                                       |
+| `applications`                            | Table | `application_id`                       | FKs to `people`, `application_types`, `users`                                                        |
+| `local_driving_license_applications`      | Table | `local_driving_license_application_id` | FKs to `applications`, `license_classes`                                                             |
+| `TestAppointments`                        | Table | `TestAppointmentID`                    | FKs to `test_types`, `local_driving_license_applications`, `users`, `applications` (nullable retake) |
+| `tests`                                   | Table | `test_id`                              | FKs to `TestAppointments`, `users`                                                                   |
+| `Drivers`                                 | Table | `DriverID`                             | FKs to `people`, `users`                                                                             |
+| `licenses`                                | Table | `license_id`                           | FKs to `applications`, `Drivers`, `license_classes`, `users`                                         |
+| `InternationalLicenses`                   | Table | `InternationalLicenseID`               | FKs to `applications`, `Drivers`, `licenses`, `users`                                                |
+| `DetainedLicenses`                        | Table | `DetainID`                             | FKs to `licenses`, `users` (creator & optional releaser), `applications` (optional release)          |
+| `local_driving_license_applications_view` | View  | —                                      | Joins local apps, applications, license classes, people, and passed test count                       |
+| `Drivers_View`                            | View  | —                                      | Joins drivers, people, and active license count                                                      |
+| `TestAppointments_View`                   | View  | —                                      | Joins appointments, test types, local apps, applications, people, license classes                    |
+| `DetainedLicenses_View`                   | View  | —                                      | Joins detained licenses, licenses, drivers, and people                                               |
 
 ### Entity Relationship Summary
 
@@ -405,14 +407,14 @@ The repository contains **185 test files** under [`test/`](test/) mirroring `lib
 
 ### Test Suite Breakdown
 
-| Layer / Type | Test File Count | Scope |
-|---|---|---|
-| **Domain Unit Tests** (`domain/`) | 116 | Entities, parameter objects, and use cases |
-| **Data Unit Tests** (`data/`) | 20 | Models (`fromMap`/`toMap`) and repository implementations (`RepositoryGuard`) |
-| **Cubit Tests** (`ui/**/logic/`, `presentation/logic/`) | 18 | State transitions, debounced filtering, form validation via `bloc_test` |
-| **Screen/Widget Flow Tests** (`integration/`) | 27 | `testWidgets` screen flows wired with `getIt`, `GoRouter`, and `mocktail` mocks |
-| **Component Widget Tests** (`ui/screen/`) | 4 | Focused UI widget tests (`replace_license` screens and widgets) |
-| **Total** | **185** | **All features (`applications`: 50, `tests`: 49, `licenses`: 44, `people`: 16, `manage_users`: 15, `drivers`: 10, `login`: 1)** |
+| Layer / Type                                            | Test File Count | Scope                                                                                                                           |
+| ------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| **Domain Unit Tests** (`domain/`)                       | 116             | Entities, parameter objects, and use cases                                                                                      |
+| **Data Unit Tests** (`data/`)                           | 20              | Models (`fromMap`/`toMap`) and repository implementations (`RepositoryGuard`)                                                   |
+| **Cubit Tests** (`ui/**/logic/`, `presentation/logic/`) | 18              | State transitions, debounced filtering, form validation via `bloc_test`                                                         |
+| **Screen/Widget Flow Tests** (`integration/`)           | 27              | `testWidgets` screen flows wired with `getIt`, `GoRouter`, and `mocktail` mocks                                                 |
+| **Component Widget Tests** (`ui/screen/`)               | 4               | Focused UI widget tests (`replace_license` screens and widgets)                                                                 |
+| **Total**                                               | **185**         | **All features (`applications`: 50, `tests`: 49, `licenses`: 44, `people`: 16, `manage_users`: 15, `drivers`: 10, `login`: 1)** |
 
 ### Running Tests
 
@@ -426,6 +428,7 @@ flutter test test/features/people/
 ```
 
 **Verified Test Execution Results (2026-12-19):**
+
 - **Targeted Flow Run (`flutter test test/features/login/integration/login_screen_flow_test.dart`):** `14` passed, `0` failed (`All tests passed!`).
 - **Full Suite Run (`flutter test`):** Observed `1358` passed and `1` failed (`test/features/applications/replace_license/integration/replace_license_flow_test.dart` — `FlutterError.onError` assertion `_pendingExceptionDetails != null`) across `140` reporting test files before the runner stalled after `update_test_types_screen_flow_test.dart` and was cancelled manually.
 
@@ -450,6 +453,7 @@ flutter analyze
 ```
 
 **Verified `flutter analyze` Result (2026-12-19):**
+
 - `155 issues found` (`0` errors, `82` warnings, `73` info diagnostics — primarily dead null-aware expressions, deprecated `window` test bindings, unused imports/variables, and `avoid_types_as_parameter_names`).
 
 ---
@@ -523,5 +527,5 @@ This application resides inside the `flutter-portfolio-lab` repository, which is
 
 - **Author:** Ibrahim Qurea
 - **GitHub:** [@engIbrahemQruea](https://github.com/engIbrahemQruea)
-- **LinkedIn:** [Ibrahem Qruea](https://www.linkedin.com/in/engIbrahemQruea)
+- **LinkedIn:** [Ibrahem Qruea](https://www.linkedin.com/in/ibrahem-qureai-ba901138a)
 - **Repository:** [flutter-portfolio-lab](https://github.com/engIbrahemQruea/flutter-portfolio-lab)
