@@ -1,5 +1,6 @@
 import 'package:dvld/core/database/app_database.dart';
 import 'package:dvld/core/helpers/shared_pref_helper.dart';
+import 'package:dvld/core/theming/theme_cubit.dart';
 import 'package:dvld/features/applications/application_types/data/data_sources/application_type_table.dart';
 import 'package:dvld/features/applications/application_types/data/index_data_application_type.dart';
 import 'package:dvld/features/applications/application_types/domain/index_domain_application_type.dart';
@@ -168,6 +169,7 @@ Future<void> setupGetIt() async {
   getIt.registerSingleton<AppDatabase>(appDatabase);
 
   await registerSharedPreferences();
+  registerThemeDependencies();
 
   /// Auth & People
   registerLoginDependencies();
@@ -240,6 +242,10 @@ Future<void> registerSharedPreferences() async {
   getIt.registerLazySingleton<SharedPrefHelper>(
     () => SharedPrefHelper(sharedPreferences),
   );
+}
+
+void registerThemeDependencies() {
+  getIt.registerFactory<ThemeCubit>(() => ThemeCubit(getIt()));
 }
 
 void registerLoginDependencies() {

@@ -1,6 +1,8 @@
 import 'package:dvld/core/helpers/constance.dart';
 import 'package:dvld/core/routing/routing.dart';
 import 'package:dvld/core/theming/app_text_styles.dart';
+import 'package:dvld/core/theming/theme_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SubMenuItem {
@@ -176,6 +178,82 @@ class _DashboardScreenState extends State<DashboardScreen> {
             onPressed: () => setState(() => _isPanelOpen = !_isPanelOpen),
           ),
           actions: [
+            PopupMenuButton<String>(
+              onSelected: (value) {
+                if (value == 'Change Theme') {
+                  context.read<ThemeCubit>().toggleTheme();
+                }
+              },
+              itemBuilder: (context) {
+                return [
+                  const PopupMenuItem<String>(
+                    value: 'settings',
+                    child: Row(
+                      children: [
+                        Icon(Icons.settings, size: 18),
+                        SizedBox(width: 8),
+                        Text('Settings'),
+                      ],
+                    ),
+                  ),
+                  const PopupMenuItem<String>(
+                    value: 'notifications',
+                    child: Row(
+                      children: [
+                        Icon(Icons.notifications, size: 18),
+                        SizedBox(width: 8),
+                        Text('Notifications'),
+                      ],
+                    ),
+                  ),
+                  const PopupMenuItem<String>(
+                    value: 'profile',
+                    child: Row(
+                      children: [
+                        Icon(Icons.person_pin_rounded, size: 18),
+                        SizedBox(width: 8),
+                        Text('Profile'),
+                      ],
+                    ),
+                  ),
+                  const PopupMenuItem<String>(
+                    value: 'logout',
+                    child: Row(
+                      children: [
+                        Icon(Icons.logout, size: 18),
+                        SizedBox(width: 8),
+                        Text('Logout'),
+                      ],
+                    ),
+                  ),
+                  PopupMenuItem<String>(
+                    value: 'Change Theme',
+                    child: Row(
+                      children: [
+                        const Icon(Icons.color_lens_outlined, size: 18),
+                        const SizedBox(width: 8),
+                        const Text('Dark'),
+                        const SizedBox(width: 8),
+                        BlocBuilder<ThemeCubit, ThemeMode>(
+                          builder: (context, themeMode) {
+                            return Switch(
+                              value: themeMode == ThemeMode.light,
+                              onChanged: (isLight) {
+                                context.read<ThemeCubit>().setThemeMode(
+                                  isLight ? ThemeMode.light : ThemeMode.dark,
+                                );
+                              },
+                            );
+                          },
+                        ),
+                        const SizedBox(width: 8),
+                        const Text('Light'),
+                      ],
+                    ),
+                  ),
+                ];
+              },
+            ),
             IconButton(
               tooltip: 'Settings',
               icon: const Icon(Icons.settings),
