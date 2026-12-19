@@ -186,41 +186,57 @@ class _DashboardScreenState extends State<DashboardScreen> {
               },
               itemBuilder: (context) {
                 return [
-                  const PopupMenuItem<String>(
+                  PopupMenuItem<String>(
                     value: 'settings',
                     child: Row(
                       children: [
-                        Icon(Icons.settings, size: 18),
+                        Icon(
+                          Icons.settings,
+                          size: 18,
+                          color: colorScheme.secondaryContainer,
+                        ),
                         SizedBox(width: 8),
                         Text('Settings'),
                       ],
                     ),
                   ),
-                  const PopupMenuItem<String>(
+                  PopupMenuItem<String>(
                     value: 'notifications',
                     child: Row(
                       children: [
-                        Icon(Icons.notifications, size: 18),
+                        Icon(
+                          Icons.notifications,
+                          size: 18,
+                          color: colorScheme.secondaryContainer,
+                        ),
                         SizedBox(width: 8),
                         Text('Notifications'),
                       ],
                     ),
                   ),
-                  const PopupMenuItem<String>(
+                  PopupMenuItem<String>(
                     value: 'profile',
                     child: Row(
                       children: [
-                        Icon(Icons.person_pin_rounded, size: 18),
+                        Icon(
+                          Icons.person_pin_rounded,
+                          size: 18,
+                          color: colorScheme.secondaryContainer,
+                        ),
                         SizedBox(width: 8),
                         Text('Profile'),
                       ],
                     ),
                   ),
-                  const PopupMenuItem<String>(
+                  PopupMenuItem<String>(
                     value: 'logout',
                     child: Row(
                       children: [
-                        Icon(Icons.logout, size: 18),
+                        Icon(
+                          Icons.logout,
+                          size: 18,
+                          color: colorScheme.secondaryContainer,
+                        ),
                         SizedBox(width: 8),
                         Text('Logout'),
                       ],
@@ -230,10 +246,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     value: 'Change Theme',
                     child: Row(
                       children: [
-                        const Icon(Icons.color_lens_outlined, size: 18),
-                        const SizedBox(width: 8),
-                        const Text('Dark'),
-                        const SizedBox(width: 8),
+                        Icon(
+                          Icons.color_lens_outlined,
+                          size: 18,
+                          color: colorScheme.secondaryContainer,
+                        ),
+                        SizedBox(width: 8),
+                        Text('Dark'),
+                        SizedBox(width: 8),
                         BlocBuilder<ThemeCubit, ThemeMode>(
                           builder: (context, themeMode) {
                             return Switch(
@@ -256,17 +276,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
             IconButton(
               tooltip: 'Settings',
-              icon: const Icon(Icons.settings),
+              icon: Icon(Icons.settings, color: colorScheme.secondaryContainer),
               onPressed: () {},
             ),
             IconButton(
               tooltip: 'Notifications',
-              icon: const Icon(Icons.notifications),
+              icon: Icon(
+                Icons.notifications,
+                color: colorScheme.secondaryContainer,
+              ),
               onPressed: () {},
             ),
             IconButton(
               tooltip: 'Profile',
-              icon: const Icon(Icons.person_pin_rounded),
+              icon: Icon(
+                Icons.person_pin_rounded,
+                color: colorScheme.secondaryContainer,
+              ),
               onPressed: () {},
             ),
           ],
