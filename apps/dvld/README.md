@@ -425,7 +425,9 @@ flutter test test/features/login/integration/login_screen_flow_test.dart
 flutter test test/features/people/
 ```
 
-<!-- TEST_RESULTS_PLACEHOLDER -->
+**Verified Test Execution Results (2026-12-19):**
+- **Targeted Flow Run (`flutter test test/features/login/integration/login_screen_flow_test.dart`):** `14` passed, `0` failed (`All tests passed!`).
+- **Full Suite Run (`flutter test`):** Observed `1358` passed and `1` failed (`test/features/applications/replace_license/integration/replace_license_flow_test.dart` — `FlutterError.onError` assertion `_pendingExceptionDetails != null`) across `140` reporting test files before the runner stalled after `update_test_types_screen_flow_test.dart` and was cancelled manually.
 
 ---
 
@@ -495,6 +497,7 @@ Platform directories present in the repository: `windows/`, `linux/`, `macos/`, 
 - **Unused Dependencies & Misplaced Dev Packages:** `awesome_dialog` and `path_provider` are unused in `lib/`; `mocktail` and `bloc_test` are listed under `dependencies:` instead of `dev_dependencies:`.
 - **Web Incompatibility:** Direct `dart:io` imports across 8 files and `sqflite_common_ffi` usage prevent Flutter Web execution.
 - **Static Analysis & Deep Windows Paths:** `flutter analyze` currently exits with `155` warnings/info diagnostics (`0` errors). Additionally, several nested file paths under `lib/features/applications/driving_license_services/new_driving_license/local_license/` exceed 260 characters on Windows if long-path support is disabled.
+- **Full Test Suite Hang / Existing Failure:** Running the entire `flutter test` suite hit 1 assertion failure in `replace_license_flow_test.dart` (`FlutterError.onError` restoration) and stalled after `1358` passing tests (`140` files reported), requiring manual cancellation.
 
 ---
 
