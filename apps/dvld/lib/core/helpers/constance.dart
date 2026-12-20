@@ -13,6 +13,8 @@ const String imagePathWallPaper = 'assets/image/wallpaper.jpg';
 const String imagePathWallPaper2 = 'assets/image/WallPaper2.jpg';
 
 abstract final class FlavorConstants {
+  static const String apiUrlDevelopment = 'https://dev-api.myapp.com';
+  static const String appNameDevelopment = 'DVLD Development';
   static const String apiUrlStaging = 'https://staging-api.myapp.com';
   static const String appNameStaging = 'DVLD Staging';
   static const String apiUrlProduction = 'https://api.myapp.com';
