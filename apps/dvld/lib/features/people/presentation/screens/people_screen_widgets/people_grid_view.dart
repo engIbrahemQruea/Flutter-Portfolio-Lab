@@ -131,6 +131,8 @@ class PeopleGridView extends StatelessWidget {
       selectionMode: SelectionMode.single,
       showCheckboxColumn: true,
       onCheckboxValueChanged: (_) {},
+      onCellTap: (details) =>
+          _handleCellSecondaryTap(context, details, dataSource),
       onCellSecondaryTap: (details) =>
           _handleCellSecondaryTap(context, details, dataSource),
       allowSorting: true,

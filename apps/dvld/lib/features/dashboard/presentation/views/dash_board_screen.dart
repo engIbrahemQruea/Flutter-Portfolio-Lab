@@ -174,16 +174,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 child: Column(
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 16,
+                      ),
                       decoration: BoxDecoration(
-                        color: colorScheme.primaryContainer.withValues(alpha: 0.55),
+                        color: colorScheme.primaryContainer.withValues(
+                          alpha: 0.55,
+                        ),
                         border: Border(
                           bottom: BorderSide(color: colorScheme.outlineVariant),
                         ),
                       ),
                       child: Row(
                         children: [
-                          Icon(Icons.app_registration, color: colorScheme.primary),
+                          Icon(
+                            Icons.app_registration,
+                            color: colorScheme.primary,
+                          ),
                           const SizedBox(width: 10),
                           Text(
                             'Applications',
@@ -231,30 +239,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               },
             ),
           ),
-          actions: [
-            CustomPopupMenuButton(colorScheme: colorScheme),
-            IconButton(
-              tooltip: 'Settings',
-              icon: Icon(Icons.settings, color: colorScheme.secondaryContainer),
-              onPressed: () {},
-            ),
-            IconButton(
-              tooltip: 'Notifications',
-              icon: Icon(
-                Icons.notifications,
-                color: colorScheme.secondaryContainer,
-              ),
-              onPressed: () {},
-            ),
-            IconButton(
-              tooltip: 'Profile',
-              icon: Icon(
-                Icons.person_pin_rounded,
-                color: colorScheme.secondaryContainer,
-              ),
-              onPressed: () {},
-            ),
-          ],
+          actions: [CustomPopupMenuButton(colorScheme: colorScheme)],
         ),
         body: Stack(
           children: [

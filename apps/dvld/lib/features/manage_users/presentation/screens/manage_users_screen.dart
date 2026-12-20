@@ -3,13 +3,14 @@ import 'package:dvld/core/helpers/spacing.dart';
 import 'package:dvld/core/routing/routes.dart';
 import 'package:dvld/core/theming/app_semantic_colors.dart';
 import 'package:dvld/core/theming/app_text_styles.dart';
+import 'package:dvld/features/manage_users/domain/entities/user_entity.dart';
 import 'package:dvld/features/manage_users/presentation/helpers/user_data_source.dart';
 import 'package:dvld/features/manage_users/presentation/logic/cubit/manage_users_cubit.dart';
 import 'package:dvld/features/manage_users/presentation/screens/add_update_users_screen/helpers/enum_user_menu_action.dart';
 import 'package:dvld/features/manage_users/presentation/screens/widgets/filter_users_by.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:syncfusion_flutter_datagrid/datagrid.dart';
 
 class ManageUsersScreen extends StatelessWidget {
@@ -289,23 +290,12 @@ class ManageUsersScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-                      onCellSecondaryTap: (details) async {
-                        final rowIndex = details.rowColumnIndex.rowIndex;
-                        if (rowIndex <= 0 || rowIndex > users.length) return;
 
-                        final selectedUserId = users[rowIndex - 1].userID;
-                        if (selectedUserId == null) return;
+                      onCellTap: (details) =>
+                          _handleSecondaryTap(context, details, users),
 
-                        final action = await _showContextMenu(
-                          context,
-                          details.globalPosition,
-                          selectedUserId,
-                        );
-
-                        if (context.mounted && action != null) {
-                          context.read<ManageUsersCubit>().getAllUsers();
-                        }
-                      },
+                      onCellSecondaryTap: (details) =>
+                          _handleSecondaryTap(context, details, users),
                       columns: _buildGridColumns(context),
                     );
                   }
@@ -325,6 +315,30 @@ class ManageUsersScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _handleSecondaryTap(
+    BuildContext context,
+    DataGridCellTapDetails details,
+    List<UserEntity> users,
+  ) async {
+    {
+      final rowIndex = details.rowColumnIndex.rowIndex;
+      if (rowIndex <= 0 || rowIndex > users.length) return;
+
+      final selectedUserId = users[rowIndex - 1].userID;
+      if (selectedUserId == null) return;
+
+      final action = await _showContextMenu(
+        context,
+        details.globalPosition,
+        selectedUserId,
+      );
+
+      if (context.mounted && action != null) {
+        context.read<ManageUsersCubit>().getAllUsers();
+      }
+    }
   }
 
   List<GridColumn> _buildGridColumns(BuildContext context) {

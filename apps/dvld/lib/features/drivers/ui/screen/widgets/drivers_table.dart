@@ -1,11 +1,12 @@
 import 'package:dvld/core/helpers/spacing.dart';
 import 'package:dvld/core/theming/app_text_styles.dart';
+import 'package:dvld/features/drivers/domain/entities/read_entity/drivers_item_entity.dart';
 import 'package:dvld/features/drivers/ui/logic/drivers_screen_cubit/drivers_screen_cubit.dart';
 import 'package:dvld/features/drivers/ui/screen/widgets/driver_filter_bar.dart';
 import 'package:dvld/features/drivers/ui/screen/widgets/driver_show_context_menu.dart';
 import 'package:dvld/features/drivers/ui/screen/widgets/drivers_table_data_source.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:syncfusion_flutter_datagrid/datagrid.dart';
 
 class DriversTable extends StatelessWidget {
@@ -106,34 +107,20 @@ class DriversTable extends StatelessWidget {
                             ).copyWith(fontWeight: FontWeight.w700),
                           ),
                         ),
-                        onCellSecondaryTap: (details) async {
-                          final rowIndex = details.rowColumnIndex.rowIndex;
-                          if (rowIndex <= 0 || rowIndex > filtered.length) {
-                            return;
-                          }
-
-                          final selectedDriver = filtered[rowIndex - 1];
-                          final selectedPersonId = selectedDriver.personID;
-
-                          final selectedAction = await context
-                              .showDriverContextMenu(details.globalPosition);
-
-                          if (selectedAction == null || !context.mounted) {
-                            return;
-                          }
-
-                          final isSuccess = await handleDriverMenuAction(
-                            context,
-                            selectedAction,
-                            selectedPersonId,
-                          );
-
-                          if (isSuccess && context.mounted) {
-                            driversCubit.onFilterChanged(
-                              value: state.filterValue,
-                            );
-                          }
-                        },
+                        onCellTap: (details) => _handleSecondaryTap(
+                          details,
+                          filtered,
+                          context,
+                          driversCubit,
+                          state,
+                        ),
+                        onCellSecondaryTap: (details) => _handleSecondaryTap(
+                          details,
+                          filtered,
+                          context,
+                          driversCubit,
+                          state,
+                        ),
                         columns: _buildGridColumns(context),
                       ),
               ),
@@ -154,6 +141,42 @@ class DriversTable extends StatelessWidget {
         };
       },
     );
+  }
+
+  Future<void> _handleSecondaryTap(
+    DataGridCellTapDetails details,
+    List<DriversItemEntity> filtered,
+    BuildContext context,
+    DriversScreenCubit driversCubit,
+    DriversScreenCubitLoaded state,
+  ) async {
+    {
+      final rowIndex = details.rowColumnIndex.rowIndex;
+      if (rowIndex <= 0 || rowIndex > filtered.length) {
+        return;
+      }
+
+      final selectedDriver = filtered[rowIndex - 1];
+      final selectedPersonId = selectedDriver.personID;
+
+      final selectedAction = await context.showDriverContextMenu(
+        details.globalPosition,
+      );
+
+      if (selectedAction == null || !context.mounted) {
+        return;
+      }
+
+      final isSuccess = await handleDriverMenuAction(
+        context,
+        selectedAction,
+        selectedPersonId,
+      );
+
+      if (isSuccess && context.mounted) {
+        driversCubit.onFilterChanged(value: state.filterValue);
+      }
+    }
   }
 
   List<GridColumn> _buildGridColumns(BuildContext context) {

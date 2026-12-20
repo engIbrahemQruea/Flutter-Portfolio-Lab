@@ -169,6 +169,8 @@ class _ListLocalDrivingLicenseApplicationsScreenState
                               ),
                             ),
                           ),
+                          onCellTap: (details) =>
+                              _handleSecondaryTap(context, details),
                           onCellSecondaryTap: (details) =>
                               _handleSecondaryTap(context, details),
                           columns: _buildGridColumns(context),
