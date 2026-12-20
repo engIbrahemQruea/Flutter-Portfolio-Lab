@@ -4,8 +4,8 @@ import 'package:dvld/core/helpers/constance.dart';
 
 void main() async {
   final AppConfig appConfig = AppConfig(
-    apiUrl: FlavorConstants.apiUrlStaging,
-    appName: FlavorConstants.appNameStaging,
+    apiUrl: FlavorConstants.apiUrlDevelopment,
+    appName: FlavorConstants.appNameDevelopment,
   );
 
   await bootstrapApp(appConfig: appConfig);
