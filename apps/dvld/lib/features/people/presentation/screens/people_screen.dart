@@ -23,58 +23,63 @@ class PeopleScreen extends StatelessWidget {
         centerTitle: true,
         title: Text('Manage People', style: AppTextStyles.titleLarge(context)),
       ),
-      body: Column(
-        children: [
-          const CustomRowFilterWidget(),
-          verticalSpace(10),
-          Expanded(
-            child: BlocBuilder<GetAllPeopleCubit, GetAllPeopleState>(
-              builder: (context, state) {
-                if (state is GetAllPeopleLoading) {
-                  return Center(
-                    child: CircularProgressIndicator(
-                      color: colorScheme.primary,
-                    ),
-                  );
-                }
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final isShortHeight = constraints.maxHeight < 550;
+          return Column(
+            children: [
+              const CustomRowFilterWidget(),
+              verticalSpace(isShortHeight ? 4 : 10),
+              Expanded(
+                child: BlocBuilder<GetAllPeopleCubit, GetAllPeopleState>(
+                  builder: (context, state) {
+                    if (state is GetAllPeopleLoading) {
+                      return Center(
+                        child: CircularProgressIndicator(
+                          color: colorScheme.primary,
+                        ),
+                      );
+                    }
 
-                if (state is GetAllPeopleSuccess) {
-                  final people = state.people
-                      .whereType<PeopleEntity>()
-                      .toList();
+                    if (state is GetAllPeopleSuccess) {
+                      final people = state.people
+                          .whereType<PeopleEntity>()
+                          .toList();
 
-                  if (people.isEmpty) {
-                    return Center(
-                      child: Text(
-                        ' No people found. Please add some people. ',
-                        style: AppTextStyles.bodyRegular(context),
-                      ),
-                    );
-                  }
+                      if (people.isEmpty) {
+                        return Center(
+                          child: Text(
+                            ' No people found. Please add some people. ',
+                            style: AppTextStyles.bodyRegular(context),
+                          ),
+                        );
+                      }
 
-                  return PeopleGridView(people: people);
-                }
+                      return PeopleGridView(people: people);
+                    }
 
-                if (state is GetAllPeopleFailure) {
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Text(
-                        state.errMessage,
-                        textAlign: TextAlign.center,
-                        style: AppTextStyles.bodyMedium(
-                          context,
-                        ).copyWith(color: semantic.error),
-                      ),
-                    ),
-                  );
-                }
+                    if (state is GetAllPeopleFailure) {
+                      return Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Text(
+                            state.errMessage,
+                            textAlign: TextAlign.center,
+                            style: AppTextStyles.bodyMedium(
+                              context,
+                            ).copyWith(color: semantic.error),
+                          ),
+                        ),
+                      );
+                    }
 
-                return const SizedBox.shrink();
-              },
-            ),
-          ),
-        ],
+                    return const SizedBox.shrink();
+                  },
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

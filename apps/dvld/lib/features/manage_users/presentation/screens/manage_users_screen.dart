@@ -3,13 +3,14 @@ import 'package:dvld/core/helpers/spacing.dart';
 import 'package:dvld/core/routing/routes.dart';
 import 'package:dvld/core/theming/app_semantic_colors.dart';
 import 'package:dvld/core/theming/app_text_styles.dart';
+import 'package:dvld/features/manage_users/domain/entities/user_entity.dart';
 import 'package:dvld/features/manage_users/presentation/helpers/user_data_source.dart';
 import 'package:dvld/features/manage_users/presentation/logic/cubit/manage_users_cubit.dart';
 import 'package:dvld/features/manage_users/presentation/screens/add_update_users_screen/helpers/enum_user_menu_action.dart';
 import 'package:dvld/features/manage_users/presentation/screens/widgets/filter_users_by.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:syncfusion_flutter_datagrid/datagrid.dart';
 
 class ManageUsersScreen extends StatelessWidget {
@@ -219,112 +220,131 @@ class ManageUsersScreen extends StatelessWidget {
         centerTitle: true,
       ),
       body: SafeArea(
-        child: Column(
-          children: [
-            verticalSpace(20),
-            const FilterUsersBy(),
-            verticalSpace(20),
-            Expanded(
-              child: BlocBuilder<ManageUsersCubit, ManageUsersCubitState>(
-                buildWhen: (previous, current) =>
-                    previous.users != current.users ||
-                    previous.filteredUsers != current.filteredUsers ||
-                    previous.selectedFilterOption !=
-                        current.selectedFilterOption ||
-                    previous.usersStatus != current.usersStatus ||
-                    previous.searchQuery != current.searchQuery,
-                builder: (context, state) {
-                  if (state.isLoading) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final isShortHeight = constraints.maxHeight < 550;
+            return Column(
+              children: [
+                verticalSpace(isShortHeight ? 8 : 20),
+                const FilterUsersBy(),
+                verticalSpace(isShortHeight ? 8 : 20),
+                Expanded(
+                  child: BlocBuilder<ManageUsersCubit, ManageUsersCubitState>(
+                    buildWhen: (previous, current) =>
+                        previous.users != current.users ||
+                        previous.filteredUsers != current.filteredUsers ||
+                        previous.selectedFilterOption !=
+                            current.selectedFilterOption ||
+                        previous.usersStatus != current.usersStatus ||
+                        previous.searchQuery != current.searchQuery,
+                    builder: (context, state) {
+                      if (state.isLoading) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
 
-                  if (state.isFailure) {
-                    return Center(
-                      child: Text(
-                        state.errorMessage ?? 'Something went wrong',
-                        style: AppTextStyles.bodyLarge(
-                          context,
-                        ).copyWith(color: semantic.error),
-                      ),
-                    );
-                  }
+                      if (state.isFailure) {
+                        return Center(
+                          child: Text(
+                            state.errorMessage ?? 'Something went wrong',
+                            style: AppTextStyles.bodyLarge(
+                              context,
+                            ).copyWith(color: semantic.error),
+                          ),
+                        );
+                      }
 
-                  if (state.isSuccess) {
-                    final isFiltering = !state.hasNoFilter;
-                    final users = isFiltering
-                        ? state.filteredUsers
-                        : state.users;
+                      if (state.isSuccess) {
+                        final isFiltering = !state.hasNoFilter;
+                        final users = isFiltering
+                            ? state.filteredUsers
+                            : state.users;
 
-                    if (users.isEmpty) {
+                        if (users.isEmpty) {
+                          return Center(
+                            child: Text(
+                              'No Users Found 😔',
+                              style: AppTextStyles.titleMedium(context)
+                                  .copyWith(
+                                    fontWeight: FontWeight.bold,
+                                    color: colorScheme.onSurface,
+                                  ),
+                            ),
+                          );
+                        }
+
+                        return SfDataGrid(
+                          source: UserDataSource(users: users),
+                          selectionMode: SelectionMode.single,
+                          allowSorting: true,
+                          allowFiltering: true,
+                          showColumnHeaderIconOnHover: true,
+                          columnWidthMode: ColumnWidthMode.auto,
+                          columnWidthCalculationRange:
+                              ColumnWidthCalculationRange.allRows,
+                          gridLinesVisibility: GridLinesVisibility.both,
+                          headerGridLinesVisibility: GridLinesVisibility.both,
+                          footer: Container(
+                            alignment: Alignment.center,
+                            color: colorScheme.surfaceContainerLow,
+                            child: Text(
+                              'Total Users: ${users.length}',
+                              style: AppTextStyles.labelLarge(context).copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: colorScheme.onSurface,
+                              ),
+                            ),
+                          ),
+
+                          onCellTap: (details) =>
+                              _handleSecondaryTap(context, details, users),
+
+                          onCellSecondaryTap: (details) =>
+                              _handleSecondaryTap(context, details, users),
+                          columns: _buildGridColumns(context),
+                        );
+                      }
+
                       return Center(
                         child: Text(
-                          'No Users Found 😔',
-                          style: AppTextStyles.titleMedium(context).copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: colorScheme.onSurface,
-                          ),
+                          'No Data Found',
+                          style: AppTextStyles.bodyLarge(
+                            context,
+                          ).copyWith(color: colorScheme.onSurfaceVariant),
                         ),
                       );
-                    }
-
-                    return SfDataGrid(
-                      source: UserDataSource(users: users),
-                      selectionMode: SelectionMode.single,
-                      allowSorting: true,
-                      allowFiltering: true,
-                      showColumnHeaderIconOnHover: true,
-                      columnWidthMode: ColumnWidthMode.auto,
-                      columnWidthCalculationRange:
-                          ColumnWidthCalculationRange.allRows,
-                      gridLinesVisibility: GridLinesVisibility.both,
-                      headerGridLinesVisibility: GridLinesVisibility.both,
-                      footer: Container(
-                        alignment: Alignment.center,
-                        color: colorScheme.surfaceContainerLow,
-                        child: Text(
-                          'Total Users: ${users.length}',
-                          style: AppTextStyles.labelLarge(context).copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: colorScheme.onSurface,
-                          ),
-                        ),
-                      ),
-                      onCellSecondaryTap: (details) async {
-                        final rowIndex = details.rowColumnIndex.rowIndex;
-                        if (rowIndex <= 0 || rowIndex > users.length) return;
-
-                        final selectedUserId = users[rowIndex - 1].userID;
-                        if (selectedUserId == null) return;
-
-                        final action = await _showContextMenu(
-                          context,
-                          details.globalPosition,
-                          selectedUserId,
-                        );
-
-                        if (context.mounted && action != null) {
-                          context.read<ManageUsersCubit>().getAllUsers();
-                        }
-                      },
-                      columns: _buildGridColumns(context),
-                    );
-                  }
-
-                  return Center(
-                    child: Text(
-                      'No Data Found',
-                      style: AppTextStyles.bodyLarge(
-                        context,
-                      ).copyWith(color: colorScheme.onSurfaceVariant),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ],
+                    },
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
+  }
+
+  Future<void> _handleSecondaryTap(
+    BuildContext context,
+    DataGridCellTapDetails details,
+    List<UserEntity> users,
+  ) async {
+    {
+      final rowIndex = details.rowColumnIndex.rowIndex;
+      if (rowIndex <= 0 || rowIndex > users.length) return;
+
+      final selectedUserId = users[rowIndex - 1].userID;
+      if (selectedUserId == null) return;
+
+      final action = await _showContextMenu(
+        context,
+        details.globalPosition,
+        selectedUserId,
+      );
+
+      if (context.mounted && action != null) {
+        context.read<ManageUsersCubit>().getAllUsers();
+      }
+    }
   }
 
   List<GridColumn> _buildGridColumns(BuildContext context) {

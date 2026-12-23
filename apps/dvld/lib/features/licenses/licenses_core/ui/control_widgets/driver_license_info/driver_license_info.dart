@@ -81,10 +81,10 @@ class DriverLicenseInfo extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.all(18),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Column(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final isMobile = constraints.maxWidth < 600;
+                final imageColumn = Column(
                   children: [
                     Container(
                       width: 96,
@@ -124,62 +124,80 @@ class DriverLicenseInfo extends StatelessWidget {
                       ok: licenseDetails.isActive,
                     ),
                   ],
-                ),
-                horizontalSpace(16),
-                Expanded(
-                  child: Wrap(
-                    spacing: 9,
-                    runSpacing: 9,
+                );
+
+                final tilesWrap = Wrap(
+                  spacing: 9,
+                  runSpacing: 9,
+                  children: [
+                    InfoTileWidget(
+                      label: 'Class',
+                      value: licenseDetails.className,
+                      wide: isMobile,
+                    ),
+                    InfoTileWidget(
+                      label: 'Name',
+                      value: licenseDetails.fullName,
+                      wide: true,
+                    ),
+                    InfoTileWidget(
+                      label: 'Driver ID',
+                      value: licenseDetails.driverID.toString(),
+                    ),
+                    InfoTileWidget(
+                      label: 'National No',
+                      value: licenseDetails.nationalNo,
+                    ),
+                    InfoTileWidget(
+                      label: 'Issued Date',
+                      value: licenseDetails.issueDate.toFormattedDate,
+                    ),
+                    InfoTileWidget(
+                      label: 'Expiry Date',
+                      value: licenseDetails.expirationDate.toFormattedDate,
+                    ),
+                    InfoTileWidget(
+                      label: 'Gender',
+                      value: licenseDetails.gender == 0 ? 'Male' : 'Female',
+                    ),
+                    InfoTileWidget(
+                      label: 'Date Of Birth',
+                      value: licenseDetails.dateOfBirth.toFormattedDate,
+                    ),
+                    InfoTileWidget(
+                      label: 'Issue Reason',
+                      value: IssueReason.fromValue(
+                        licenseDetails.issueReason,
+                      ).name,
+                    ),
+                    InfoTileWidget(label: 'Note', value: notesText),
+                    InfoTileWidget(
+                      label: 'Is Detained',
+                      value: licenseDetails.isDetained == true ? 'Yes' : 'No',
+                    ),
+                  ],
+                );
+
+                if (isMobile) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      InfoTileWidget(
-                        label: 'Class',
-                        value: licenseDetails.className,
-                        wide: true,
-                      ),
-                      InfoTileWidget(
-                        label: 'Name',
-                        value: licenseDetails.fullName,
-                        wide: true,
-                      ),
-                      InfoTileWidget(
-                        label: 'Driver ID',
-                        value: licenseDetails.driverID.toString(),
-                      ),
-                      InfoTileWidget(
-                        label: 'National No',
-                        value: licenseDetails.nationalNo,
-                      ),
-                      InfoTileWidget(
-                        label: 'Issued Date',
-                        value: licenseDetails.issueDate.toFormattedDate,
-                      ),
-                      InfoTileWidget(
-                        label: 'Expiry Date',
-                        value: licenseDetails.expirationDate.toFormattedDate,
-                      ),
-                      InfoTileWidget(
-                        label: 'Gender',
-                        value: licenseDetails.gender == 0 ? 'Male' : 'Female',
-                      ),
-                      InfoTileWidget(
-                        label: 'Date Of Birth',
-                        value: licenseDetails.dateOfBirth.toFormattedDate,
-                      ),
-                      InfoTileWidget(
-                        label: 'Issue Reason',
-                        value: IssueReason.fromValue(
-                          licenseDetails.issueReason,
-                        ).name,
-                      ),
-                      InfoTileWidget(label: 'Note', value: notesText),
-                      InfoTileWidget(
-                        label: 'Is Detained',
-                        value: licenseDetails.isDetained == true ? 'Yes' : 'No',
-                      ),
+                      imageColumn,
+                      verticalSpace(16),
+                      tilesWrap,
                     ],
-                  ),
-                ),
-              ],
+                  );
+                }
+
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    imageColumn,
+                    horizontalSpace(16),
+                    Expanded(child: tilesWrap),
+                  ],
+                );
+              },
             ),
           ),
         ],

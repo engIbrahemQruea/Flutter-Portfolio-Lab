@@ -65,19 +65,22 @@ class _ListLocalDrivingLicenseApplicationsScreenState
         centerTitle: true,
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 10,
-            children: [
-              const LocalDrivingLicenseApplicationFilter(),
-              Expanded(
-                child:
-                    BlocBuilder<
-                      LocalDrivingLicenseApplicationsListScreenCubit,
-                      LocalDrivingLicenseApplicationsListScreenCubitState
-                    >(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final isShortHeight = constraints.maxHeight < 550;
+            return Padding(
+              padding: EdgeInsets.all(isShortHeight ? 6 : 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const LocalDrivingLicenseApplicationFilter(),
+                  SizedBox(height: isShortHeight ? 6 : 10),
+                  Expanded(
+                    child:
+                        BlocBuilder<
+                          LocalDrivingLicenseApplicationsListScreenCubit,
+                          LocalDrivingLicenseApplicationsListScreenCubitState
+                        >(
                       buildWhen: (previous, current) =>
                           previous.loadLocalAppStatus !=
                               current.loadLocalAppStatus ||
@@ -169,15 +172,19 @@ class _ListLocalDrivingLicenseApplicationsScreenState
                               ),
                             ),
                           ),
+                          onCellTap: (details) =>
+                              _handleSecondaryTap(context, details),
                           onCellSecondaryTap: (details) =>
                               _handleSecondaryTap(context, details),
                           columns: _buildGridColumns(context),
                         );
                       },
                     ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );
