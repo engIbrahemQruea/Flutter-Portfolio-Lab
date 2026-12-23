@@ -44,87 +44,92 @@ class DriversTable extends StatelessWidget {
               ),
             ),
           ),
-          DriversScreenCubitLoaded(:final filtered) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              DriverFilterBar(
-                filterValue: state.filterValue,
-                selectedColumn: state.filterColumn,
-                onColumnChanged: (column) =>
-                    driversCubit.onFilterChanged(column: column),
-                onValueChanged: (value) =>
-                    driversCubit.onFilterChanged(value: value),
-              ),
-              verticalSpace(12),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(
-                  'Total Records: ${filtered.length}',
-                  style: AppTextStyles.bodyLarge(context).copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
+          DriversScreenCubitLoaded(:final filtered) => LayoutBuilder(
+            builder: (context, constraints) {
+              final isShortHeight = constraints.maxHeight < 550;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  DriverFilterBar(
+                    filterValue: state.filterValue,
+                    selectedColumn: state.filterColumn,
+                    onColumnChanged: (column) =>
+                        driversCubit.onFilterChanged(column: column),
+                    onValueChanged: (value) =>
+                        driversCubit.onFilterChanged(value: value),
                   ),
-                ),
-              ),
-              verticalSpace(12),
-              Expanded(
-                child: filtered.isEmpty
-                    ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 18,
-                          ),
-                          child: Text(
-                            'No drivers found matching your search criteria.',
-                            style: AppTextStyles.bodyMedium(
-                              context,
-                            ).copyWith(color: colorScheme.onSurfaceVariant),
-                            textAlign: TextAlign.center,
-                            softWrap: true,
-                          ),
-                        ),
-                      )
-                    : SfDataGrid(
-                        source: DriversTableDataSource(listDrivers: filtered),
-                        selectionMode: SelectionMode.single,
-                        allowSorting: true,
-                        allowFiltering: true,
-                        showColumnHeaderIconOnHover: true,
-                        columnWidthMode: ColumnWidthMode.auto,
-                        columnWidthCalculationRange:
-                            ColumnWidthCalculationRange.allRows,
-                        gridLinesVisibility: GridLinesVisibility.both,
-                        headerGridLinesVisibility: GridLinesVisibility.both,
-                        footer: Container(
-                          alignment: Alignment.center,
-                          color: colorScheme.surfaceContainerLow,
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          child: Text(
-                            'Total Records: ${filtered.length}',
-                            style: AppTextStyles.titleSmall(
-                              context,
-                            ).copyWith(fontWeight: FontWeight.w700),
-                          ),
-                        ),
-                        onCellTap: (details) => _handleSecondaryTap(
-                          details,
-                          filtered,
-                          context,
-                          driversCubit,
-                          state,
-                        ),
-                        onCellSecondaryTap: (details) => _handleSecondaryTap(
-                          details,
-                          filtered,
-                          context,
-                          driversCubit,
-                          state,
-                        ),
-                        columns: _buildGridColumns(context),
+                  verticalSpace(isShortHeight ? 6 : 12),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      'Total Records: ${filtered.length}',
+                      style: AppTextStyles.bodyLarge(context).copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
                       ),
-              ),
-            ],
+                    ),
+                  ),
+                  verticalSpace(isShortHeight ? 6 : 12),
+                  Expanded(
+                    child: filtered.isEmpty
+                        ? Center(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 18,
+                              ),
+                              child: Text(
+                                'No drivers found matching your search criteria.',
+                                style: AppTextStyles.bodyMedium(
+                                  context,
+                                ).copyWith(color: colorScheme.onSurfaceVariant),
+                                textAlign: TextAlign.center,
+                                softWrap: true,
+                              ),
+                            ),
+                          )
+                        : SfDataGrid(
+                            source: DriversTableDataSource(listDrivers: filtered),
+                            selectionMode: SelectionMode.single,
+                            allowSorting: true,
+                            allowFiltering: true,
+                            showColumnHeaderIconOnHover: true,
+                            columnWidthMode: ColumnWidthMode.auto,
+                            columnWidthCalculationRange:
+                                ColumnWidthCalculationRange.allRows,
+                            gridLinesVisibility: GridLinesVisibility.both,
+                            headerGridLinesVisibility: GridLinesVisibility.both,
+                            footer: Container(
+                              alignment: Alignment.center,
+                              color: colorScheme.surfaceContainerLow,
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              child: Text(
+                                'Total Records: ${filtered.length}',
+                                style: AppTextStyles.titleSmall(
+                                  context,
+                                ).copyWith(fontWeight: FontWeight.w700),
+                              ),
+                            ),
+                            onCellTap: (details) => _handleSecondaryTap(
+                              details,
+                              filtered,
+                              context,
+                              driversCubit,
+                              state,
+                            ),
+                            onCellSecondaryTap: (details) => _handleSecondaryTap(
+                              details,
+                              filtered,
+                              context,
+                              driversCubit,
+                              state,
+                            ),
+                            columns: _buildGridColumns(context),
+                          ),
+                  ),
+                ],
+              );
+            },
           ),
           _ => Center(
             child: Padding(

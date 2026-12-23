@@ -220,98 +220,104 @@ class ManageUsersScreen extends StatelessWidget {
         centerTitle: true,
       ),
       body: SafeArea(
-        child: Column(
-          children: [
-            verticalSpace(20),
-            const FilterUsersBy(),
-            verticalSpace(20),
-            Expanded(
-              child: BlocBuilder<ManageUsersCubit, ManageUsersCubitState>(
-                buildWhen: (previous, current) =>
-                    previous.users != current.users ||
-                    previous.filteredUsers != current.filteredUsers ||
-                    previous.selectedFilterOption !=
-                        current.selectedFilterOption ||
-                    previous.usersStatus != current.usersStatus ||
-                    previous.searchQuery != current.searchQuery,
-                builder: (context, state) {
-                  if (state.isLoading) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final isShortHeight = constraints.maxHeight < 550;
+            return Column(
+              children: [
+                verticalSpace(isShortHeight ? 8 : 20),
+                const FilterUsersBy(),
+                verticalSpace(isShortHeight ? 8 : 20),
+                Expanded(
+                  child: BlocBuilder<ManageUsersCubit, ManageUsersCubitState>(
+                    buildWhen: (previous, current) =>
+                        previous.users != current.users ||
+                        previous.filteredUsers != current.filteredUsers ||
+                        previous.selectedFilterOption !=
+                            current.selectedFilterOption ||
+                        previous.usersStatus != current.usersStatus ||
+                        previous.searchQuery != current.searchQuery,
+                    builder: (context, state) {
+                      if (state.isLoading) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
 
-                  if (state.isFailure) {
-                    return Center(
-                      child: Text(
-                        state.errorMessage ?? 'Something went wrong',
-                        style: AppTextStyles.bodyLarge(
-                          context,
-                        ).copyWith(color: semantic.error),
-                      ),
-                    );
-                  }
+                      if (state.isFailure) {
+                        return Center(
+                          child: Text(
+                            state.errorMessage ?? 'Something went wrong',
+                            style: AppTextStyles.bodyLarge(
+                              context,
+                            ).copyWith(color: semantic.error),
+                          ),
+                        );
+                      }
 
-                  if (state.isSuccess) {
-                    final isFiltering = !state.hasNoFilter;
-                    final users = isFiltering
-                        ? state.filteredUsers
-                        : state.users;
+                      if (state.isSuccess) {
+                        final isFiltering = !state.hasNoFilter;
+                        final users = isFiltering
+                            ? state.filteredUsers
+                            : state.users;
 
-                    if (users.isEmpty) {
+                        if (users.isEmpty) {
+                          return Center(
+                            child: Text(
+                              'No Users Found 😔',
+                              style: AppTextStyles.titleMedium(context)
+                                  .copyWith(
+                                    fontWeight: FontWeight.bold,
+                                    color: colorScheme.onSurface,
+                                  ),
+                            ),
+                          );
+                        }
+
+                        return SfDataGrid(
+                          source: UserDataSource(users: users),
+                          selectionMode: SelectionMode.single,
+                          allowSorting: true,
+                          allowFiltering: true,
+                          showColumnHeaderIconOnHover: true,
+                          columnWidthMode: ColumnWidthMode.auto,
+                          columnWidthCalculationRange:
+                              ColumnWidthCalculationRange.allRows,
+                          gridLinesVisibility: GridLinesVisibility.both,
+                          headerGridLinesVisibility: GridLinesVisibility.both,
+                          footer: Container(
+                            alignment: Alignment.center,
+                            color: colorScheme.surfaceContainerLow,
+                            child: Text(
+                              'Total Users: ${users.length}',
+                              style: AppTextStyles.labelLarge(context).copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: colorScheme.onSurface,
+                              ),
+                            ),
+                          ),
+
+                          onCellTap: (details) =>
+                              _handleSecondaryTap(context, details, users),
+
+                          onCellSecondaryTap: (details) =>
+                              _handleSecondaryTap(context, details, users),
+                          columns: _buildGridColumns(context),
+                        );
+                      }
+
                       return Center(
                         child: Text(
-                          'No Users Found 😔',
-                          style: AppTextStyles.titleMedium(context).copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: colorScheme.onSurface,
-                          ),
+                          'No Data Found',
+                          style: AppTextStyles.bodyLarge(
+                            context,
+                          ).copyWith(color: colorScheme.onSurfaceVariant),
                         ),
                       );
-                    }
-
-                    return SfDataGrid(
-                      source: UserDataSource(users: users),
-                      selectionMode: SelectionMode.single,
-                      allowSorting: true,
-                      allowFiltering: true,
-                      showColumnHeaderIconOnHover: true,
-                      columnWidthMode: ColumnWidthMode.auto,
-                      columnWidthCalculationRange:
-                          ColumnWidthCalculationRange.allRows,
-                      gridLinesVisibility: GridLinesVisibility.both,
-                      headerGridLinesVisibility: GridLinesVisibility.both,
-                      footer: Container(
-                        alignment: Alignment.center,
-                        color: colorScheme.surfaceContainerLow,
-                        child: Text(
-                          'Total Users: ${users.length}',
-                          style: AppTextStyles.labelLarge(context).copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: colorScheme.onSurface,
-                          ),
-                        ),
-                      ),
-
-                      onCellTap: (details) =>
-                          _handleSecondaryTap(context, details, users),
-
-                      onCellSecondaryTap: (details) =>
-                          _handleSecondaryTap(context, details, users),
-                      columns: _buildGridColumns(context),
-                    );
-                  }
-
-                  return Center(
-                    child: Text(
-                      'No Data Found',
-                      style: AppTextStyles.bodyLarge(
-                        context,
-                      ).copyWith(color: colorScheme.onSurfaceVariant),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ],
+                    },
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );

@@ -41,67 +41,81 @@ class TestAppointmentsListScreen extends StatelessWidget {
         centerTitle: true,
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 10,
-            children: [
-              const DrivingLicenseApplicationInfo(),
-              TestAppointmentTitleTableAndAddButton(testType: testType),
-              BlocBuilder<
-                TestAppointmentsListCubit,
-                TestAppointmentsListCubitState
-              >(
-                buildWhen: (previous, current) =>
-                    previous.testAppointments != current.testAppointments ||
-                    previous.testAppointmentState !=
-                        current.testAppointmentState ||
-                    previous.errorMessage != current.errorMessage,
-                builder: (context, state) {
-                  if (state.testAppointmentState.isLoading) {
-                    return const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 48),
-                      child: Center(child: CircularProgressIndicator()),
-                    );
-                  }
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final isShortHeight = constraints.maxHeight < 600;
+            final dynamicMaxHeight = isShortHeight
+                ? (constraints.maxHeight * 0.45).clamp(180.0, 300.0)
+                : _maxGridHeight;
+            final dynamicMinHeight = isShortHeight
+                ? (constraints.maxHeight * 0.3).clamp(140.0, 220.0)
+                : _minGridHeight;
 
-                  if (state.testAppointmentState.isFailure) {
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 32),
-                      child: Center(
-                        child: Text(
-                          state.errorMessage ?? 'Something went wrong',
-                          textAlign: TextAlign.center,
-                          style: AppTextStyles.bodyLarge(
-                            context,
-                          ).copyWith(color: semantic.error),
+            return SingleChildScrollView(
+              padding: EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: isShortHeight ? 6 : 10,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const DrivingLicenseApplicationInfo(),
+                  SizedBox(height: isShortHeight ? 6 : 10),
+                  TestAppointmentTitleTableAndAddButton(testType: testType),
+                  SizedBox(height: isShortHeight ? 6 : 10),
+                  BlocBuilder<
+                    TestAppointmentsListCubit,
+                    TestAppointmentsListCubitState
+                  >(
+                    buildWhen: (previous, current) =>
+                        previous.testAppointments != current.testAppointments ||
+                        previous.testAppointmentState !=
+                            current.testAppointmentState ||
+                        previous.errorMessage != current.errorMessage,
+                    builder: (context, state) {
+                      if (state.testAppointmentState.isLoading) {
+                        return const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 48),
+                          child: Center(child: CircularProgressIndicator()),
+                        );
+                      }
+
+                      if (state.testAppointmentState.isFailure) {
+                        return Padding(
+                          padding: EdgeInsets.symmetric(vertical: 32),
+                          child: Center(
+                            child: Text(
+                              state.errorMessage ?? 'Something went wrong',
+                              textAlign: TextAlign.center,
+                              style: AppTextStyles.bodyLarge(
+                                context,
+                              ).copyWith(color: semantic.error),
+                            ),
+                          ),
+                        );
+                      }
+
+                      final testAppointments = state.testAppointments;
+                      if (testAppointments == null || testAppointments.isEmpty) {
+                        return Padding(
+                          padding: EdgeInsets.symmetric(vertical: 32),
+                          child: Center(
+                            child: Text(
+                              'No test appointments for this application',
+                              style: AppTextStyles.titleMedium(
+                                context,
+                              ).copyWith(color: colorScheme.onSurfaceVariant),
+                            ),
+                          ),
+                        );
+                      }
+
+                      return ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: dynamicMinHeight,
+                          maxHeight: dynamicMaxHeight,
                         ),
-                      ),
-                    );
-                  }
-
-                  final testAppointments = state.testAppointments;
-                  if (testAppointments == null || testAppointments.isEmpty) {
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 32),
-                      child: Center(
-                        child: Text(
-                          'No test appointments for this application',
-                          style: AppTextStyles.titleMedium(
-                            context,
-                          ).copyWith(color: colorScheme.onSurfaceVariant),
-                        ),
-                      ),
-                    );
-                  }
-
-                  return ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      minHeight: _minGridHeight,
-                      maxHeight: _maxGridHeight,
-                    ),
-                    child: SfDataGrid(
+                        child: SfDataGrid(
                       source: ListTestAppointmentsDataSource(
                         listTestAppointments: testAppointments,
                       ),
@@ -170,6 +184,8 @@ class TestAppointmentsListScreen extends StatelessWidget {
               ),
             ],
           ),
+        );
+          },
         ),
       ),
     );
