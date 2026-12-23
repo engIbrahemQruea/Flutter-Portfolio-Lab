@@ -19,6 +19,8 @@ import 'package:dvld/features/applications/release_detained_license/ui/screen/re
 import 'package:dvld/features/applications/replace_license/ui/logic/replace_license_screen_cubit/replace_license_cubit.dart';
 import 'package:dvld/features/applications/replace_license/ui/screen/replace_license_screen.dart';
 import 'package:dvld/features/dashboard/presentation/views/dash_board_screen.dart';
+import 'package:dvld/features/dashboard/presentation/logic/dashboard_cubit.dart';
+import 'package:dvld/features/dashboard/presentation/screens/dashboard_overview_screen.dart';
 import 'package:dvld/features/drivers/ui/logic/drivers_screen_cubit/drivers_screen_cubit.dart';
 import 'package:dvld/features/drivers/ui/screen/drivers_screen.dart';
 import 'package:dvld/features/licenses/detain_licenses/ui/screens/detain_license_list_screen/detain_license_list_screen.dart';
@@ -114,7 +116,11 @@ abstract class AppRouter {
               GoRoute(
                 path: DRoutes.dashboard,
                 name: DRoutes.dashboard,
-                builder: (context, state) => const Center(child: Text('')),
+                builder: (context, state) => BlocProvider(
+                  create: (context) =>
+                      getIt<DashboardCubit>()..loadDashboardData(),
+                  child: const DashboardOverviewScreen(),
+                ),
               ),
             ],
           ),

@@ -1,6 +1,11 @@
 import 'package:dvld/core/database/app_database.dart';
 import 'package:dvld/core/helpers/shared_pref_helper.dart';
 import 'package:dvld/core/theming/theme_cubit.dart';
+import 'package:dvld/features/dashboard/presentation/logic/dashboard_cubit.dart';
+import 'package:dvld/features/dashboard/data/data_sources/dashboard_local_data_source.dart';
+import 'package:dvld/features/dashboard/data/repositories/dashboard_repository_impl.dart';
+import 'package:dvld/features/dashboard/domain/repositories/dashboard_repository.dart';
+import 'package:dvld/features/dashboard/domain/use_cases/get_dashboard_summary_use_case.dart';
 import 'package:dvld/features/applications/application_types/data/data_sources/application_type_table.dart';
 import 'package:dvld/features/applications/application_types/data/index_data_application_type.dart';
 import 'package:dvld/features/applications/application_types/domain/index_domain_application_type.dart';
@@ -214,6 +219,7 @@ Future<void> setupGetIt() async {
   registerDetainLicenseDependencies();
   registerReleaseDetainedLicenseDependencies();
   registerDetainedLicenseListDependencies();
+  registerDashboardDependencies();
 }
 
 /// Registers each database table exactly once.
@@ -836,5 +842,20 @@ void registerInternationalLicenseListDependencies() {
 
   getIt.registerFactory<InternationalLicenseListCubit>(
     () => InternationalLicenseListCubit(getIt()),
+  );
+}
+
+void registerDashboardDependencies() {
+  getIt.registerLazySingleton<DashboardLocalDataSource>(
+    () => DashboardLocalDataSource(getIt()),
+  );
+  getIt.registerLazySingleton<DashboardRepository>(
+    () => DashboardRepositoryImpl(getIt()),
+  );
+  getIt.registerLazySingleton(
+    () => GetDashboardSummaryUseCase(getIt()),
+  );
+  getIt.registerFactory<DashboardCubit>(
+    () => DashboardCubit(getIt()),
   );
 }
